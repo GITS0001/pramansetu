@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" width="960" height="220" role="img" aria-label="Pramansetu — Bharat Trust Log">
+  <rect width="960" height="220" rx="16" fill="#131A2E"/>
+  <rect x="0" y="212" width="960" height="8" fill="#C9A227"/>
+  <!-- Bridge Mark -->
+  <g transform="translate(64, 48)">
+    <rect x="0" y="0" width="124" height="124" rx="22" fill="#C9A227" fill-opacity="0.14" stroke="#C9A227" stroke-width="3"/>
+    <path d="M18 86H106" stroke="#C9A227" stroke-width="5" stroke-linecap="round"/>
+    <path d="M24 86C34 46 90 46 100 86" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M44 58V86M62 52V86M80 58V86" stroke="#1F8A3B" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <!-- Wordmark & Tagline -->
+  <text x="224" y="102" fill="#FFFFFF" font-family="Cambria, Georgia, 'Times New Roman', serif" font-size="54" font-weight="bold">Pramansetu</text>
+  <text x="226" y="140" fill="#E2E8F0" font-family="system-ui, -apple-system, sans-serif" font-size="21">Don&#39;t just trust government records. Verify them.</text>
+  <rect x="226" y="160" width="230" height="28" rx="14" fill="#1F8A3B"/>
+  <text x="341" y="179" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600">INCURSION 2027 · GW-4 PROTOTYPE</text>
+</svg>
