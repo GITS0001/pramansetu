@@ -16,6 +16,9 @@ web/public/trust.json
 node_modules/
 .next/
 out/
+web/test-results/
+web/playwright-report/
+*.tsbuildinfo
 
 # Python
 __pycache__/
@@ -24,6 +27,10 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+.hypothesis/
+.coverage
+htmlcov/
+coverage.xml
 *.egg-info/
 dist/
 build/
