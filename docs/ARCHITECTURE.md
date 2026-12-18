@@ -15,7 +15,7 @@ flowchart LR
     Witnesses["Witnesses w1 (:8005) & w2 (:8006)"]
     RegInit["registrar-init (one-shot)"]
     RegKeys[("registrar_keys/ (isolated, ro)")]
-    PubKeys[("pubkeys/ (public keys only)")]
+    PubKeys[("pubkeys/ (public keys only, :ro)")]
 
     Citizen <-- "HTTPS / localhost" --> Web
     Web -- "Public Log & Dept APIs" --> Log
@@ -26,23 +26,23 @@ flowchart LR
     Monitor <--> MonitorDB
     RegInit -. "reads registrar_keys/" .-> RegKeys
     RegInit -- "POST /log/append (key_enroll)" --> Log
-    Monitor -. "reads pubkeys/ (ro)" .-> PubKeys
-    Witnesses -. "reads pubkeys/" .-> PubKeys
+    Witnesses -. "reads pubkeys/ (:ro)" .-> PubKeys
     Dept -- "HTTP POST /log/append" --> Log
     Monitor -- "HTTP GET /log/*" --> Log
     Monitor -- "HTTP GET /witness/*" --> Witnesses
     Monitor -- "HTTP GET /audit/export (Bearer AUDIT_TOKEN)" --> Dept
 ```
 
-## Private Key Volume Isolation
+## Services, Ports, Databases & Key Custody (`docker-compose.yml`)
 
-| Container | Private Key Mounts | Public Key Mounts |
-| --- | --- | --- |
-| `log` | `./keys/log:/app/keys` | `./pubkeys:/app/pubkeys:ro` |
-| `departments` | `./keys/departments:/app/keys` | `./pubkeys:/app/pubkeys:ro` |
-| `w1` | `./keys/witness_w1:/app/keys` | `./pubkeys:/app/pubkeys:ro` |
-| `w2` | `./keys/witness_w2:/app/keys` | `./pubkeys:/app/pubkeys:ro` |
-| `registrar-init` (one-time) | `./registrar_keys:/app/registrar_keys:ro`, `./keys/departments:/app/keys` | `./pubkeys:/app/pubkeys` |
-| `monitor` | *(none)* | *(none — pinned via `LOG_PUBKEY_HEX`, `REGISTRAR_PUBKEY_HEX`, `WITNESS_PUBKEYS`)* |
-| `web` | *(none)* | `./web/public:/app/public` |
-| `attacks` (`demo` profile only) | `./keys/log:ro`, `./keys/departments:ro`, `./registrar_keys:ro` | `./pubkeys:/app/pubkeys:ro` |
+| Service | Host Port | Database & User | Private Key Mount | Public Key Source |
+| --- | --- | --- | --- | --- |
+| `postgres` | `5432` | `log_db`, `dept_db`, `monitor_db`, `w1_db`, `w2_db` | *(none)* | *(none)* |
+| `log` | `8001` | `log_db` (`log_user`) | `./keys/log:/app/keys` | `./pubkeys:/app/pubkeys:ro` |
+| `registrar-init` | *(one-shot)* | *(none)* | `./registrar_keys:ro`, `./keys/departments` | `./pubkeys:/app/pubkeys` |
+| `departments` | `8002` | `dept_db` (`dept_user`) | `./keys/departments:/app/keys` | `./pubkeys:/app/pubkeys:ro` |
+| `monitor` | `8003` | `monitor_db` (`monitor_user`) | *(none)* | Env vars (`LOG_PUBKEY_HEX`, `REGISTRAR_PUBKEY_HEX`, `WITNESS_PUBKEYS`) |
+| `w1` | `8005` | `w1_db` (`w1_user`) | `./keys/witness_w1:/app/keys` | `./pubkeys:/app/pubkeys:ro` |
+| `w2` | `8006` -> `8005` | `w2_db` (`w2_user`) | `./keys/witness_w2:/app/keys` | `./pubkeys:/app/pubkeys:ro` |
+| `web` | `3000` | *(none)* | *(none)* | `./web/public/trust.json` |
+| `attacks` (`demo` profile) | `8004` | Direct access to `log_db`, `dept_db`, `monitor_db` | `./keys/log:ro`, `./keys/departments:ro`, `./registrar_keys:ro` | `./pubkeys:/app/pubkeys:ro` |

@@ -68,3 +68,6 @@ npm run test:e2e
 - [ ] When online, `/trust.json` is fetched **network-first** (fresh bundle always returned, cached for offline fallback).
 - [ ] After one online visit to `/verify`, switching to Offline mode and reloading `/verify` serves `/verify`, `/_next/static/*`, and cached `/trust.json` cleanly.
 - [ ] Old cache versions are deleted on Service Worker `activate`.
+
+### 9. External Links
+- [ ] Click every external link in `README.md` and `docs/` to verify each URL resolves without 404 or redirect errors.

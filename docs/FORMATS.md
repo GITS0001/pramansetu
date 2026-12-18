@@ -1,4 +1,4 @@
-# PramanSetu Frozen Formats
+# Pramansetu Frozen Formats
 
 All binary values serialized in JSON (hashes, salts, public keys, signatures, Merkle nodes) MUST be **lowercase hexadecimal** strings. Uppercase hex is rejected.
 
