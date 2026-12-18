@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ProofPackage",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record",
+    "salt",
+    "entry",
+    "index",
+    "proof",
+    "checkpoint",
+    "issuer_pub",
+    "log_pub"
+  ],
+  "properties": {
+    "record": { "type": "object" },
+    "salt": { "type": "string", "pattern": "^[0-9a-f]{32}$" },
+    "entry": { "$ref": "log_entry.schema.json" },
+    "index": { "type": "integer", "minimum": 0 },
+    "proof": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+    },
+    "checkpoint": { "$ref": "checkpoint.schema.json" },
+    "issuer_pub": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "log_pub": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "witness_cosignatures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["witness", "sig"],
+        "properties": {
+          "witness": { "type": "string", "minLength": 1 },
+          "sig": { "type": "string", "pattern": "^[0-9a-f]{128}$" }
+        }
+      }
+    }
+  }
+}

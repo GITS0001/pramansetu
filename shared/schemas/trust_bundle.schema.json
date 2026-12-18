@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TrustBundle",
+  "description": "Public trust bundle (web/public/trust.json). Key status is as of bundle_checkpoint_size.",
+  "type": "object",
+  "required": ["log_pub"],
+  "properties": {
+    "log_pub": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "log_pub_fingerprint": { "type": "string" },
+    "generated_at": { "type": "string" },
+    "bundle_checkpoint_size": { "type": "integer", "minimum": 0 },
+    "issuer_pubs": {
+      "description": "Legacy flat map key_id -> public key hex. Has NO indexes, so key status is 'unknown'.",
+      "type": "object",
+      "additionalProperties": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+    },
+    "issuer_keys": {
+      "description": "Indexed key history derived from logged key events.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["public_key_hex", "enrolled_index", "revoked_index", "compromised_from_index"],
+        "properties": {
+          "public_key_hex": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "enrolled_index": { "type": "integer", "minimum": 0 },
+          "revoked_index": { "type": ["integer", "null"], "minimum": 0 },
+          "compromised_from_index": { "type": ["integer", "null"], "minimum": 0 }
+        }
+      }
+    },
+    "witness_pubs": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+    },
+    "witness_threshold": { "type": "integer", "minimum": 1 },
+    "checkpoint": { "type": "object" }
+  }
+}

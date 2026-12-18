@@ -1,0 +1,17 @@
+{
+  "log_pub": "dbff268e8655786888cc38c61940eedbe4103c5edd7ade7bab1846068eac5da6",
+  "log_pub_fingerprint": "dbff268e86557868",
+  "generated_at": "2026-12-17T10:05:00Z",
+  "bundle_checkpoint_size": 2,
+  "issuer_keys": {
+    "rev-k1": {
+      "public_key_hex": "fcb8f25cdc5ba0fea9d6d92dac1fb5e449c9203eeb4a9b9ad692b5864064928e",
+      "enrolled_index": 0,
+      "revoked_index": null,
+      "compromised_from_index": null
+    }
+  },
+  "issuer_pubs": {
+    "rev-k1": "fcb8f25cdc5ba0fea9d6d92dac1fb5e449c9203eeb4a9b9ad692b5864064928e"
+  }
+}

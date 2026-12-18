@@ -1,0 +1,256 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres_dev}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/postgres/init-dbs.sql:/docker-entrypoint-initdb.d/init-dbs.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  log:
+    build:
+      context: .
+      dockerfile: services/log/Dockerfile
+    environment:
+      DATABASE_URL: ${LOG_DATABASE_URL:-postgresql+psycopg://log_user:log_dev_pass@postgres:5432/log_db}
+      KEYS_DIR: /app/keys
+      REGISTRAR_PUBKEY_HEX: ${REGISTRAR_PUBKEY_HEX:-}
+      REGISTRAR_PUBKEY_FILE: ${REGISTRAR_PUBKEY_FILE:-/app/pubkeys/registrar_ed25519.pub}
+      REGISTRAR_KEY_ID: ${REGISTRAR_KEY_ID:-registrar-1}
+      CHECKPOINT_EVERY: ${CHECKPOINT_EVERY:-1}
+      DEMO_MODE: ${DEMO_MODE:-false}
+      DEMO_TOKEN: ${DEMO_TOKEN:-}
+    volumes:
+      - ./keys/log:/app/keys
+      - ./pubkeys:/app/pubkeys:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8001:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  registrar-init:
+    build:
+      context: .
+      dockerfile: services/log/Dockerfile
+    command: ["python", "scripts/registrar.py", "bootstrap"]
+    environment:
+      LOG_URL: http://log:8001
+      KEYS_DIR: /app/keys
+      PUBKEYS_DIR: /app/pubkeys
+      REGISTRAR_KEYS_DIR: /app/registrar_keys
+      REGISTRAR_KEY_ID: ${REGISTRAR_KEY_ID:-registrar-1}
+    volumes:
+      - ./registrar_keys:/app/registrar_keys:ro
+      - ./keys/departments:/app/keys
+      - ./pubkeys:/app/pubkeys
+    depends_on:
+      log:
+        condition: service_healthy
+    restart: "no"
+
+  departments:
+    build:
+      context: .
+      dockerfile: services/departments/Dockerfile
+    environment:
+      DATABASE_URL: ${DEPT_DATABASE_URL:-postgresql+psycopg://dept_user:dept_dev_pass@postgres:5432/dept_db}
+      KEYS_DIR: /app/keys
+      LOG_URL: http://log:8001
+      AUDIT_TOKEN: ${AUDIT_TOKEN:?AUDIT_TOKEN must be set in .env}
+      DEMO_MODE: ${DEMO_MODE:-false}
+      DEMO_TOKEN: ${DEMO_TOKEN:-}
+    volumes:
+      - ./keys/departments:/app/keys
+      - ./pubkeys:/app/pubkeys:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      log:
+        condition: service_healthy
+      registrar-init:
+        condition: service_completed_successfully
+    ports:
+      - "8002:8002"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  w1:
+    build:
+      context: .
+      dockerfile: services/witness/Dockerfile
+    environment:
+      WITNESS_ID: w1
+      DATABASE_URL: ${W1_DATABASE_URL:-postgresql+psycopg://w1_user:w1_dev_pass@postgres:5432/w1_db}
+      KEYS_DIR: /app/keys
+      LOG_URL: http://log:8001
+      WITNESS_TOKEN: ${WITNESS_TOKEN:?WITNESS_TOKEN must be set in .env}
+      LOG_PUBKEY_HEX: ${LOG_PUBKEY_HEX:-}
+      LOG_PUBKEY_FILE: ${LOG_PUBKEY_FILE:-/app/pubkeys/log_ed25519.pub}
+      POLL_INTERVAL: ${POLL_INTERVAL:-10}
+    volumes:
+      - ./keys/witness_w1:/app/keys
+      - ./pubkeys:/app/pubkeys:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      log:
+        condition: service_healthy
+    ports:
+      - "8005:8005"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8005/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  w2:
+    build:
+      context: .
+      dockerfile: services/witness/Dockerfile
+    environment:
+      WITNESS_ID: w2
+      DATABASE_URL: ${W2_DATABASE_URL:-postgresql+psycopg://w2_user:w2_dev_pass@postgres:5432/w2_db}
+      KEYS_DIR: /app/keys
+      LOG_URL: http://log:8001
+      WITNESS_TOKEN: ${WITNESS_TOKEN:?WITNESS_TOKEN must be set in .env}
+      LOG_PUBKEY_HEX: ${LOG_PUBKEY_HEX:-}
+      LOG_PUBKEY_FILE: ${LOG_PUBKEY_FILE:-/app/pubkeys/log_ed25519.pub}
+      POLL_INTERVAL: ${POLL_INTERVAL:-10}
+    volumes:
+      - ./keys/witness_w2:/app/keys
+      - ./pubkeys:/app/pubkeys:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      log:
+        condition: service_healthy
+    ports:
+      - "8006:8005"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8005/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  monitor:
+    build:
+      context: .
+      dockerfile: services/monitor/Dockerfile
+    environment:
+      DATABASE_URL: ${MONITOR_DATABASE_URL:-postgresql+psycopg://monitor_user:monitor_dev_pass@postgres:5432/monitor_db}
+      LOG_URL: http://log:8001
+      DEPT_URL: http://departments:8002
+      AUDIT_TOKEN: ${AUDIT_TOKEN:?AUDIT_TOKEN must be set in .env}
+      MONITOR_TOKEN: ${MONITOR_TOKEN:?MONITOR_TOKEN must be set in .env}
+      LOG_PUBKEY_HEX: ${LOG_PUBKEY_HEX:?Run scripts/init_setup.py to pin LOG_PUBKEY_HEX}
+      REGISTRAR_PUBKEY_HEX: ${REGISTRAR_PUBKEY_HEX:?Run scripts/init_setup.py to pin REGISTRAR_PUBKEY_HEX}
+      REGISTRAR_KEY_ID: ${REGISTRAR_KEY_ID:-registrar-1}
+      WITNESS_URLS: w1=http://w1:8005,w2=http://w2:8005
+      WITNESS_PUBKEYS: ${WITNESS_PUBKEYS:?Run scripts/init_setup.py to pin WITNESS_PUBKEYS}
+      POLL_INTERVAL: ${POLL_INTERVAL:-10}
+      BACKDATE_TOLERANCE_DAYS: ${BACKDATE_TOLERANCE_DAYS:-1}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      log:
+        condition: service_healthy
+      departments:
+        condition: service_healthy
+      w1:
+        condition: service_healthy
+      w2:
+        condition: service_healthy
+    ports:
+      - "8003:8003"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8003/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  attacks:
+    profiles: ["demo"]
+    build:
+      context: .
+      dockerfile: attacks/Dockerfile
+    environment:
+      DEMO_MODE: "true"
+      DEMO_TOKEN: ${DEMO_TOKEN:?DEMO_TOKEN must be set in .env}
+      LOG_DATABASE_URL: ${LOG_DATABASE_URL:-postgresql+psycopg://log_user:log_dev_pass@postgres:5432/log_db}
+      DEPT_DATABASE_URL: ${DEPT_DATABASE_URL:-postgresql+psycopg://dept_user:dept_dev_pass@postgres:5432/dept_db}
+      MONITOR_DATABASE_URL: ${MONITOR_DATABASE_URL:-postgresql+psycopg://monitor_user:monitor_dev_pass@postgres:5432/monitor_db}
+      KEYS_DIR: /app/keys_log
+      DEPT_KEYS_DIR: /app/keys_dept
+      REGISTRAR_KEYS_DIR: /app/registrar_keys
+      REGISTRAR_KEY_ID: ${REGISTRAR_KEY_ID:-registrar-1}
+      LOG_URL: http://log:8001
+      DEPT_URL: http://departments:8002
+      MONITOR_URL: http://monitor:8003
+      AUDIT_TOKEN: ${AUDIT_TOKEN:?AUDIT_TOKEN must be set in .env}
+      MONITOR_TOKEN: ${MONITOR_TOKEN:?MONITOR_TOKEN must be set in .env}
+      WITNESS_URLS: w1=http://w1:8005,w2=http://w2:8005
+      WITNESS_TOKEN: ${WITNESS_TOKEN:-}
+    volumes:
+      - ./keys/log:/app/keys_log:ro
+      - ./keys/departments:/app/keys_dept:ro
+      - ./registrar_keys:/app/registrar_keys:ro
+      - ./pubkeys:/app/pubkeys:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      log:
+        condition: service_healthy
+      departments:
+        condition: service_healthy
+      monitor:
+        condition: service_healthy
+    ports:
+      - "8004:8004"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8004/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: ./web
+    environment:
+      LOG_URL: http://log:8001
+      DEPT_URL: http://departments:8002
+      MONITOR_URL: http://monitor:8003
+      ATTACKS_URL: http://attacks:8004
+      MONITOR_TOKEN: ${MONITOR_TOKEN:?MONITOR_TOKEN must be set in .env}
+      DEMO_TOKEN: ${DEMO_TOKEN:-}
+      DEMO_MODE: ${DEMO_MODE:-false}
+    volumes:
+      - ./web/public:/app/public
+    depends_on:
+      log:
+        condition: service_healthy
+      departments:
+        condition: service_healthy
+      monitor:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+
+volumes:
+  postgres_data:

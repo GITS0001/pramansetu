@@ -1,0 +1,12 @@
+[
+  {
+    "record": {
+      "cert_id": "REV-001",
+      "holder": "Asha Devi",
+      "year": 2026
+    },
+    "salt": "000102030405060708090a0b0c0d0e0f",
+    "canonical_record": "{\"cert_id\":\"REV-001\",\"holder\":\"Asha Devi\",\"year\":2026}",
+    "commitment": "e6b190e1a9c6cbb6a8bb4f127cdcd113035016e041a9a25e2eff31f761a5b833"
+  }
+]

@@ -1,0 +1,1223 @@
+[
+  {
+    "name": "valid",
+    "package": {
+      "record": {
+        "cert_id": "PAR-1",
+        "holder": "Parity One",
+        "val": 20
+      },
+      "salt": "11111111111111111111111111111111",
+      "entry": {
+        "commitment": "83342c2cad86e42e4976c2d1b9cf4147959e4d6e4435e60b7c623be222c41798",
+        "dept": "land",
+        "key_id": "land-k1",
+        "ref": "land-bbbbbbbbbbbb",
+        "version": 1,
+        "claimed_date": "2026-12-17",
+        "kind": "issue",
+        "prev_version": null,
+        "sig": "307f56a2242998adf809f3d4418bd324b665b69ff9f13d2daf3768a14a876077714bed6855b5598ae78a0d87d4c4ce5c248b03d1713844a21accedb438c33208",
+        "log_time": "2026-12-17T12:00:00Z"
+      },
+      "index": 1,
+      "proof": [
+        "ce891c6e2393fba6dcd7ab3205a4e6212a0dc3ee7b4c7cea269e84f776837e5f"
+      ],
+      "checkpoint": {
+        "log": "bharat-trust-log",
+        "size": 2,
+        "root": "f81e2bdc4f6395760f3ed371c358a974eff31333d27bed9332c2ab138dbdecb6",
+        "time": "2026-12-17T12:00:00Z",
+        "sig": "b6781f01c60747d11376a8f4adb9128db725904e784c57feb594fa8194958484e75eb117e3826c5637940371d8168bc6973d7e832619a17c90fcb5a0850c140f"
+      },
+      "issuer_pub": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7",
+      "log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94"
+    },
+    "trusted_log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94",
+    "trusted_issuer_pubs": {
+      "land-k1": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7"
+    },
+    "trusted_issuer_keys": null,
+    "bundle_checkpoint_size": null,
+    "trusted_witness_pubs": null,
+    "witness_threshold": null,
+    "python_result": {
+      "valid": true,
+      "keys_verified": true,
+      "checks": {
+        "commitment": true,
+        "entry_structure": true,
+        "issuer_sig": true,
+        "checkpoint_sig": true,
+        "index_bounds": true,
+        "inclusion_proof": true,
+        "keys_trusted": true,
+        "witness_quorum": null
+      },
+      "key_status": "unknown",
+      "key_history_outdated": false,
+      "key_status_notes": []
+    }
+  },
+  {
+    "name": "tampered_record",
+    "package": {
+      "record": {
+        "cert_id": "PAR-1",
+        "holder": "Parity One",
+        "val": 999
+      },
+      "salt": "11111111111111111111111111111111",
+      "entry": {
+        "commitment": "83342c2cad86e42e4976c2d1b9cf4147959e4d6e4435e60b7c623be222c41798",
+        "dept": "land",
+        "key_id": "land-k1",
+        "ref": "land-bbbbbbbbbbbb",
+        "version": 1,
+        "claimed_date": "2026-12-17",
+        "kind": "issue",
+        "prev_version": null,
+        "sig": "307f56a2242998adf809f3d4418bd324b665b69ff9f13d2daf3768a14a876077714bed6855b5598ae78a0d87d4c4ce5c248b03d1713844a21accedb438c33208",
+        "log_time": "2026-12-17T12:00:00Z"
+      },
+      "index": 1,
+      "proof": [
+        "ce891c6e2393fba6dcd7ab3205a4e6212a0dc3ee7b4c7cea269e84f776837e5f"
+      ],
+      "checkpoint": {
+        "log": "bharat-trust-log",
+        "size": 2,
+        "root": "f81e2bdc4f6395760f3ed371c358a974eff31333d27bed9332c2ab138dbdecb6",
+        "time": "2026-12-17T12:00:00Z",
+        "sig": "b6781f01c60747d11376a8f4adb9128db725904e784c57feb594fa8194958484e75eb117e3826c5637940371d8168bc6973d7e832619a17c90fcb5a0850c140f"
+      },
+      "issuer_pub": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7",
+      "log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94"
+    },
+    "trusted_log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94",
+    "trusted_issuer_pubs": {
+      "land-k1": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7"
+    },
+    "trusted_issuer_keys": null,
+    "bundle_checkpoint_size": null,
+    "trusted_witness_pubs": null,
+    "witness_threshold": null,
+    "python_result": {
+      "valid": false,
+      "keys_verified": true,
+      "checks": {
+        "commitment": false,
+        "entry_structure": true,
+        "issuer_sig": true,
+        "checkpoint_sig": true,
+        "index_bounds": true,
+        "inclusion_proof": true,
+        "keys_trusted": true,
+        "witness_quorum": null
+      },
+      "key_status": "unknown",
+      "key_history_outdated": false,
+      "key_status_notes": []
+    }
+  },
+  {
+    "name": "tampered_salt",
+    "package": {
+      "record": {
+        "cert_id": "PAR-1",
+        "holder": "Parity One",
+        "val": 20
+      },
+      "salt": "10111111111111111111111111111111",
+      "entry": {
+        "commitment": "83342c2cad86e42e4976c2d1b9cf4147959e4d6e4435e60b7c623be222c41798",
+        "dept": "land",
+        "key_id": "land-k1",
+        "ref": "land-bbbbbbbbbbbb",
+        "version": 1,
+        "claimed_date": "2026-12-17",
+        "kind": "issue",
+        "prev_version": null,
+        "sig": "307f56a2242998adf809f3d4418bd324b665b69ff9f13d2daf3768a14a876077714bed6855b5598ae78a0d87d4c4ce5c248b03d1713844a21accedb438c33208",
+        "log_time": "2026-12-17T12:00:00Z"
+      },
+      "index": 1,
+      "proof": [
+        "ce891c6e2393fba6dcd7ab3205a4e6212a0dc3ee7b4c7cea269e84f776837e5f"
+      ],
+      "checkpoint": {
+        "log": "bharat-trust-log",
+        "size": 2,
+        "root": "f81e2bdc4f6395760f3ed371c358a974eff31333d27bed9332c2ab138dbdecb6",
+        "time": "2026-12-17T12:00:00Z",
+        "sig": "b6781f01c60747d11376a8f4adb9128db725904e784c57feb594fa8194958484e75eb117e3826c5637940371d8168bc6973d7e832619a17c90fcb5a0850c140f"
+      },
+      "issuer_pub": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7",
+      "log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94"
+    },
+    "trusted_log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94",
+    "trusted_issuer_pubs": {
+      "land-k1": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7"
+    },
+    "trusted_issuer_keys": null,
+    "bundle_checkpoint_size": null,
+    "trusted_witness_pubs": null,
+    "witness_threshold": null,
+    "python_result": {
+      "valid": false,
+      "keys_verified": true,
+      "checks": {
+        "commitment": false,
+        "entry_structure": true,
+        "issuer_sig": true,
+        "checkpoint_sig": true,
+        "index_bounds": true,
+        "inclusion_proof": true,
+        "keys_trusted": true,
+        "witness_quorum": null
+      },
+      "key_status": "unknown",
+      "key_history_outdated": false,
+      "key_status_notes": []
+    }
+  },
+  {
+    "name": "tampered_proof_node",
+    "package": {
+      "record": {
+        "cert_id": "PAR-1",
+        "holder": "Parity One",
+        "val": 20
+      },
+      "salt": "11111111111111111111111111111111",
+      "entry": {
+        "commitment": "83342c2cad86e42e4976c2d1b9cf4147959e4d6e4435e60b7c623be222c41798",
+        "dept": "land",
+        "key_id": "land-k1",
+        "ref": "land-bbbbbbbbbbbb",
+        "version": 1,
+        "claimed_date": "2026-12-17",
+        "kind": "issue",
+        "prev_version": null,
+        "sig": "307f56a2242998adf809f3d4418bd324b665b69ff9f13d2daf3768a14a876077714bed6855b5598ae78a0d87d4c4ce5c248b03d1713844a21accedb438c33208",
+        "log_time": "2026-12-17T12:00:00Z"
+      },
+      "index": 1,
+      "proof": [
+        "cf891c6e2393fba6dcd7ab3205a4e6212a0dc3ee7b4c7cea269e84f776837e5f"
+      ],
+      "checkpoint": {
+        "log": "bharat-trust-log",
+        "size": 2,
+        "root": "f81e2bdc4f6395760f3ed371c358a974eff31333d27bed9332c2ab138dbdecb6",
+        "time": "2026-12-17T12:00:00Z",
+        "sig": "b6781f01c60747d11376a8f4adb9128db725904e784c57feb594fa8194958484e75eb117e3826c5637940371d8168bc6973d7e832619a17c90fcb5a0850c140f"
+      },
+      "issuer_pub": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7",
+      "log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94"
+    },
+    "trusted_log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94",
+    "trusted_issuer_pubs": {
+      "land-k1": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7"
+    },
+    "trusted_issuer_keys": null,
+    "bundle_checkpoint_size": null,
+    "trusted_witness_pubs": null,
+    "witness_threshold": null,
+    "python_result": {
+      "valid": false,
+      "keys_verified": true,
+      "checks": {
+        "commitment": true,
+        "entry_structure": true,
+        "issuer_sig": true,
+        "checkpoint_sig": true,
+        "index_bounds": true,
+        "inclusion_proof": false,
+        "keys_trusted": true,
+        "witness_quorum": null
+      },
+      "key_status": "unknown",
+      "key_history_outdated": false,
+      "key_status_notes": []
+    }
+  },
+  {
+    "name": "tampered_root",
+    "package": {
+      "record": {
+        "cert_id": "PAR-1",
+        "holder": "Parity One",
+        "val": 20
+      },
+      "salt": "11111111111111111111111111111111",
+      "entry": {
+        "commitment": "83342c2cad86e42e4976c2d1b9cf4147959e4d6e4435e60b7c623be222c41798",
+        "dept": "land",
+        "key_id": "land-k1",
+        "ref": "land-bbbbbbbbbbbb",
+        "version": 1,
+        "claimed_date": "2026-12-17",
+        "kind": "issue",
+        "prev_version": null,
+        "sig": "307f56a2242998adf809f3d4418bd324b665b69ff9f13d2daf3768a14a876077714bed6855b5598ae78a0d87d4c4ce5c248b03d1713844a21accedb438c33208",
+        "log_time": "2026-12-17T12:00:00Z"
+      },
+      "index": 1,
+      "proof": [
+        "ce891c6e2393fba6dcd7ab3205a4e6212a0dc3ee7b4c7cea269e84f776837e5f"
+      ],
+      "checkpoint": {
+        "log": "bharat-trust-log",
+        "size": 2,
+        "root": "f91e2bdc4f6395760f3ed371c358a974eff31333d27bed9332c2ab138dbdecb6",
+        "time": "2026-12-17T12:00:00Z",
+        "sig": "b6781f01c60747d11376a8f4adb9128db725904e784c57feb594fa8194958484e75eb117e3826c5637940371d8168bc6973d7e832619a17c90fcb5a0850c140f"
+      },
+      "issuer_pub": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7",
+      "log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94"
+    },
+    "trusted_log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94",
+    "trusted_issuer_pubs": {
+      "land-k1": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7"
+    },
+    "trusted_issuer_keys": null,
+    "bundle_checkpoint_size": null,
+    "trusted_witness_pubs": null,
+    "witness_threshold": null,
+    "python_result": {
+      "valid": false,
+      "keys_verified": true,
+      "checks": {
+        "commitment": true,
+        "entry_structure": true,
+        "issuer_sig": true,
+        "checkpoint_sig": false,
+        "index_bounds": true,
+        "inclusion_proof": false,
+        "keys_trusted": true,
+        "witness_quorum": null
+      },
+      "key_status": "unknown",
+      "key_history_outdated": false,
+      "key_status_notes": []
+    }
+  },
+  {
+    "name": "tampered_issuer_sig",
+    "package": {
+      "record": {
+        "cert_id": "PAR-1",
+        "holder": "Parity One",
+        "val": 20
+      },
+      "salt": "11111111111111111111111111111111",
+      "entry": {
+        "commitment": "83342c2cad86e42e4976c2d1b9cf4147959e4d6e4435e60b7c623be222c41798",
+        "dept": "land",
+        "key_id": "land-k1",
+        "ref": "land-bbbbbbbbbbbb",
+        "version": 1,
+        "claimed_date": "2026-12-17",
+        "kind": "issue",
+        "prev_version": null,
+        "sig": "317f56a2242998adf809f3d4418bd324b665b69ff9f13d2daf3768a14a876077714bed6855b5598ae78a0d87d4c4ce5c248b03d1713844a21accedb438c33208",
+        "log_time": "2026-12-17T12:00:00Z"
+      },
+      "index": 1,
+      "proof": [
+        "ce891c6e2393fba6dcd7ab3205a4e6212a0dc3ee7b4c7cea269e84f776837e5f"
+      ],
+      "checkpoint": {
+        "log": "bharat-trust-log",
+        "size": 2,
+        "root": "f81e2bdc4f6395760f3ed371c358a974eff31333d27bed9332c2ab138dbdecb6",
+        "time": "2026-12-17T12:00:00Z",
+        "sig": "b6781f01c60747d11376a8f4adb9128db725904e784c57feb594fa8194958484e75eb117e3826c5637940371d8168bc6973d7e832619a17c90fcb5a0850c140f"
+      },
+      "issuer_pub": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7",
+      "log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94"
+    },
+    "trusted_log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94",
+    "trusted_issuer_pubs": {
+      "land-k1": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7"
+    },
+    "trusted_issuer_keys": null,
+    "bundle_checkpoint_size": null,
+    "trusted_witness_pubs": null,
+    "witness_threshold": null,
+    "python_result": {
+      "valid": false,
+      "keys_verified": true,
+      "checks": {
+        "commitment": true,
+        "entry_structure": true,
+        "issuer_sig": false,
+        "checkpoint_sig": true,
+        "index_bounds": true,
+        "inclusion_proof": false,
+        "keys_trusted": true,
+        "witness_quorum": null
+      },
+      "key_status": "unknown",
+      "key_history_outdated": false,
+      "key_status_notes": []
+    }
+  },
+  {
+    "name": "tampered_checkpoint_sig",
+    "package": {
+      "record": {
+        "cert_id": "PAR-1",
+        "holder": "Parity One",
+        "val": 20
+      },
+      "salt": "11111111111111111111111111111111",
+      "entry": {
+        "commitment": "83342c2cad86e42e4976c2d1b9cf4147959e4d6e4435e60b7c623be222c41798",
+        "dept": "land",
+        "key_id": "land-k1",
+        "ref": "land-bbbbbbbbbbbb",
+        "version": 1,
+        "claimed_date": "2026-12-17",
+        "kind": "issue",
+        "prev_version": null,
+        "sig": "307f56a2242998adf809f3d4418bd324b665b69ff9f13d2daf3768a14a876077714bed6855b5598ae78a0d87d4c4ce5c248b03d1713844a21accedb438c33208",
+        "log_time": "2026-12-17T12:00:00Z"
+      },
+      "index": 1,
+      "proof": [
+        "ce891c6e2393fba6dcd7ab3205a4e6212a0dc3ee7b4c7cea269e84f776837e5f"
+      ],
+      "checkpoint": {
+        "log": "bharat-trust-log",
+        "size": 2,
+        "root": "f81e2bdc4f6395760f3ed371c358a974eff31333d27bed9332c2ab138dbdecb6",
+        "time": "2026-12-17T12:00:00Z",
+        "sig": "b7781f01c60747d11376a8f4adb9128db725904e784c57feb594fa8194958484e75eb117e3826c5637940371d8168bc6973d7e832619a17c90fcb5a0850c140f"
+      },
+      "issuer_pub": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7",
+      "log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94"
+    },
+    "trusted_log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94",
+    "trusted_issuer_pubs": {
+      "land-k1": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7"
+    },
+    "trusted_issuer_keys": null,
+    "bundle_checkpoint_size": null,
+    "trusted_witness_pubs": null,
+    "witness_threshold": null,
+    "python_result": {
+      "valid": false,
+      "keys_verified": true,
+      "checks": {
+        "commitment": true,
+        "entry_structure": true,
+        "issuer_sig": true,
+        "checkpoint_sig": false,
+        "index_bounds": true,
+        "inclusion_proof": true,
+        "keys_trusted": true,
+        "witness_quorum": null
+      },
+      "key_status": "unknown",
+      "key_history_outdated": false,
+      "key_status_notes": []
+    }
+  },
+  {
+    "name": "wrong_trusted_key",
+    "package": {
+      "record": {
+        "cert_id": "PAR-1",
+        "holder": "Parity One",
+        "val": 20
+      },
+      "salt": "11111111111111111111111111111111",
+      "entry": {
+        "commitment": "83342c2cad86e42e4976c2d1b9cf4147959e4d6e4435e60b7c623be222c41798",
+        "dept": "land",
+        "key_id": "land-k1",
+        "ref": "land-bbbbbbbbbbbb",
+        "version": 1,
+        "claimed_date": "2026-12-17",
+        "kind": "issue",
+        "prev_version": null,
+        "sig": "307f56a2242998adf809f3d4418bd324b665b69ff9f13d2daf3768a14a876077714bed6855b5598ae78a0d87d4c4ce5c248b03d1713844a21accedb438c33208",
+        "log_time": "2026-12-17T12:00:00Z"
+      },
+      "index": 1,
+      "proof": [
+        "ce891c6e2393fba6dcd7ab3205a4e6212a0dc3ee7b4c7cea269e84f776837e5f"
+      ],
+      "checkpoint": {
+        "log": "bharat-trust-log",
+        "size": 2,
+        "root": "f81e2bdc4f6395760f3ed371c358a974eff31333d27bed9332c2ab138dbdecb6",
+        "time": "2026-12-17T12:00:00Z",
+        "sig": "b6781f01c60747d11376a8f4adb9128db725904e784c57feb594fa8194958484e75eb117e3826c5637940371d8168bc6973d7e832619a17c90fcb5a0850c140f"
+      },
+      "issuer_pub": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7",
+      "log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94"
+    },
+    "trusted_log_pub": "1717d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94",
+    "trusted_issuer_pubs": {
+      "land-k1": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7"
+    },
+    "trusted_issuer_keys": null,
+    "bundle_checkpoint_size": null,
+    "trusted_witness_pubs": null,
+    "witness_threshold": null,
+    "python_result": {
+      "valid": false,
+      "keys_verified": false,
+      "checks": {
+        "commitment": true,
+        "entry_structure": true,
+        "issuer_sig": true,
+        "checkpoint_sig": true,
+        "index_bounds": true,
+        "inclusion_proof": true,
+        "keys_trusted": false,
+        "witness_quorum": null
+      },
+      "key_status": "unknown",
+      "key_history_outdated": false,
+      "key_status_notes": []
+    }
+  },
+  {
+    "name": "wrong_index",
+    "package": {
+      "record": {
+        "cert_id": "PAR-1",
+        "holder": "Parity One",
+        "val": 20
+      },
+      "salt": "11111111111111111111111111111111",
+      "entry": {
+        "commitment": "83342c2cad86e42e4976c2d1b9cf4147959e4d6e4435e60b7c623be222c41798",
+        "dept": "land",
+        "key_id": "land-k1",
+        "ref": "land-bbbbbbbbbbbb",
+        "version": 1,
+        "claimed_date": "2026-12-17",
+        "kind": "issue",
+        "prev_version": null,
+        "sig": "307f56a2242998adf809f3d4418bd324b665b69ff9f13d2daf3768a14a876077714bed6855b5598ae78a0d87d4c4ce5c248b03d1713844a21accedb438c33208",
+        "log_time": "2026-12-17T12:00:00Z"
+      },
+      "index": 0,
+      "proof": [
+        "ce891c6e2393fba6dcd7ab3205a4e6212a0dc3ee7b4c7cea269e84f776837e5f"
+      ],
+      "checkpoint": {
+        "log": "bharat-trust-log",
+        "size": 2,
+        "root": "f81e2bdc4f6395760f3ed371c358a974eff31333d27bed9332c2ab138dbdecb6",
+        "time": "2026-12-17T12:00:00Z",
+        "sig": "b6781f01c60747d11376a8f4adb9128db725904e784c57feb594fa8194958484e75eb117e3826c5637940371d8168bc6973d7e832619a17c90fcb5a0850c140f"
+      },
+      "issuer_pub": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7",
+      "log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94"
+    },
+    "trusted_log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94",
+    "trusted_issuer_pubs": {
+      "land-k1": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7"
+    },
+    "trusted_issuer_keys": null,
+    "bundle_checkpoint_size": null,
+    "trusted_witness_pubs": null,
+    "witness_threshold": null,
+    "python_result": {
+      "valid": false,
+      "keys_verified": true,
+      "checks": {
+        "commitment": true,
+        "entry_structure": true,
+        "issuer_sig": true,
+        "checkpoint_sig": true,
+        "index_bounds": true,
+        "inclusion_proof": false,
+        "keys_trusted": true,
+        "witness_quorum": null
+      },
+      "key_status": "unknown",
+      "key_history_outdated": false,
+      "key_status_notes": []
+    }
+  },
+  {
+    "name": "witness_quorum_pass",
+    "package": {
+      "record": {
+        "cert_id": "PAR-1",
+        "holder": "Parity One",
+        "val": 20
+      },
+      "salt": "11111111111111111111111111111111",
+      "entry": {
+        "commitment": "83342c2cad86e42e4976c2d1b9cf4147959e4d6e4435e60b7c623be222c41798",
+        "dept": "land",
+        "key_id": "land-k1",
+        "ref": "land-bbbbbbbbbbbb",
+        "version": 1,
+        "claimed_date": "2026-12-17",
+        "kind": "issue",
+        "prev_version": null,
+        "sig": "307f56a2242998adf809f3d4418bd324b665b69ff9f13d2daf3768a14a876077714bed6855b5598ae78a0d87d4c4ce5c248b03d1713844a21accedb438c33208",
+        "log_time": "2026-12-17T12:00:00Z"
+      },
+      "index": 1,
+      "proof": [
+        "ce891c6e2393fba6dcd7ab3205a4e6212a0dc3ee7b4c7cea269e84f776837e5f"
+      ],
+      "checkpoint": {
+        "log": "bharat-trust-log",
+        "size": 2,
+        "root": "f81e2bdc4f6395760f3ed371c358a974eff31333d27bed9332c2ab138dbdecb6",
+        "time": "2026-12-17T12:00:00Z",
+        "sig": "b6781f01c60747d11376a8f4adb9128db725904e784c57feb594fa8194958484e75eb117e3826c5637940371d8168bc6973d7e832619a17c90fcb5a0850c140f"
+      },
+      "issuer_pub": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7",
+      "log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94",
+      "witness_cosignatures": [
+        {
+          "witness": "w1",
+          "sig": "b3451324a2c53b8af0ef27815dcc13b915ab2730ef73e9c83ef9b9873f40e973bbf210c05b6ba4acc5cc734783aaa9cf4200aa015440394774e6234cb8d2ab0a"
+        },
+        {
+          "witness": "w2",
+          "sig": "88bc6d003d9f5b4cdce5a7545c3d350ccb2c1bfce215e8a468a73dd250764d54043451174a13c298be9e8694bbea857972b5aab80da2d328fc1996bd073a0305"
+        }
+      ]
+    },
+    "trusted_log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94",
+    "trusted_issuer_pubs": {
+      "land-k1": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7"
+    },
+    "trusted_issuer_keys": null,
+    "bundle_checkpoint_size": null,
+    "trusted_witness_pubs": {
+      "w1": "3a371dc1c5fe9ccb87b5ac79bc4e3d590b4f661321bdb8ee42bf0a43ce658f08",
+      "w2": "a76fcf08c155d2409f5c3e831132b73b2029298e3c31f44decbabb3bce2d09dd"
+    },
+    "witness_threshold": 2,
+    "python_result": {
+      "valid": true,
+      "keys_verified": true,
+      "checks": {
+        "commitment": true,
+        "entry_structure": true,
+        "issuer_sig": true,
+        "checkpoint_sig": true,
+        "index_bounds": true,
+        "inclusion_proof": true,
+        "keys_trusted": true,
+        "witness_quorum": true
+      },
+      "key_status": "unknown",
+      "key_history_outdated": false,
+      "key_status_notes": []
+    }
+  },
+  {
+    "name": "witness_quorum_fail_insufficient",
+    "package": {
+      "record": {
+        "cert_id": "PAR-1",
+        "holder": "Parity One",
+        "val": 20
+      },
+      "salt": "11111111111111111111111111111111",
+      "entry": {
+        "commitment": "83342c2cad86e42e4976c2d1b9cf4147959e4d6e4435e60b7c623be222c41798",
+        "dept": "land",
+        "key_id": "land-k1",
+        "ref": "land-bbbbbbbbbbbb",
+        "version": 1,
+        "claimed_date": "2026-12-17",
+        "kind": "issue",
+        "prev_version": null,
+        "sig": "307f56a2242998adf809f3d4418bd324b665b69ff9f13d2daf3768a14a876077714bed6855b5598ae78a0d87d4c4ce5c248b03d1713844a21accedb438c33208",
+        "log_time": "2026-12-17T12:00:00Z"
+      },
+      "index": 1,
+      "proof": [
+        "ce891c6e2393fba6dcd7ab3205a4e6212a0dc3ee7b4c7cea269e84f776837e5f"
+      ],
+      "checkpoint": {
+        "log": "bharat-trust-log",
+        "size": 2,
+        "root": "f81e2bdc4f6395760f3ed371c358a974eff31333d27bed9332c2ab138dbdecb6",
+        "time": "2026-12-17T12:00:00Z",
+        "sig": "b6781f01c60747d11376a8f4adb9128db725904e784c57feb594fa8194958484e75eb117e3826c5637940371d8168bc6973d7e832619a17c90fcb5a0850c140f"
+      },
+      "issuer_pub": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7",
+      "log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94",
+      "witness_cosignatures": [
+        {
+          "witness": "w1",
+          "sig": "b3451324a2c53b8af0ef27815dcc13b915ab2730ef73e9c83ef9b9873f40e973bbf210c05b6ba4acc5cc734783aaa9cf4200aa015440394774e6234cb8d2ab0a"
+        }
+      ]
+    },
+    "trusted_log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94",
+    "trusted_issuer_pubs": {
+      "land-k1": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7"
+    },
+    "trusted_issuer_keys": null,
+    "bundle_checkpoint_size": null,
+    "trusted_witness_pubs": {
+      "w1": "3a371dc1c5fe9ccb87b5ac79bc4e3d590b4f661321bdb8ee42bf0a43ce658f08",
+      "w2": "a76fcf08c155d2409f5c3e831132b73b2029298e3c31f44decbabb3bce2d09dd"
+    },
+    "witness_threshold": 2,
+    "python_result": {
+      "valid": false,
+      "keys_verified": true,
+      "checks": {
+        "commitment": true,
+        "entry_structure": true,
+        "issuer_sig": true,
+        "checkpoint_sig": true,
+        "index_bounds": true,
+        "inclusion_proof": true,
+        "keys_trusted": true,
+        "witness_quorum": false
+      },
+      "key_status": "unknown",
+      "key_history_outdated": false,
+      "key_status_notes": []
+    }
+  },
+  {
+    "name": "witness_quorum_tampered_cosig",
+    "package": {
+      "record": {
+        "cert_id": "PAR-1",
+        "holder": "Parity One",
+        "val": 20
+      },
+      "salt": "11111111111111111111111111111111",
+      "entry": {
+        "commitment": "83342c2cad86e42e4976c2d1b9cf4147959e4d6e4435e60b7c623be222c41798",
+        "dept": "land",
+        "key_id": "land-k1",
+        "ref": "land-bbbbbbbbbbbb",
+        "version": 1,
+        "claimed_date": "2026-12-17",
+        "kind": "issue",
+        "prev_version": null,
+        "sig": "307f56a2242998adf809f3d4418bd324b665b69ff9f13d2daf3768a14a876077714bed6855b5598ae78a0d87d4c4ce5c248b03d1713844a21accedb438c33208",
+        "log_time": "2026-12-17T12:00:00Z"
+      },
+      "index": 1,
+      "proof": [
+        "ce891c6e2393fba6dcd7ab3205a4e6212a0dc3ee7b4c7cea269e84f776837e5f"
+      ],
+      "checkpoint": {
+        "log": "bharat-trust-log",
+        "size": 2,
+        "root": "f81e2bdc4f6395760f3ed371c358a974eff31333d27bed9332c2ab138dbdecb6",
+        "time": "2026-12-17T12:00:00Z",
+        "sig": "b6781f01c60747d11376a8f4adb9128db725904e784c57feb594fa8194958484e75eb117e3826c5637940371d8168bc6973d7e832619a17c90fcb5a0850c140f"
+      },
+      "issuer_pub": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7",
+      "log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94",
+      "witness_cosignatures": [
+        {
+          "witness": "w1",
+          "sig": "b3451324a2c53b8af0ef27815dcc13b915ab2730ef73e9c83ef9b9873f40e973bbf210c05b6ba4acc5cc734783aaa9cf4200aa015440394774e6234cb8d2ab0a"
+        },
+        {
+          "witness": "w2",
+          "sig": "89bc6d003d9f5b4cdce5a7545c3d350ccb2c1bfce215e8a468a73dd250764d54043451174a13c298be9e8694bbea857972b5aab80da2d328fc1996bd073a0305"
+        }
+      ]
+    },
+    "trusted_log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94",
+    "trusted_issuer_pubs": {
+      "land-k1": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7"
+    },
+    "trusted_issuer_keys": null,
+    "bundle_checkpoint_size": null,
+    "trusted_witness_pubs": {
+      "w1": "3a371dc1c5fe9ccb87b5ac79bc4e3d590b4f661321bdb8ee42bf0a43ce658f08",
+      "w2": "a76fcf08c155d2409f5c3e831132b73b2029298e3c31f44decbabb3bce2d09dd"
+    },
+    "witness_threshold": 2,
+    "python_result": {
+      "valid": false,
+      "keys_verified": true,
+      "checks": {
+        "commitment": true,
+        "entry_structure": true,
+        "issuer_sig": true,
+        "checkpoint_sig": true,
+        "index_bounds": true,
+        "inclusion_proof": true,
+        "keys_trusted": true,
+        "witness_quorum": false
+      },
+      "key_status": "unknown",
+      "key_history_outdated": false,
+      "key_status_notes": []
+    }
+  },
+  {
+    "name": "key_status_active_at_log_index",
+    "package": {
+      "record": {
+        "cert_id": "PAR-1",
+        "holder": "Parity One",
+        "val": 20
+      },
+      "salt": "11111111111111111111111111111111",
+      "entry": {
+        "commitment": "83342c2cad86e42e4976c2d1b9cf4147959e4d6e4435e60b7c623be222c41798",
+        "dept": "land",
+        "key_id": "land-k1",
+        "ref": "land-bbbbbbbbbbbb",
+        "version": 1,
+        "claimed_date": "2026-12-17",
+        "kind": "issue",
+        "prev_version": null,
+        "sig": "307f56a2242998adf809f3d4418bd324b665b69ff9f13d2daf3768a14a876077714bed6855b5598ae78a0d87d4c4ce5c248b03d1713844a21accedb438c33208",
+        "log_time": "2026-12-17T12:00:00Z"
+      },
+      "index": 1,
+      "proof": [
+        "ce891c6e2393fba6dcd7ab3205a4e6212a0dc3ee7b4c7cea269e84f776837e5f"
+      ],
+      "checkpoint": {
+        "log": "bharat-trust-log",
+        "size": 2,
+        "root": "f81e2bdc4f6395760f3ed371c358a974eff31333d27bed9332c2ab138dbdecb6",
+        "time": "2026-12-17T12:00:00Z",
+        "sig": "b6781f01c60747d11376a8f4adb9128db725904e784c57feb594fa8194958484e75eb117e3826c5637940371d8168bc6973d7e832619a17c90fcb5a0850c140f"
+      },
+      "issuer_pub": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7",
+      "log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94"
+    },
+    "trusted_log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94",
+    "trusted_issuer_pubs": null,
+    "trusted_issuer_keys": {
+      "land-k1": {
+        "public_key_hex": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7",
+        "enrolled_index": 0,
+        "revoked_index": null,
+        "compromised_from_index": null
+      }
+    },
+    "bundle_checkpoint_size": 2,
+    "trusted_witness_pubs": null,
+    "witness_threshold": null,
+    "python_result": {
+      "valid": true,
+      "keys_verified": true,
+      "checks": {
+        "commitment": true,
+        "entry_structure": true,
+        "issuer_sig": true,
+        "checkpoint_sig": true,
+        "index_bounds": true,
+        "inclusion_proof": true,
+        "keys_trusted": true,
+        "witness_quorum": null
+      },
+      "key_status": "active_at_log_index",
+      "key_history_outdated": false,
+      "key_status_notes": []
+    }
+  },
+  {
+    "name": "key_status_suspect_window",
+    "package": {
+      "record": {
+        "cert_id": "PAR-1",
+        "holder": "Parity One",
+        "val": 20
+      },
+      "salt": "11111111111111111111111111111111",
+      "entry": {
+        "commitment": "83342c2cad86e42e4976c2d1b9cf4147959e4d6e4435e60b7c623be222c41798",
+        "dept": "land",
+        "key_id": "land-k1",
+        "ref": "land-bbbbbbbbbbbb",
+        "version": 1,
+        "claimed_date": "2026-12-17",
+        "kind": "issue",
+        "prev_version": null,
+        "sig": "307f56a2242998adf809f3d4418bd324b665b69ff9f13d2daf3768a14a876077714bed6855b5598ae78a0d87d4c4ce5c248b03d1713844a21accedb438c33208",
+        "log_time": "2026-12-17T12:00:00Z"
+      },
+      "index": 1,
+      "proof": [
+        "ce891c6e2393fba6dcd7ab3205a4e6212a0dc3ee7b4c7cea269e84f776837e5f"
+      ],
+      "checkpoint": {
+        "log": "bharat-trust-log",
+        "size": 2,
+        "root": "f81e2bdc4f6395760f3ed371c358a974eff31333d27bed9332c2ab138dbdecb6",
+        "time": "2026-12-17T12:00:00Z",
+        "sig": "b6781f01c60747d11376a8f4adb9128db725904e784c57feb594fa8194958484e75eb117e3826c5637940371d8168bc6973d7e832619a17c90fcb5a0850c140f"
+      },
+      "issuer_pub": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7",
+      "log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94"
+    },
+    "trusted_log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94",
+    "trusted_issuer_pubs": null,
+    "trusted_issuer_keys": {
+      "land-k1": {
+        "public_key_hex": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7",
+        "enrolled_index": 0,
+        "revoked_index": 5,
+        "compromised_from_index": 1
+      }
+    },
+    "bundle_checkpoint_size": 5,
+    "trusted_witness_pubs": null,
+    "witness_threshold": null,
+    "python_result": {
+      "valid": true,
+      "keys_verified": true,
+      "checks": {
+        "commitment": true,
+        "entry_structure": true,
+        "issuer_sig": true,
+        "checkpoint_sig": true,
+        "index_bounds": true,
+        "inclusion_proof": true,
+        "keys_trusted": true,
+        "witness_quorum": null
+      },
+      "key_status": "suspect_window",
+      "key_history_outdated": false,
+      "key_status_notes": [
+        "signed inside the key's suspect window: cryptographically valid but requires review"
+      ]
+    }
+  },
+  {
+    "name": "key_status_revoked_before_entry",
+    "package": {
+      "record": {
+        "cert_id": "PAR-1",
+        "holder": "Parity One",
+        "val": 20
+      },
+      "salt": "11111111111111111111111111111111",
+      "entry": {
+        "commitment": "83342c2cad86e42e4976c2d1b9cf4147959e4d6e4435e60b7c623be222c41798",
+        "dept": "land",
+        "key_id": "land-k1",
+        "ref": "land-bbbbbbbbbbbb",
+        "version": 1,
+        "claimed_date": "2026-12-17",
+        "kind": "issue",
+        "prev_version": null,
+        "sig": "307f56a2242998adf809f3d4418bd324b665b69ff9f13d2daf3768a14a876077714bed6855b5598ae78a0d87d4c4ce5c248b03d1713844a21accedb438c33208",
+        "log_time": "2026-12-17T12:00:00Z"
+      },
+      "index": 1,
+      "proof": [
+        "ce891c6e2393fba6dcd7ab3205a4e6212a0dc3ee7b4c7cea269e84f776837e5f"
+      ],
+      "checkpoint": {
+        "log": "bharat-trust-log",
+        "size": 2,
+        "root": "f81e2bdc4f6395760f3ed371c358a974eff31333d27bed9332c2ab138dbdecb6",
+        "time": "2026-12-17T12:00:00Z",
+        "sig": "b6781f01c60747d11376a8f4adb9128db725904e784c57feb594fa8194958484e75eb117e3826c5637940371d8168bc6973d7e832619a17c90fcb5a0850c140f"
+      },
+      "issuer_pub": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7",
+      "log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94"
+    },
+    "trusted_log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94",
+    "trusted_issuer_pubs": null,
+    "trusted_issuer_keys": {
+      "land-k1": {
+        "public_key_hex": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7",
+        "enrolled_index": 0,
+        "revoked_index": 1,
+        "compromised_from_index": null
+      }
+    },
+    "bundle_checkpoint_size": 2,
+    "trusted_witness_pubs": null,
+    "witness_threshold": null,
+    "python_result": {
+      "valid": false,
+      "keys_verified": false,
+      "checks": {
+        "commitment": true,
+        "entry_structure": true,
+        "issuer_sig": true,
+        "checkpoint_sig": true,
+        "index_bounds": true,
+        "inclusion_proof": true,
+        "keys_trusted": false,
+        "witness_quorum": null
+      },
+      "key_status": "revoked_before_entry",
+      "key_history_outdated": false,
+      "key_status_notes": []
+    }
+  },
+  {
+    "name": "key_status_not_yet_enrolled",
+    "package": {
+      "record": {
+        "cert_id": "PAR-1",
+        "holder": "Parity One",
+        "val": 20
+      },
+      "salt": "11111111111111111111111111111111",
+      "entry": {
+        "commitment": "83342c2cad86e42e4976c2d1b9cf4147959e4d6e4435e60b7c623be222c41798",
+        "dept": "land",
+        "key_id": "land-k1",
+        "ref": "land-bbbbbbbbbbbb",
+        "version": 1,
+        "claimed_date": "2026-12-17",
+        "kind": "issue",
+        "prev_version": null,
+        "sig": "307f56a2242998adf809f3d4418bd324b665b69ff9f13d2daf3768a14a876077714bed6855b5598ae78a0d87d4c4ce5c248b03d1713844a21accedb438c33208",
+        "log_time": "2026-12-17T12:00:00Z"
+      },
+      "index": 1,
+      "proof": [
+        "ce891c6e2393fba6dcd7ab3205a4e6212a0dc3ee7b4c7cea269e84f776837e5f"
+      ],
+      "checkpoint": {
+        "log": "bharat-trust-log",
+        "size": 2,
+        "root": "f81e2bdc4f6395760f3ed371c358a974eff31333d27bed9332c2ab138dbdecb6",
+        "time": "2026-12-17T12:00:00Z",
+        "sig": "b6781f01c60747d11376a8f4adb9128db725904e784c57feb594fa8194958484e75eb117e3826c5637940371d8168bc6973d7e832619a17c90fcb5a0850c140f"
+      },
+      "issuer_pub": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7",
+      "log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94"
+    },
+    "trusted_log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94",
+    "trusted_issuer_pubs": null,
+    "trusted_issuer_keys": {
+      "land-k1": {
+        "public_key_hex": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7",
+        "enrolled_index": 1,
+        "revoked_index": null,
+        "compromised_from_index": null
+      }
+    },
+    "bundle_checkpoint_size": 2,
+    "trusted_witness_pubs": null,
+    "witness_threshold": null,
+    "python_result": {
+      "valid": false,
+      "keys_verified": false,
+      "checks": {
+        "commitment": true,
+        "entry_structure": true,
+        "issuer_sig": true,
+        "checkpoint_sig": true,
+        "index_bounds": true,
+        "inclusion_proof": true,
+        "keys_trusted": false,
+        "witness_quorum": null
+      },
+      "key_status": "not_yet_enrolled",
+      "key_history_outdated": false,
+      "key_status_notes": []
+    }
+  },
+  {
+    "name": "key_status_unknown",
+    "package": {
+      "record": {
+        "cert_id": "PAR-1",
+        "holder": "Parity One",
+        "val": 20
+      },
+      "salt": "11111111111111111111111111111111",
+      "entry": {
+        "commitment": "83342c2cad86e42e4976c2d1b9cf4147959e4d6e4435e60b7c623be222c41798",
+        "dept": "land",
+        "key_id": "land-k1",
+        "ref": "land-bbbbbbbbbbbb",
+        "version": 1,
+        "claimed_date": "2026-12-17",
+        "kind": "issue",
+        "prev_version": null,
+        "sig": "307f56a2242998adf809f3d4418bd324b665b69ff9f13d2daf3768a14a876077714bed6855b5598ae78a0d87d4c4ce5c248b03d1713844a21accedb438c33208",
+        "log_time": "2026-12-17T12:00:00Z"
+      },
+      "index": 1,
+      "proof": [
+        "ce891c6e2393fba6dcd7ab3205a4e6212a0dc3ee7b4c7cea269e84f776837e5f"
+      ],
+      "checkpoint": {
+        "log": "bharat-trust-log",
+        "size": 2,
+        "root": "f81e2bdc4f6395760f3ed371c358a974eff31333d27bed9332c2ab138dbdecb6",
+        "time": "2026-12-17T12:00:00Z",
+        "sig": "b6781f01c60747d11376a8f4adb9128db725904e784c57feb594fa8194958484e75eb117e3826c5637940371d8168bc6973d7e832619a17c90fcb5a0850c140f"
+      },
+      "issuer_pub": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7",
+      "log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94"
+    },
+    "trusted_log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94",
+    "trusted_issuer_pubs": null,
+    "trusted_issuer_keys": {},
+    "bundle_checkpoint_size": 2,
+    "trusted_witness_pubs": null,
+    "witness_threshold": null,
+    "python_result": {
+      "valid": false,
+      "keys_verified": false,
+      "checks": {
+        "commitment": true,
+        "entry_structure": true,
+        "issuer_sig": true,
+        "checkpoint_sig": true,
+        "index_bounds": true,
+        "inclusion_proof": true,
+        "keys_trusted": false,
+        "witness_quorum": null
+      },
+      "key_status": "unknown",
+      "key_history_outdated": false,
+      "key_status_notes": []
+    }
+  },
+  {
+    "name": "key_history_outdated",
+    "package": {
+      "record": {
+        "cert_id": "PAR-1",
+        "holder": "Parity One",
+        "val": 20
+      },
+      "salt": "11111111111111111111111111111111",
+      "entry": {
+        "commitment": "83342c2cad86e42e4976c2d1b9cf4147959e4d6e4435e60b7c623be222c41798",
+        "dept": "land",
+        "key_id": "land-k1",
+        "ref": "land-bbbbbbbbbbbb",
+        "version": 1,
+        "claimed_date": "2026-12-17",
+        "kind": "issue",
+        "prev_version": null,
+        "sig": "307f56a2242998adf809f3d4418bd324b665b69ff9f13d2daf3768a14a876077714bed6855b5598ae78a0d87d4c4ce5c248b03d1713844a21accedb438c33208",
+        "log_time": "2026-12-17T12:00:00Z"
+      },
+      "index": 1,
+      "proof": [
+        "ce891c6e2393fba6dcd7ab3205a4e6212a0dc3ee7b4c7cea269e84f776837e5f"
+      ],
+      "checkpoint": {
+        "log": "bharat-trust-log",
+        "size": 2,
+        "root": "f81e2bdc4f6395760f3ed371c358a974eff31333d27bed9332c2ab138dbdecb6",
+        "time": "2026-12-17T12:00:00Z",
+        "sig": "b6781f01c60747d11376a8f4adb9128db725904e784c57feb594fa8194958484e75eb117e3826c5637940371d8168bc6973d7e832619a17c90fcb5a0850c140f"
+      },
+      "issuer_pub": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7",
+      "log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94"
+    },
+    "trusted_log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94",
+    "trusted_issuer_pubs": null,
+    "trusted_issuer_keys": {
+      "land-k1": {
+        "public_key_hex": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7",
+        "enrolled_index": 0,
+        "revoked_index": null,
+        "compromised_from_index": null
+      }
+    },
+    "bundle_checkpoint_size": 1,
+    "trusted_witness_pubs": null,
+    "witness_threshold": null,
+    "python_result": {
+      "valid": true,
+      "keys_verified": true,
+      "checks": {
+        "commitment": true,
+        "entry_structure": true,
+        "issuer_sig": true,
+        "checkpoint_sig": true,
+        "index_bounds": true,
+        "inclusion_proof": true,
+        "keys_trusted": true,
+        "witness_quorum": null
+      },
+      "key_status": "active_at_log_index",
+      "key_history_outdated": true,
+      "key_status_notes": [
+        "key history may be outdated"
+      ]
+    }
+  },
+  {
+    "name": "flat_issuer_pubs_unknown_status",
+    "package": {
+      "record": {
+        "cert_id": "PAR-1",
+        "holder": "Parity One",
+        "val": 20
+      },
+      "salt": "11111111111111111111111111111111",
+      "entry": {
+        "commitment": "83342c2cad86e42e4976c2d1b9cf4147959e4d6e4435e60b7c623be222c41798",
+        "dept": "land",
+        "key_id": "land-k1",
+        "ref": "land-bbbbbbbbbbbb",
+        "version": 1,
+        "claimed_date": "2026-12-17",
+        "kind": "issue",
+        "prev_version": null,
+        "sig": "307f56a2242998adf809f3d4418bd324b665b69ff9f13d2daf3768a14a876077714bed6855b5598ae78a0d87d4c4ce5c248b03d1713844a21accedb438c33208",
+        "log_time": "2026-12-17T12:00:00Z"
+      },
+      "index": 1,
+      "proof": [
+        "ce891c6e2393fba6dcd7ab3205a4e6212a0dc3ee7b4c7cea269e84f776837e5f"
+      ],
+      "checkpoint": {
+        "log": "bharat-trust-log",
+        "size": 2,
+        "root": "f81e2bdc4f6395760f3ed371c358a974eff31333d27bed9332c2ab138dbdecb6",
+        "time": "2026-12-17T12:00:00Z",
+        "sig": "b6781f01c60747d11376a8f4adb9128db725904e784c57feb594fa8194958484e75eb117e3826c5637940371d8168bc6973d7e832619a17c90fcb5a0850c140f"
+      },
+      "issuer_pub": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7",
+      "log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94"
+    },
+    "trusted_log_pub": "1617d9401119040c7c039b9c297524f84528866abf08f19361adbae0eab8ea94",
+    "trusted_issuer_pubs": {
+      "land-k1": "a16d91c7a787ba4c3839634f412478ae50158f15bfdf8978212a08f76e30aca7"
+    },
+    "trusted_issuer_keys": null,
+    "bundle_checkpoint_size": null,
+    "trusted_witness_pubs": null,
+    "witness_threshold": null,
+    "python_result": {
+      "valid": true,
+      "keys_verified": true,
+      "checks": {
+        "commitment": true,
+        "entry_structure": true,
+        "issuer_sig": true,
+        "checkpoint_sig": true,
+        "index_bounds": true,
+        "inclusion_proof": true,
+        "keys_trusted": true,
+        "witness_quorum": null
+      },
+      "key_status": "unknown",
+      "key_history_outdated": false,
+      "key_status_notes": []
+    }
+  }
+]

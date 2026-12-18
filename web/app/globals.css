@@ -1,0 +1,182 @@
+@import "tailwindcss";
+
+:root {
+  /* Brand palette */
+  --color-navy: #131a2e;
+  --color-navy-hover: #1d2744;
+  --color-navy-soft: #eef1f7;
+  --color-green: #1f8a3b;
+  --color-green-text: #1a7a34;
+  --color-green-dark: #16652b;
+  --color-gold: #c9a227;
+  --color-amber-text: #7a5f00;
+  --color-gold-dark: #7a5f00;
+  --green-text: #1a7a34;
+  --amber-text: #7a5f00;
+
+  /* Surfaces & neutrals */
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f8fafc;
+  --color-surface-muted: #f1f5f9;
+  --color-border: #d5dce6;
+  --color-border-strong: #94a3b8;
+  --color-text: #131a2e;
+  --color-text-secondary: #334155;
+  --color-text-muted: #475569;
+
+  /* Semantic status colours (WCAG AA on their tinted surfaces) */
+  --color-success-bg: #ecfdf3;
+  --color-success-border: #86efac;
+  --color-success-text: #14532d;
+  --color-warning-bg: #fffbeb;
+  --color-warning-border: #fcd34d;
+  --color-warning-text: #78350f;
+  --color-danger-bg: #fef2f2;
+  --color-danger-border: #fca5a5;
+  --color-danger-text: #991b1b;
+  --color-info-bg: #eff6ff;
+  --color-info-border: #93c5fd;
+  --color-info-text: #1e3a8a;
+
+  /* Layout & radii (8px spacing grid) */
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 2px rgba(19, 26, 46, 0.06), 0 1px 3px rgba(19, 26, 46, 0.04);
+  --shadow-elevated: 0 10px 25px -5px rgba(19, 26, 46, 0.14), 0 4px 10px -2px rgba(19, 26, 46, 0.06);
+  --content-max-width: 1200px;
+
+  /* Motion */
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@theme inline {
+  --color-brand-navy: var(--color-navy);
+  --color-brand-green: var(--color-green);
+  --color-brand-gold: var(--color-gold);
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Devanagari", "Kohinoor Devanagari", "Nirmala UI", "Mangal", Roboto, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-serif-heading {
+  font-family: Cambria, Georgia, "Times New Roman", "Noto Serif Devanagari", "Kohinoor Devanagari", "Nirmala UI", serif;
+  color: var(--color-navy);
+  letter-spacing: -0.01em;
+}
+
+/* Visible WCAG 2.2 AA focus ring */
+:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+/* Skip to content link */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 100;
+  background: var(--color-navy);
+  color: #ffffff;
+  padding: 12px 16px;
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: 16px;
+}
+
+/* Short calm entrance animations */
+@keyframes ps-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ps-animate-in {
+  animation: ps-fade-in var(--motion-base) var(--motion-ease) both;
+}
+
+/* Presenter mode for live projector demos */
+.presenter-mode {
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.presenter-mode h1 {
+  font-size: 2.5rem;
+}
+
+.presenter-mode h2 {
+  font-size: 1.75rem;
+}
+
+.presenter-mode .presenter-hide {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  header,
+  footer,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #131a2e !important;
+    font-size: 11pt;
+  }
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+}

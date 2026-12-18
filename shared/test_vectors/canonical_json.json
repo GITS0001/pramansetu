@@ -1,0 +1,58 @@
+{
+  "valid": [
+    {
+      "input": {
+        "b": 1,
+        "a": 2
+      },
+      "expected": "{\"a\":2,\"b\":1}"
+    },
+    {
+      "input": {
+        "z": [
+          true,
+          false,
+          null,
+          0
+        ],
+        "a": "नमस्ते"
+      },
+      "expected": "{\"a\":\"नमस्ते\",\"z\":[true,false,null,0]}"
+    },
+    {
+      "input": {
+        "max_int": 9007199254740991,
+        "min_int": -9007199254740991
+      },
+      "expected": "{\"max_int\":9007199254740991,\"min_int\":-9007199254740991}"
+    }
+  ],
+  "rejected": [
+    {
+      "description": "float",
+      "input": {
+        "x": 1.5
+      }
+    },
+    {
+      "description": "zero_float",
+      "input": {
+        "x": 0.0
+      }
+    },
+    {
+      "description": "non_ascii_key",
+      "input": {
+        "ना": 1
+      }
+    },
+    {
+      "description": "int_above_max_safe",
+      "input": 9007199254740992
+    },
+    {
+      "description": "int_below_min_safe",
+      "input": -9007199254740992
+    }
+  ]
+}

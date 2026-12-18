@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LogEntry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "commitment",
+    "dept",
+    "key_id",
+    "ref",
+    "version",
+    "claimed_date",
+    "kind",
+    "prev_version",
+    "sig"
+  ],
+  "properties": {
+    "commitment": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "dept": { "type": "string", "minLength": 1 },
+    "key_id": { "type": "string", "minLength": 1 },
+    "ref": { "type": "string", "minLength": 1 },
+    "version": { "type": "integer", "minimum": 1 },
+    "claimed_date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "kind": {
+      "type": "string",
+      "enum": ["issue", "correct", "revoke", "key_enroll", "key_revoke"]
+    },
+    "prev_version": { "type": ["integer", "null"], "minimum": 1 },
+    "compromised_from_index": { "type": "integer", "minimum": 0 },
+    "sig": { "type": "string", "pattern": "^[0-9a-f]{128}$" },
+    "log_time": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    }
+  },
+  "dependentSchemas": {
+    "compromised_from_index": {
+      "properties": { "kind": { "const": "key_revoke" } }
+    }
+  }
+}

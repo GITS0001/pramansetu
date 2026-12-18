@@ -1,0 +1,37 @@
+{
+  "package": {
+    "record": {
+      "cert_id": "REV-001",
+      "holder": "Asha Devi",
+      "year": 2026
+    },
+    "salt": "000102030405060708090a0b0c0d0e0f",
+    "entry": {
+      "commitment": "e6b190e1a9c6cbb6a8bb4f127cdcd113035016e041a9a25e2eff31f761a5b833",
+      "dept": "revenue",
+      "key_id": "rev-k1",
+      "ref": "ref-001",
+      "version": 1,
+      "claimed_date": "2026-12-17",
+      "kind": "issue",
+      "prev_version": null,
+      "sig": "5734a65ebafb49826c7ebf128d06db6a823183baaeedd800f311fac09da2c735cadd6b723591d2244041467aeba144052c56749affa90f9a9b6f6c7e2efd440d",
+      "log_time": "2026-12-17T10:01:00Z"
+    },
+    "index": 1,
+    "proof": [
+      "22fdc2dd0eba199c2e3485776a3f4963a013dd3f03b78131ab7a506b5fb0f791"
+    ],
+    "checkpoint": {
+      "log": "bharat-trust-log",
+      "size": 2,
+      "root": "6927cf5edc7565569fe062d49e2e26fd7b715fce2425a466f20143162614a0e0",
+      "time": "2026-12-17T10:02:00Z",
+      "sig": "a80bf5a9f19c949bd2d0f47f7b3cae3a9285b08dec5426297f8915c7cb959d91b347a2c07ae79564a9c362b7ce38d82d2bfa7f495f5a4629c42ae636f9017c0c"
+    },
+    "issuer_pub": "fcb8f25cdc5ba0fea9d6d92dac1fb5e449c9203eeb4a9b9ad692b5864064928e",
+    "log_pub": "dbff268e8655786888cc38c61940eedbe4103c5edd7ade7bab1846068eac5da6"
+  },
+  "encoded": "PSP1:W5FSnJhTEsDAyMTMwsrGzsHJxc3Dy8efmppXUlS5KrkoNS0diHUNDAyTizPTIxzCTZbF7frt2ZRTt1-ol-12VpNh8651b28wfBb8dWDuouOmp-5mF5lOvKTi4OhW9XqhC6tOWMms_yv5Z83Oz6nT--vCm5KSWlACNLIsNa80NSU7My8lNbO4uDQ1LTu1Mj4zJQ0oo5ttmF6WWlScmZ_HmJGTnx5fkpmbWmJkYGSma2ika2geYmhgZWBoZWAQlZWcn5ubWZILdGyEwrONEx6uPHZ624rd_kI1dy4KMweIPXBcuShO77_h98SlO4xzknMSgQalxKcklqRmIYzLKQDaGQ-18FsqyEUVjKkFRfn5aY0RCkp_D93l2yU5R8-ktTzL3jN5gfBde-btjYarqwKy4zd8nwh0cHJ-UcrilMrUxCJJ9ldpGfk5KalFmY7FGYkKLqllmenJqUUlQJ-lB7mGgYIxHeSjgtKkCIXb_9X62kIrMjrOWByTdHh3-4mATdzdqnvVqyXc2PrWxC7LSs5ITc4uyM_MK1maDNRVkJSRWJRYoltSVFpcogsUgMTICu6vKz_OmTL70oUv9dU266wmtW7ofROiplnfKXr89NS5Eze7LzpQ9XxqysrDSdvPWdzQ1f5V7xkf5aZ5ROuZ2U_GGp4UoE-BwZepfj7uTmlq2PwHSVfm6an9rS6MP6eiuiTtE6OzmJrIggcpxZlVqUwp2OLCCBwX4Ggsgnjtz45PMXeiF_xbee2m7hr5rU88TyrYvfaaPevapK1tDimT-gA",
+  "size_bytes": 792
+}

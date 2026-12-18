@@ -1,0 +1,363 @@
+import fs from "node:fs";
+import path from "node:path";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+const FIXTURE_PKG = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, "fixtures/proof_package.json"), "utf-8"),
+) as Record<string, unknown>;
+const FIXTURE_BUNDLE = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, "fixtures/trust_bundle.json"), "utf-8"),
+) as Record<string, unknown>;
+
+const ALL_ROUTES = ["/", "/verify", "/department", "/monitor", "/attack", "/tree"];
+
+async function expectNoSevereAxeViolations(page: Page, label: string) {
+  const results = await new AxeBuilder({ page }).analyze();
+  const severe = results.violations.filter(
+    (v) => v.impact === "serious" || v.impact === "critical",
+  );
+  expect(severe, `Serious/critical axe violations on ${label}`).toEqual([]);
+}
+
+async function waitForDialogStable(page: Page) {
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  // Wait two animation frames so any layout/transition settles before axe reads computed styles
+  await page.evaluate(
+    () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
+  );
+}
+
+async function assertVerifyState(
+  page: Page,
+  expectedState: "verified" | "caveat" | "failed",
+  label: string,
+) {
+  const hero = page.locator("[data-verify-state]");
+  await expect(hero, `${label}: expected verify hero to be visible`).toBeVisible();
+  const actual = await hero.getAttribute("data-verify-state");
+  if (actual !== expectedState) {
+    const heroText = await hero.innerText();
+    throw new Error(
+      `${label}: expected data-verify-state="${expectedState}", got "${actual}".\nHero text:\n${heroText}`,
+    );
+  }
+}
+
+test.describe("Pramansetu browser smoke & accessibility tests", () => {
+  for (const route of ALL_ROUTES) {
+    test(`axe accessibility scan has zero serious/critical violations on ${route}`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto(route, { waitUntil: "networkidle" });
+      await expectNoSevereAxeViolations(page, route);
+    });
+  }
+
+  test("axe passes on open modals (History, Correct, Revoke, Reset) and Presenter mode", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+
+    // Deterministic department record so History / Correct / Revoke modals always render
+    await page.route("**/api/departments/revenue/records", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          dept: "revenue",
+          records: [
+            {
+              dept: "revenue",
+              ref: "revenue-e2e-fixture-1",
+              version: 1,
+              status: "active",
+              record: { record_type: "income_certificate", certificate_no: "SYNTH-001" },
+              log_index: 3,
+              created_at: "2026-12-18T06:00:00Z",
+            },
+          ],
+        }),
+      }),
+    );
+
+    await page.goto("/department", { waitUntil: "networkidle" });
+
+    for (const [btnName, modalLabel] of [
+      ["History", "/department (History modal)"],
+      ["Correct", "/department (Correct modal)"],
+      ["Revoke", "/department (Revoke modal)"],
+    ] as const) {
+      await page.getByRole("button", { name: btnName }).first().click();
+      await waitForDialogStable(page);
+      await expectNoSevereAxeViolations(page, modalLabel);
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toBeHidden();
+    }
+
+    // Deterministic attack catalog so Presenter mode and Reset modal always render
+    await page.route("**/api/attacks/catalog", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          attacks: [
+            {
+              id: "tamper",
+              description: "Alter a stored department record directly.",
+              expected_alert_kinds: ["RECORD_TAMPERED"],
+            },
+          ],
+        }),
+      }),
+    );
+
+    await page.goto("/attack", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "Presenter mode" }).click();
+    await expect(page.getByRole("button", { name: "Exit presenter mode" })).toBeVisible();
+    await page.evaluate(
+      () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
+    );
+    await expectNoSevereAxeViolations(page, "/attack (Presenter mode)");
+
+    await page.getByRole("button", { name: "Reset demo" }).click();
+    await waitForDialogStable(page);
+    await expectNoSevereAxeViolations(page, "/attack (Reset modal)");
+    await page.keyboard.press("Escape");
+  });
+
+  test("no horizontal scroll overflow at 360px mobile width across all routes", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    for (const route of ALL_ROUTES) {
+      await page.goto(route, { waitUntil: "networkidle" });
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      );
+      expect(overflow, `Horizontal overflow on ${route} at 360px`).toBe(false);
+    }
+  });
+
+  test("/verify outcomes: (a) green verified, (d) tampered record/salt/proof failed, (e) offline reload", async ({
+    page,
+    context,
+  }) => {
+    await context.route("**/trust.json", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(FIXTURE_BUNDLE),
+      }),
+    );
+
+    await page.goto("/verify", { waitUntil: "networkidle" });
+    // Ensure the Service Worker is active so offline reload is served from SW cache
+    await page.evaluate(async () => {
+      if ("serviceWorker" in navigator) {
+        await navigator.serviceWorker.ready;
+      }
+    });
+    await expect(page.getByText("Proves this record was included in the log")).toBeVisible();
+    await expect(page.getByText(/Local trusted list loaded/i)).toBeVisible();
+
+    // Keyboard navigation reaches skip link
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
+
+    // (a) Valid package + matching fixture bundle -> GREEN ("verified")
+    await page.getByLabel(/Proof text/i).fill(JSON.stringify(FIXTURE_PKG));
+    await page.getByRole("button", { name: "Check record" }).click();
+    await assertVerifyState(page, "verified", "(a) valid package + matching trust bundle");
+    await expect(
+      page.getByText("This record is in the log and has not changed since"),
+    ).toBeVisible();
+
+    // (d1) Tampered record -> RED ("failed")
+    const tamperedRecord = structuredClone(FIXTURE_PKG) as { record: Record<string, unknown> };
+    tamperedRecord.record.holder = "Tampered Holder";
+    await page.getByLabel(/Proof text/i).fill(JSON.stringify(tamperedRecord));
+    await page.getByRole("button", { name: "Check record" }).click();
+    await assertVerifyState(page, "failed", "(d1) tampered record");
+    await expect(page.getByText(/record fingerprint does not match/i)).toBeVisible();
+
+    // (d2) Tampered salt -> RED ("failed")
+    const tamperedSalt = structuredClone(FIXTURE_PKG) as { salt: string };
+    tamperedSalt.salt = "ff" + tamperedSalt.salt.slice(2);
+    await page.getByLabel(/Proof text/i).fill(JSON.stringify(tamperedSalt));
+    await page.getByRole("button", { name: "Check record" }).click();
+    await assertVerifyState(page, "failed", "(d2) tampered salt");
+    await expect(page.getByText(/record fingerprint does not match/i)).toBeVisible();
+
+    // (d3) Tampered proof node -> RED ("failed")
+    const tamperedProof = structuredClone(FIXTURE_PKG) as { proof: string[] };
+    tamperedProof.proof[0] = "00" + tamperedProof.proof[0].slice(2);
+    await page.getByLabel(/Proof text/i).fill(JSON.stringify(tamperedProof));
+    await page.getByRole("button", { name: "Check record" }).click();
+    await assertVerifyState(page, "failed", "(d3) tampered proof node");
+    await expect(page.getByText(/proof that this record is in the log failed/i)).toBeVisible();
+
+    // (e) Offline reload: service worker serves /verify, its /_next/static/* chunks, and cached trust.json
+    await context.setOffline(true);
+    await page.reload({ waitUntil: "load" });
+    await expect(page.getByText(/You are offline\./i)).toBeVisible();
+    await expect(page.getByText(/Local trusted list loaded/i)).toBeVisible();
+    await page.getByLabel(/Proof text/i).fill(JSON.stringify(FIXTURE_PKG));
+    await page.getByRole("button", { name: "Check record" }).click();
+    await assertVerifyState(page, "verified", "(e) offline reload with cached fixture bundle");
+    await context.setOffline(false);
+  });
+
+  test("/verify outcomes: (b) valid package + NO trust bundle -> amber caveat", async ({ page }) => {
+    await page.route("**/trust.json", (route) => route.fulfill({ status: 404, body: "" }));
+    await page.goto("/verify", { waitUntil: "networkidle" });
+    await expect(page.getByText(/No local trusted list loaded/i)).toBeVisible();
+
+    await page.getByLabel(/Proof text/i).fill(JSON.stringify(FIXTURE_PKG));
+    await page.getByRole("button", { name: "Check record" }).click();
+    await assertVerifyState(page, "caveat", "(b) valid package + no bundle");
+    await expect(page.getByText(/not checked against a trusted list/i)).toBeVisible();
+  });
+
+  test("/verify outcomes: (c) valid package + bundle without issuer key -> amber caveat", async ({
+    page,
+  }) => {
+    const bundleWithoutIssuer = {
+      ...FIXTURE_BUNDLE,
+      issuer_keys: {},
+      issuer_pubs: {},
+    };
+    await page.route("**/trust.json", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(bundleWithoutIssuer),
+      }),
+    );
+    await page.goto("/verify", { waitUntil: "networkidle" });
+    await page.getByLabel(/Proof text/i).fill(JSON.stringify(FIXTURE_PKG));
+    await page.getByRole("button", { name: "Check record" }).click();
+    await assertVerifyState(page, "caveat", "(c) valid package + bundle without issuer key");
+    await expect(page.getByText(/not checked against a trusted list/i)).toBeVisible();
+  });
+
+  test("/verify print view hides pasted package, salt, and technical details, and Copy summary omits record/salt", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const win = window as unknown as { __copiedText?: string };
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: async (text: string) => {
+            win.__copiedText = text;
+          },
+        },
+        configurable: true,
+      });
+    });
+
+    await page.route("**/trust.json", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(FIXTURE_BUNDLE),
+      }),
+    );
+
+    await page.goto("/verify", { waitUntil: "networkidle" });
+    await page.getByLabel(/Proof text/i).fill(JSON.stringify(FIXTURE_PKG));
+    await page.getByRole("button", { name: "Check record" }).click();
+    await assertVerifyState(page, "verified", "print & copy privacy check");
+
+    // Copy summary must contain no record contents or salt
+    await page.getByRole("button", { name: "Copy result summary" }).click();
+    const copied = await page.evaluate(
+      () => (window as unknown as { __copiedText?: string }).__copiedText || "",
+    );
+    expect(copied).toContain("Pramansetu Verification Summary");
+    expect(copied).not.toContain("Asha Devi");
+    expect(copied).not.toContain("REV-001");
+    expect(copied).not.toContain("000102030405060708090a0b0c0d0e0f");
+
+    // Emulate print media: textarea and technical details must be hidden; result + honesty + device line visible
+    await page.emulateMedia({ media: "print" });
+    await expect(page.locator("#proof-input")).toBeHidden();
+    await expect(page.getByRole("button", { name: "Show technical details" })).toBeHidden();
+    await expect(page.locator("[data-verify-state='verified']")).toBeVisible();
+    await expect(page.getByText("Log snapshot #2")).toBeVisible();
+    await expect(page.getByText("Checked with Pramansetu on the viewer's device.")).toBeVisible();
+    await expect(page.getByText(/Proves this record was included in the log/i)).toBeVisible();
+    await page.emulateMedia({ media: "screen" });
+  });
+
+  test("/department renders >=280px QR that decodes back to the exact PSP1 payload", async ({
+    page,
+    request,
+  }) => {
+    const listResp = await request.get("/api/departments/revenue/records");
+    expect(listResp.ok()).toBe(true);
+    const listData = (await listResp.json()) as { records: Array<{ ref: string; status: string }> };
+    const active = listData.records.find((r) => r.status === "active") || listData.records[0];
+    expect(active?.ref).toBeTruthy();
+
+    const qrResp = await request.get(
+      `/api/departments/revenue/records/${encodeURIComponent(active.ref)}/qr-payload`,
+    );
+    expect(qrResp.ok()).toBe(true);
+    const qrJson = (await qrResp.json()) as { payload: string; fits_in_qr: boolean };
+    expect(qrJson.fits_in_qr).toBe(true);
+
+    await page.goto("/department", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "Package" }).first().click();
+    const qrImg = page.getByAltText("Scannable Pramansetu proof QR code");
+    await expect(qrImg).toBeVisible();
+
+    const box = await qrImg.boundingBox();
+    expect(box).not.toBeNull();
+    expect(Math.round(box!.width)).toBeGreaterThanOrEqual(280);
+    expect(Math.round(box!.height)).toBeGreaterThanOrEqual(280);
+
+    const jsQrCode = fs.readFileSync(
+      path.resolve(__dirname, "../node_modules/jsqr/dist/jsQR.js"),
+      "utf-8",
+    );
+    await page.addScriptTag({ content: jsQrCode });
+
+    const decoded = await page.evaluate(async () => {
+      const img = document.querySelector(
+        'img[alt="Scannable Pramansetu proof QR code"]',
+      ) as HTMLImageElement | null;
+      if (!img) return null;
+      if (!img.complete) {
+        await new Promise((res) => {
+          img.onload = () => res(true);
+        });
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth || 480;
+      canvas.height = img.naturalHeight || 480;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return null;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const jsQR = (window as unknown as { jsQR: (d: Uint8ClampedArray, w: number, h: number) => { data: string } | null }).jsQR;
+      return jsQR(data.data, data.width, data.height)?.data ?? null;
+    });
+    expect(decoded).toBe(qrJson.payload);
+  });
+
+  test("Hindi and Marathi render without horizontal overflow at 360px on /, /verify, /department", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    for (const route of ["/", "/verify", "/department"]) {
+      await page.goto(route, { waitUntil: "networkidle" });
+      for (const lang of ["hi", "mr"]) {
+        await page.getByLabel("Choose language").selectOption(lang);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        );
+        expect(overflow, `Overflow on ${route} in ${lang} at 360px`).toBe(false);
+      }
+    }
+  });
+});

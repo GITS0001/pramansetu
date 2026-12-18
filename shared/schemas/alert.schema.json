@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MonitorAlert",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "kind",
+    "severity",
+    "dept",
+    "ref",
+    "log_index",
+    "checkpoint_size",
+    "details",
+    "dedupe_key",
+    "status",
+    "first_seen",
+    "last_seen",
+    "poll_id"
+  ],
+  "properties": {
+    "id": { "type": "integer", "minimum": 1 },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "RECORD_TAMPERED",
+        "RECORD_DELETED",
+        "BACKDATED",
+        "CONSISTENCY_FAIL",
+        "ROOT_MISMATCH",
+        "LOG_ENTRY_CHANGED",
+        "LOG_SHRANK",
+        "SPLIT_VIEW",
+        "BAD_CHECKPOINT_SIG",
+        "BAD_ISSUER_SIGNATURE"
+      ]
+    },
+    "severity": { "type": "string", "enum": ["critical", "high", "medium", "low"] },
+    "dept": { "type": ["string", "null"] },
+    "ref": { "type": ["string", "null"] },
+    "log_index": { "type": ["integer", "null"] },
+    "checkpoint_size": { "type": ["integer", "null"] },
+    "details": {
+      "type": "object",
+      "required": [
+        "observed",
+        "expected_vs_observed",
+        "failed_check",
+        "relevant_checkpoint",
+        "previous_trusted_checkpoint",
+        "recommended_next_step"
+      ],
+      "properties": {
+        "observed": { "type": "string" },
+        "expected_vs_observed": { "type": "object" },
+        "failed_check": { "type": "string" },
+        "relevant_checkpoint": { "type": ["object", "null"] },
+        "previous_trusted_checkpoint": { "type": ["object", "null"] },
+        "recommended_next_step": { "type": "string" }
+      }
+    },
+    "dedupe_key": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "status": { "type": "string", "enum": ["open", "acknowledged"] },
+    "first_seen": { "type": "string" },
+    "last_seen": { "type": "string" },
+    "poll_id": { "type": ["integer", "null"] }
+  }
+}
