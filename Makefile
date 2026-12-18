@@ -12,6 +12,7 @@ lint-compose:
 
 test:
 	$(PYTHON) scripts/check_compose_isolation.py
+	$(PYTHON) scripts/check_docs_links.py
 	$(PYTEST) -q
 	cd web && npm test && npm run typecheck && npm run lint && npm run build
 
