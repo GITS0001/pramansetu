@@ -1,4 +1,4 @@
-const CACHE_NAME = "pramansetu-verify-v12";
+const CACHE_NAME = "pramansetu-verify-v13";
 const PRECACHE_URLS = ["/", "/verify", "/trust.json"];
 
 /**

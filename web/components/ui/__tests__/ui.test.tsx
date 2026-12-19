@@ -8,7 +8,15 @@ import { EmptyState } from "../EmptyState";
 import { StatusPill } from "../StatusPill";
 import { Stepper } from "../Stepper";
 import { ResponsiveTable } from "../Table";
-import { Accordion, DiagramWrapper, Section, SectionHeading } from "../../landing";
+import {
+  Accordion,
+  DiagramWrapper,
+  HeroSection,
+  Section,
+  SectionHeading,
+  SystemArchitectureDiagram,
+} from "../../landing";
+import { HOME_I18N, LANDING_I18N } from "@/lib/i18n";
 
 describe("Pramansetu UI component library", () => {
   it("renders StatusPill with icon SVG and text for every tone (never colour alone)", () => {
@@ -139,5 +147,34 @@ describe("Pramansetu UI component library", () => {
     expect(diagHtml).toContain('role="region"');
     expect(diagHtml).toContain('tabindex="0"');
     expect(diagHtml).toContain("Read description");
+  });
+
+  it("renders HeroSection tertiary demo video link ONLY when demoVideoUrl is non-empty, keeping prototype caption in both states", () => {
+    const withoutVideo = renderToStaticMarkup(
+      <HeroSection copy={HOME_I18N.en} demoVideoUrl="" />,
+    );
+    expect(withoutVideo).not.toContain("Watch the 4-minute demo");
+    expect(withoutVideo).toContain("Prototype on synthetic data.");
+    expect(withoutVideo).toContain("Verify a record");
+
+    const withVideo = renderToStaticMarkup(
+      <HeroSection copy={HOME_I18N.en} demoVideoUrl="https://example.org/demo-4min" />,
+    );
+    expect(withVideo).toContain("Watch the 4-minute demo");
+    expect(withVideo).toContain('href="https://example.org/demo-4min"');
+    expect(withVideo).toContain("Prototype on synthetic data.");
+  });
+
+  it("renders SystemArchitectureDiagram with all five components, audit channel label, and keyboard-scrollable wrapper", () => {
+    const html = renderToStaticMarkup(
+      <SystemArchitectureDiagram diagram={LANDING_I18N.en.diagram} />,
+    );
+    expect(html).toContain("1. Departments");
+    expect(html).toContain("2. Trust Log");
+    expect(html).toContain("3. Monitor");
+    expect(html).toContain("4. Witnesses (w1, w2)");
+    expect(html).toContain("5. Citizen Verifier");
+    expect(html).toContain("Audit channel (/audit/export)");
+    expect(html).toContain('tabindex="0"');
   });
 });

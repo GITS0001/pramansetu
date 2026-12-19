@@ -527,6 +527,7 @@ export interface LandingSectionCopy {
       citizenSub: string;
       edgeAppend: string;
       edgeAudit: string;
+      edgeSnapshots: string;
       edgeCosign: string;
       edgeProof: string;
     };
@@ -717,7 +718,8 @@ export const LANDING_I18N: Record<Lang, LandingSectionCopy> = {
         citizenTitle: "5. Citizen Verifier",
         citizenSub: "Offline browser check",
         edgeAppend: "Signed salted fingerprint",
-        edgeAudit: "Snapshots + audit export check",
+        edgeAudit: "Audit channel (/audit/export)",
+        edgeSnapshots: "Snapshots & witness evidence",
         edgeCosign: "Consistency proof & co-sign",
         edgeProof: "QR / .proof.json (offline)",
       },
@@ -793,8 +795,12 @@ export const LANDING_I18N: Record<Lang, LandingSectionCopy> = {
           body: "Key enrolment and revocation are themselves logged entries, with suspect-window flagging when a key compromise is reported.",
         },
         {
-          title: "Offline QR verification & three languages",
-          body: "Compact PSP1 CBOR+deflate QR payloads verify in-browser with zero network calls across English, Hindi, and Marathi draft UI.",
+          title: "Offline QR & file verification",
+          body: "Compact PSP1 CBOR+deflate QR codes and .proof.json packages verify locally in the browser with zero network calls.",
+        },
+        {
+          title: "Three-language interface (draft HI/MR)",
+          body: "Verifier and overview screens switch between English, Hindi, and Marathi (Hindi and Marathi strings are drafts needing native review).",
         },
         {
           title: "Attack Mode simulator",
@@ -1144,7 +1150,8 @@ export const LANDING_I18N: Record<Lang, LandingSectionCopy> = {
         citizenTitle: "५. नागरिक सत्यापनकर्ता",
         citizenSub: "ऑफ़लाइन ब्राउज़र जांच",
         edgeAppend: "हस्ताक्षरित सॉल्टेड फ़िंगरप्रिंट",
-        edgeAudit: "स्नैपशॉट + ऑडिट निर्यात मिलान",
+        edgeAudit: "ऑडिट चैनल (/audit/export)",
+        edgeSnapshots: "स्नैपशॉट व गवाह साक्ष्य",
         edgeCosign: "संगतता प्रमाण व सह-हस्ताक्षर",
         edgeProof: "क्यूआर / .proof.json (ऑफ़लाइन)",
       },
@@ -1220,8 +1227,12 @@ export const LANDING_I18N: Record<Lang, LandingSectionCopy> = {
           body: "कुंजी नामांकन और निरसन स्वयं लॉग प्रविष्टियाँ हैं, जिनमें कुंजी समझौते की स्थिति में संदिग्ध-अवधि चिह्न शामिल है।",
         },
         {
-          title: "ऑफ़लाइन क्यूआर सत्यापन और तीन भाषाएँ",
-          body: "संक्षिप्त PSP1 क्यूआर पेलोड अंग्रेजी, हिन्दी और मराठी मसौदा इंटरफ़ेस में बिना नेटवर्क के ब्राउज़र में जांचे जाते हैं।",
+          title: "ऑफ़लाइन क्यूआर और फ़ाइल सत्यापन",
+          body: "संक्षिप्त PSP1 क्यूआर कोड और .proof.json पैकेज बिना किसी नेटवर्क कॉल के सीधे ब्राउज़र में स्थानीय रूप से जांचे जाते हैं।",
+        },
+        {
+          title: "तीन-भाषा इंटरफ़ेस (मसौदा हिन्दी/मराठी)",
+          body: "सत्यापन और अवलोकन पृष्ठ अंग्रेजी, हिन्दी और मराठी में उपलब्ध हैं (हिन्दी व मराठी अनुवाद मसौदा हैं, मूल वक्ता समीक्षा आवश्यक)।",
         },
         {
           title: "अटैक मोड सिम्युलेटर",
@@ -1571,7 +1582,8 @@ export const LANDING_I18N: Record<Lang, LandingSectionCopy> = {
         citizenTitle: "५. नागरिक पडताळणी",
         citizenSub: "ऑफलाइन ब्राउझर तपासणी",
         edgeAppend: "स्वाक्षरीकृत सॉल्टेड फिंगरप्रिंट",
-        edgeAudit: "स्नॅपशॉट + ऑडिट निर्यात पडताळणी",
+        edgeAudit: "ऑडिट वाहिनी (/audit/export)",
+        edgeSnapshots: "स्नॅपशॉट व साक्षीदार पुरावा",
         edgeCosign: "सुसंगतता पुरावा व सह-स्वाक्षरी",
         edgeProof: "क्यूआर / .proof.json (ऑफलाइन)",
       },
@@ -1647,8 +1659,12 @@ export const LANDING_I18N: Record<Lang, LandingSectionCopy> = {
           body: "किल्ली नोंदणी आणि रद्द करणे या स्वतः लॉग नोंदी आहेत, ज्यात तडजोड कालावधीसाठी संशयास्पद-खोली खूण समाविष्ट आहे.",
         },
         {
-          title: "ऑफलाइन क्यूआर पडताळणी आणि तीन भाषा",
-          body: "संक्षिप्त PSP1 क्यूआर पेलोड इंग्रजी, हिंदी आणि मराठी मसुदा इंटरफेसमध्ये नेटवर्कशिवाय ब्राउझरमध्ये तपासले जातात.",
+          title: "ऑफलाइन क्यूआर आणि फाइल पडताळणी",
+          body: "संक्षिप्त PSP1 क्यूआर कोड आणि .proof.json पॅकेज कोणत्याही नेटवर्क कॉलशिवाय थेट ब्राउझरमध्ये स्थानिक पातळीवर तपासले जातात.",
+        },
+        {
+          title: "तीन-भाषा इंटरफेस (मसुदा हिंदी/मराठी)",
+          body: "पडताळणी आणि आढावा पृष्ठे इंग्रजी, हिंदी आणि मराठीत बदलता येतात (हिंदी व मराठी मजकूर मसुदा असून मूळ भाषिक पुनरावलोकन आवश्यक आहे).",
         },
         {
           title: "हल्ला मोड सिम्युलेटर",

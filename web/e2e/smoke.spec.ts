@@ -480,4 +480,80 @@ test.describe("Pramansetu browser smoke & accessibility tests", () => {
     expect(printCheck.hasHiddenReveal).toBe(false);
     await page.emulateMedia({ media: "screen" });
   });
+
+  test("Step B sections 2-7 render with backend DOWN (0 first-paint fetches, 0 JS errors), >=12px SVG labels at 360px, and open FAQ axe pass", async ({
+    page,
+  }) => {
+    const jsConsoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    let apiRequests = 0;
+
+    page.on("console", (msg) => {
+      if (msg.type() !== "error") return;
+      const txt = msg.text();
+      // Ignore Chromium's native C++ network layer log emitted when Playwright aborts a route
+      if (txt.startsWith("Failed to load resource: net::ERR_FAILED")) return;
+      jsConsoleErrors.push(txt);
+    });
+    page.on("pageerror", (err) => pageErrors.push(err.message));
+
+    await page.route("**/api/**", (route) => {
+      apiRequests += 1;
+      return route.abort("failed");
+    });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    // Zero /api/* network calls on first paint above the Live Log section
+    expect(apiRequests).toBe(0);
+
+    // All Step B sections render while backend is completely down
+    for (const sectionId of [
+      "#hero",
+      "#trust-strip",
+      "#problem",
+      "#how-it-works",
+      "#parts",
+      "#features",
+      "#faq",
+      "#live-log",
+    ]) {
+      await expect(page.locator(sectionId)).toBeVisible();
+    }
+
+    // Scroll to #live-log so it attempts its single fetch and degrades to the calm empty state
+    await page.locator("#live-log").scrollIntoViewIfNeeded();
+    await expect(page.getByText("The demo stack is not running")).toBeVisible();
+    expect(apiRequests).toBe(1);
+    expect(pageErrors).toEqual([]);
+    expect(jsConsoleErrors).toEqual([]);
+
+    // Problem section: 6 attack cards, SNS statistic, and exact blockchain wording
+    await expect(page.locator("#problem h3")).toHaveCount(8); // 6 attack cards + RTI callout + Why approaches fall short
+    await expect(
+      page.getByText(/4\.13 lakh pending appeals and complaints on 30 June 2025/),
+    ).toBeVisible();
+    await expect(
+      page.getByText(
+        "Blockchain alone does not establish issuer authenticity or truthful records, and can add operational complexity.",
+      ),
+    ).toBeVisible();
+
+    // System SVG diagram at 360px: keyboard-scrollable container + every <text> renders at >= 12px CSS height
+    const diagramRegion = page.locator("#how-it-works [role='region']");
+    await expect(diagramRegion).toHaveAttribute("tabindex", "0");
+    const minRenderedSvgTextPx = await page.evaluate(() => {
+      const texts = Array.from(document.querySelectorAll("#how-it-works svg text"));
+      return Math.min(...texts.map((t) => t.getBoundingClientRect().height));
+    });
+    expect(minRenderedSvgTextPx).toBeGreaterThanOrEqual(12);
+
+    // Open FAQ accordion item and run axe
+    const firstFaqBtn = page.locator("#faq button[aria-expanded]").first();
+    await firstFaqBtn.focus();
+    await page.keyboard.press("Enter");
+    await expect(firstFaqBtn).toHaveAttribute("aria-expanded", "true");
+    await expectNoSevereAxeViolations(page, "/ with open FAQ and backend down");
+  });
 });
