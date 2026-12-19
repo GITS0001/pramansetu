@@ -8,6 +8,7 @@ import { EmptyState } from "../EmptyState";
 import { StatusPill } from "../StatusPill";
 import { Stepper } from "../Stepper";
 import { ResponsiveTable } from "../Table";
+import { Accordion, DiagramWrapper, Section, SectionHeading } from "../../landing";
 
 describe("Pramansetu UI component library", () => {
   it("renders StatusPill with icon SVG and text for every tone (never colour alone)", () => {
@@ -94,5 +95,49 @@ describe("Pramansetu UI component library", () => {
     expect(table).toContain("Recent entries");
     expect(table).toContain("Department");
     expect(table).toContain("revenue");
+  });
+
+  it("renders landing Section, SectionHeading, Accordion, and DiagramWrapper with accessible semantics", () => {
+    const secHtml = renderToStaticMarkup(
+      <Section id="security" variant="navy" ariaLabelledby="security-heading" merklePattern>
+        <SectionHeading
+          id="security-heading"
+          eyebrow="Security model in brief"
+          title="Threat boundaries"
+          lead="Transparency and detection."
+          onNavy
+        />
+      </Section>,
+    );
+    expect(secHtml).toContain('id="security"');
+    expect(secHtml).toContain('aria-labelledby="security-heading"');
+    expect(secHtml).toContain("bg-[#131A2E]");
+    expect(secHtml).toContain("Threat boundaries");
+
+    const accClosed = renderToStaticMarkup(
+      <Accordion
+        items={[
+          { id: "q1", question: "Why not blockchain?", answer: "Merkle log suffices." },
+          { id: "q2", question: "Does it work offline?", answer: "Yes, after one visit." },
+        ]}
+        defaultOpenId="q2"
+      />,
+    );
+    expect(accClosed).toContain('aria-expanded="false"');
+    expect(accClosed).toContain('aria-expanded="true"');
+    expect(accClosed).toContain("Yes, after one visit.");
+
+    const diagHtml = renderToStaticMarkup(
+      <DiagramWrapper
+        ariaLabel="System diagram"
+        textAlternativeLabel="Read description"
+        textAlternativeItems={["Step one", "Step two"]}
+      >
+        <svg viewBox="0 0 100 40" />
+      </DiagramWrapper>,
+    );
+    expect(diagHtml).toContain('role="region"');
+    expect(diagHtml).toContain('tabindex="0"');
+    expect(diagHtml).toContain("Read description");
   });
 });

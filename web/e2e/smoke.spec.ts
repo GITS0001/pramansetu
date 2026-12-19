@@ -360,4 +360,33 @@ test.describe("Pramansetu browser smoke & accessibility tests", () => {
       }
     }
   });
+
+  test("landing header, mobile menu, and navy footer pass axe and have zero overflow at 360/768/1280/1920 in EN/HI/MR", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    for (const lang of ["en", "hi", "mr"] as const) {
+      await page.getByLabel("Choose language").selectOption(lang);
+      await expectNoSevereAxeViolations(page, `/ (${lang})`);
+
+      for (const width of [360, 768, 1280, 1920]) {
+        await page.setViewportSize({ width, height: 800 });
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        );
+        expect(overflow, `Horizontal overflow on / at ${width}px in ${lang}`).toBe(false);
+      }
+
+      // Check mobile menu open state at 360px with axe
+      await page.setViewportSize({ width: 360, height: 800 });
+      const menuBtn = page.getByRole("button", { name: /Open navigation menu/i });
+      await menuBtn.click();
+      await expect(page.locator("#mobile-nav-panel")).toBeVisible();
+      await expectNoSevereAxeViolations(page, `/ mobile menu open (${lang})`);
+      await page.getByRole("button", { name: /Close navigation menu/i }).click();
+      await expect(page.locator("#mobile-nav-panel")).toBeHidden();
+    }
+  });
 });

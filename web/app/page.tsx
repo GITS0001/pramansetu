@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { EntriesChart, type DeptCountDatum } from "@/components/EntriesChart";
+import { Container } from "@/components/landing";
 import { useLanguage } from "@/components/LanguageProvider";
 import {
   BridgeHeroIllustration,
@@ -87,11 +88,9 @@ export default function ExplorerPage() {
           setCpSigValid(verifyCheckpoint(d.checkpoint as unknown as Record<string, unknown>, pubBytes));
         }
       })
-      .catch(() =>
-        setError("Could not reach the Trust Log service right now. You can retry or verify a proof offline."),
-      )
+      .catch(() => setError(t.demoStackDownBody))
       .finally(() => setLoading(false));
-  }, []);
+  }, [t.demoStackDownBody]);
 
   useEffect(() => {
     loadOverview();
@@ -111,7 +110,7 @@ export default function ExplorerPage() {
   const stepIcons = [PenToolIcon, LayersIcon, EyeIcon, ShieldCheckIcon];
 
   return (
-    <div className="space-y-10 ps-animate-in">
+    <Container className="py-8 sm:py-10 space-y-10 ps-animate-in">
       {/* Citizen Hero */}
       <section
         aria-label={t.heroHeadline}
@@ -204,12 +203,12 @@ export default function ExplorerPage() {
         </div>
 
         {error ? (
-          <Callout tone="warning" title="Live log temporarily unavailable">
+          <Callout tone="info" title={t.demoStackDownTitle}>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span>{error}</span>
-              <Button variant="primary" onClick={loadOverview}>
+              <span>{t.demoStackDownBody}</span>
+              <Button variant="secondary" onClick={loadOverview}>
                 <RefreshIcon size={16} />
-                <span>Retry</span>
+                <span>{t.retryLabel}</span>
               </Button>
             </div>
           </Callout>
@@ -360,6 +359,6 @@ export default function ExplorerPage() {
           )}
         </section>
       </section>
-    </div>
+    </Container>
   );
 }
