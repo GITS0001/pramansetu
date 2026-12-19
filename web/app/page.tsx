@@ -11,6 +11,7 @@ import {
   Section,
   SectionHeading,
   SystemArchitectureDiagram,
+  TeamSection,
 } from "@/components/landing";
 import { useLanguage } from "@/components/LanguageProvider";
 import {
@@ -35,7 +36,13 @@ import {
   XCircleIcon,
 } from "@/components/ui";
 import { HOME_I18N, LANDING_I18N, type HomeTranslations } from "@/lib/i18n";
-import { DEMO_VIDEO_URL, SITE_LINKS, VERIFIED_FIGURES } from "@/lib/site";
+import {
+  DEMO_VIDEO_URL,
+  SITE_LINKS,
+  STACK_CHIPS,
+  STANDARDS_LINKS,
+  VERIFIED_FIGURES,
+} from "@/lib/site";
 import { verifyCheckpoint } from "@/lib/verify";
 
 interface OverviewEntry {
@@ -162,7 +169,7 @@ function LiveLogSection({ t }: { t: HomeTranslations }) {
   const recentEntries = (data?.entries || []).slice().reverse().slice(0, 20);
 
   return (
-    <Section id="live-log" variant="white" ariaLabelledby="live-log-heading">
+    <Section id="live-log" variant="pale" ariaLabelledby="live-log-heading">
       <div ref={containerRef} className="space-y-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <SectionHeading
@@ -370,11 +377,19 @@ export default function LandingPage() {
   useEffect(() => {
     if (typeof window === "undefined" || !window.location.hash) return;
     const id = window.location.hash.slice(1);
-    const target = document.getElementById(id);
-    if (!target) return;
-    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-    target.focus({ preventScroll: true });
+    const scrollToHash = () => {
+      const target = document.getElementById(id);
+      if (!target) return;
+      const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      target.focus({ preventScroll: true });
+    };
+    const raf = window.requestAnimationFrame(scrollToHash);
+    const timer = window.setTimeout(scrollToHash, 80);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
+    };
   }, []);
 
   return (
@@ -617,7 +632,324 @@ export default function LandingPage() {
         </Reveal>
       </Section>
 
-      {/* FAQ section (pale band; full Sections 8–15 sequence completed in Step C) */}
+      {/* Section 8: See it work (pale band) */}
+      <Section id="see-it-work" variant="pale" ariaLabelledby="see-it-work-heading">
+        <Reveal className="space-y-8">
+          <SectionHeading
+            id="see-it-work-heading"
+            eyebrow={landing.seeItWork.eyebrow}
+            title={landing.seeItWork.title}
+            lead={landing.seeItWork.lead}
+          />
+
+          <CardGrid columns={3}>
+            {landing.seeItWork.cards.map((card) => (
+              <div
+                key={card.href}
+                className="rounded-[12px] border border-[#D5DCE6] bg-white p-6 flex flex-col justify-between gap-5 shadow-[var(--shadow-card)]"
+              >
+                <div className="space-y-3">
+                  {card.badge ? (
+                    <StatusPill tone="warning">{card.badge}</StatusPill>
+                  ) : null}
+                  <h3 className="font-serif-heading text-xl font-bold text-[#131A2E]">
+                    {card.title}
+                  </h3>
+                  <p className="text-base text-[#334155] leading-[1.55]">{card.body}</p>
+                </div>
+
+                <div>
+                  <Link
+                    href={card.href}
+                    className={`min-h-[44px] px-5 py-2.5 rounded-full text-sm font-semibold inline-flex items-center gap-2 transition-colors duration-150 ${
+                      card.href === "/verify"
+                        ? "bg-[var(--green-text)] hover:bg-[#145E27] text-white"
+                        : "bg-[#131A2E] hover:bg-[#1D2744] text-white"
+                    }`}
+                  >
+                    <span>{card.cta}</span>
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </CardGrid>
+
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#334155]">
+            <span className="font-semibold text-[#131A2E]">{landing.seeItWork.secondaryLabel}</span>
+            <Link
+              href="/monitor"
+              className="font-semibold text-[var(--green-text)] underline underline-offset-4"
+            >
+              {landing.seeItWork.monitorLink}
+            </Link>
+            <Link
+              href="/tree"
+              className="font-semibold text-[var(--green-text)] underline underline-offset-4"
+            >
+              {landing.seeItWork.treeLink}
+            </Link>
+          </div>
+        </Reveal>
+      </Section>
+
+      {/* Section 9: What a valid check does and does not tell you (white band) */}
+      <Section id="what-it-means" variant="white" ariaLabelledby="what-it-means-heading">
+        <Reveal className="space-y-8">
+          <SectionHeading
+            id="what-it-means-heading"
+            eyebrow={landing.whatItMeans.eyebrow}
+            title={landing.whatItMeans.title}
+            lead={landing.whatItMeans.lead}
+          />
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="rounded-[12px] border border-[#86EFAC] bg-[#ECFDF3] p-6 space-y-4">
+              <div className="flex items-center gap-2.5">
+                <CheckCircleIcon size={22} className="text-[#14532D]" />
+                <h3 className="font-serif-heading text-xl font-bold text-[#14532D]">
+                  {landing.whatItMeans.doesTitle}
+                </h3>
+              </div>
+              <ul className="space-y-3 text-base text-[#131A2E] leading-[1.55] list-disc pl-5">
+                {landing.whatItMeans.doesItems.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="rounded-[12px] border border-[#FCD34D] bg-[#FFFBEB] p-6 space-y-4">
+              <div className="flex items-center gap-2.5">
+                <AlertTriangleIcon size={22} className="text-[#78350F]" />
+                <h3 className="font-serif-heading text-xl font-bold text-[#78350F]">
+                  {landing.whatItMeans.doesNotTitle}
+                </h3>
+              </div>
+              <ul className="space-y-3 text-base text-[#131A2E] leading-[1.55] list-disc pl-5">
+                {landing.whatItMeans.doesNotItems.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </Reveal>
+      </Section>
+
+      {/* Section 10: Security model in brief (navy band) */}
+      <Section id="security" variant="navy" ariaLabelledby="security-heading" merklePattern>
+        <Reveal className="space-y-8">
+          <SectionHeading
+            id="security-heading"
+            eyebrow={landing.security.eyebrow}
+            title={landing.security.title}
+            lead={landing.security.lead}
+            onNavy
+          />
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="rounded-[12px] border border-white/20 bg-white/5 p-6 space-y-2.5">
+              <h3 className="font-serif-heading text-xl font-bold text-white">
+                {landing.security.attackerTitle}
+              </h3>
+              <p className="text-base text-[#E5E9F0] leading-[1.55]">
+                {landing.security.attackerBody}
+              </p>
+            </div>
+
+            <div className="rounded-[12px] border border-white/20 bg-white/5 p-6 space-y-2.5">
+              <h3 className="font-serif-heading text-xl font-bold text-white">
+                {landing.security.catchesTitle}
+              </h3>
+              <p className="text-base text-[#E5E9F0] leading-[1.55]">
+                {landing.security.catchesBody}
+              </p>
+            </div>
+
+            <div className="rounded-[12px] border border-white/20 bg-white/5 p-6 space-y-3">
+              <h3 className="font-serif-heading text-xl font-bold text-white">
+                {landing.security.cannotTitle}
+              </h3>
+              <ul className="space-y-2 text-base text-[#E5E9F0] leading-[1.55] list-disc pl-5">
+                {landing.security.cannotItems.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="rounded-[12px] border border-white/20 bg-white/5 p-6 flex flex-col justify-between gap-4">
+              <div className="space-y-2.5">
+                <h3 className="font-serif-heading text-xl font-bold text-white">
+                  {landing.security.assumptionsTitle}
+                </h3>
+                <p className="text-base text-[#E5E9F0] leading-[1.55]">
+                  {landing.security.assumptionsBody}
+                </p>
+              </div>
+              <div>
+                <a
+                  href={SITE_LINKS.threatModel}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center text-sm sm:text-base font-semibold text-white underline underline-offset-4 hover:text-[#E5E9F0]"
+                >
+                  {landing.security.threatModelLinkLabel}
+                </a>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </Section>
+
+      {/* Section 11: Results (white band) */}
+      <Section id="results" variant="white" ariaLabelledby="results-heading">
+        <Reveal className="space-y-8">
+          <SectionHeading
+            id="results-heading"
+            eyebrow={landing.results.eyebrow}
+            title={landing.results.title}
+            lead={landing.results.lead}
+          />
+
+          <ResponsiveTable
+            caption={landing.results.title}
+            rows={landing.results.rows}
+            rowKey={(row) => row.figureKey}
+            columns={[
+              {
+                key: "metric",
+                header: landing.results.colMetric,
+                render: (row) => (
+                  <span className="font-medium text-[#131A2E]">{row.metric}</span>
+                ),
+              },
+              {
+                key: "measured",
+                header: landing.results.colMeasured,
+                render: (row) => {
+                  const fig = VERIFIED_FIGURES[row.figureKey];
+                  return (
+                    <div className="space-y-1">
+                      <p className="font-semibold text-[#131A2E]">{fig.displayValue}</p>
+                      <p className="text-xs font-mono text-[#475569]">
+                        {landing.results.sourcePrefix} {fig.sourceFile}
+                      </p>
+                    </div>
+                  );
+                },
+              },
+              {
+                key: "caveat",
+                header: landing.results.colCaveat,
+                render: (row) => (
+                  <span className="text-sm text-[#334155]">{row.caveat}</span>
+                ),
+              },
+            ]}
+          />
+        </Reveal>
+      </Section>
+
+      {/* Section 12: Tech and standards (pale band) */}
+      <Section id="standards" variant="pale" ariaLabelledby="standards-heading">
+        <Reveal className="space-y-8">
+          <SectionHeading
+            id="standards-heading"
+            eyebrow={landing.standards.eyebrow}
+            title={landing.standards.title}
+            lead={landing.standards.lead}
+          />
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-5 rounded-[12px] border border-[#D5DCE6] bg-white p-6 space-y-4 shadow-[var(--shadow-card)]">
+              <h3 className="font-serif-heading text-lg font-bold text-[#131A2E]">
+                {landing.standards.stackLabel}
+              </h3>
+              <ul className="flex flex-wrap gap-2">
+                {STACK_CHIPS.map((chip) => (
+                  <li
+                    key={chip}
+                    className="px-3 py-1.5 rounded-full border border-[#D5DCE6] bg-[#F7F9FB] text-sm font-semibold text-[#131A2E]"
+                  >
+                    {chip}
+                  </li>
+                ))}
+              </ul>
+              <p className="pt-2 border-t border-[#E2E8F0] text-sm font-semibold text-[var(--green-text)]">
+                {landing.standards.noBlockchainLine}
+              </p>
+            </div>
+
+            <div className="lg:col-span-7 rounded-[12px] border border-[#D5DCE6] bg-white p-6 space-y-4 shadow-[var(--shadow-card)]">
+              <h3 className="font-serif-heading text-lg font-bold text-[#131A2E]">
+                {landing.standards.standardsLabel}
+              </h3>
+              <ul className="divide-y divide-[#E2E8F0]">
+                {STANDARDS_LINKS.map((std) => (
+                  <li key={std.code} className="py-2.5 first:pt-0 last:pb-0">
+                    <a
+                      href={std.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex flex-wrap items-baseline justify-between gap-2 group"
+                    >
+                      <span className="font-semibold text-[var(--green-text)] underline underline-offset-4">
+                        {std.code}
+                      </span>
+                      <span className="text-sm text-[#334155]">{std.label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </Reveal>
+      </Section>
+
+      {/* Section 13: Roadmap (white band) */}
+      <Section id="roadmap" variant="white" ariaLabelledby="roadmap-heading">
+        <Reveal className="space-y-8">
+          <SectionHeading
+            id="roadmap-heading"
+            eyebrow={landing.roadmap.eyebrow}
+            title={landing.roadmap.title}
+            lead={landing.roadmap.lead}
+          />
+
+          <ol className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            {landing.roadmap.phases.map((item) => (
+              <li
+                key={item.phase}
+                className="rounded-[12px] border border-[#D5DCE6] bg-[#F7F9FB] p-5 space-y-2.5 shadow-[var(--shadow-card)]"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#475569]">
+                    {item.phase}
+                  </span>
+                  <StatusPill tone={item.status.includes("unverified") || item.status.includes("असत्यापित") || item.status.includes("अतपासलेले") || item.status.includes("draft") || item.status.includes("मसौदा") || item.status.includes("मसुदा") ? "warning" : "success"}>
+                    {item.status}
+                  </StatusPill>
+                </div>
+                <h3 className="font-serif-heading text-lg font-bold text-[#131A2E]">
+                  {item.title}
+                </h3>
+                <p className="text-sm sm:text-base text-[#334155] leading-[1.55]">{item.detail}</p>
+              </li>
+            ))}
+          </ol>
+
+          <div className="rounded-[12px] border border-[#D5DCE6] bg-[#F7F9FB] p-5 sm:p-6 space-y-3">
+            <h3 className="font-serif-heading text-lg font-bold text-[#131A2E]">
+              {landing.roadmap.futureTitle}
+            </h3>
+            <ul className="space-y-2 text-base text-[#334155] leading-[1.55] list-disc pl-5">
+              {landing.roadmap.futureItems.map((ext) => (
+                <li key={ext}>{ext}</li>
+              ))}
+            </ul>
+          </div>
+        </Reveal>
+      </Section>
+
+      {/* Section 14: FAQ (pale band) */}
       <Section id="faq" variant="pale" ariaLabelledby="faq-heading">
         <Reveal className="space-y-6">
           <SectionHeading
@@ -630,7 +962,10 @@ export default function LandingPage() {
         </Reveal>
       </Section>
 
-      {/* Live log section (white band; last section above footer) */}
+      {/* Section 15: Team and event (white band) */}
+      <TeamSection team={landing.team} />
+
+      {/* Section 16: Live log (pale band; last section above navy footer) */}
       <LiveLogSection t={t} />
     </div>
   );

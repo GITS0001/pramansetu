@@ -8,11 +8,14 @@ Design system, plain-language copy rules, and accessibility standards for the Pr
 
 | Category | Token | Value | Usage |
 | --- | --- | --- | --- |
-| Brand | `--color-navy` | `#131A2E` | Primary headings, header bar, primary buttons |
-| Brand | `--color-green` | `#1F8A3B` | Positive verification accents |
-| Brand | `--color-gold` | `#C9A227` | Focus rings, header accent border, active nav pill |
-| Surface | `--color-bg` | `#FFFFFF` | Page canvas |
-| Surface | `--color-surface-subtle` | `#F8FAFC` | Table headers, zebra rows, disclosures, footer |
+| Brand | `--color-navy` | `#131A2E` | Primary headings, header bar, navy section bands, footer |
+| Brand | `--color-green` | `#1F8A3B` | Brand borders, rules, and decorative icons only (never normal-size text) |
+| Brand | `--green-text` | `#1A7A34` | Text-safe green (`5.42:1` on white and with white button text) |
+| Brand | `--color-gold` | `#C9A227` | Focus rings, header/footer accent rule, small section accents only |
+| Brand | `--amber-text` | `#7A5F00` | Text-safe amber (`6.06:1` on white) |
+| Surface | `--surface-white` / `--color-bg` | `#FFFFFF` | White landing bands and page canvas |
+| Surface | `--surface-pale` / `--color-surface-subtle` | `#F7F9FB` | Alternating pale landing bands, subtle cards, disclosures |
+| Surface | `--surface-navy` | `#131A2E` | Navy landing bands (`#hero`, `#security`, footer) with `--text-on-navy-muted: #E5E9F0` |
 | Border | `--color-border` | `#D5DCE6` | Card and table borders |
 | Status | Success | `#ECFDF3` / `#14532D` / `#86EFAC` | Valid checks, active status |
 | Status | Warning | `#FFFBEB` / `#78350F` / `#FCD34D` | Suspect window, offline notice, outdated bundle |
@@ -22,8 +25,8 @@ Design system, plain-language copy rules, and accessibility standards for the Pr
 | Radii | `--radius-card` / `--radius-pill` | `12px` / `999px` | Cards and status pills |
 | Motion | `--motion-fast` / `--motion-base` | `150ms` / `200ms` | Disabled under `prefers-reduced-motion: reduce` |
 
-- **Typography:** Serif headings (`Cambria, Georgia, "Times New Roman", serif`), system sans-serif body (`16px` base, `1.5` line-height). No external fonts, CDNs, or scripts (CSP-compliant).
-- **Icons:** Inline SVGs in `web/components/ui/Icons.tsx` only.
+- **Typography:** Serif headings (`Cambria, Georgia, "Times New Roman", "Noto Serif Devanagari", "Kohinoor Devanagari", "Nirmala UI", serif`), system sans-serif body (`16px` base, `1.55` line-height, `.prose-measure` `65ch`, Devanagari fallbacks). No external fonts, CDNs, or scripts (CSP-compliant).
+- **Icons:** Inline `1.75px`-stroke SVGs in `web/components/ui/Icons.tsx` and `web/components/landing/` only.
 
 ---
 
@@ -37,6 +40,12 @@ Design system, plain-language copy rules, and accessibility standards for the Pr
 - `Stepper` — numbered progress indicator with `aria-current="step"`.
 - `ResponsiveTable` — sticky header + zebra rows on `md+`, collapses to stacked key-value cards below `768px` (zero horizontal scroll at `360px`).
 - `EmptyState`, `Skeleton` / `CardSkeleton`, `ToastProvider` / `useToast` (`aria-live="polite"`), `CopyButton`, `Disclosure` ("Show technical details"), `InfoPopover`, `Modal`.
+
+### Landing Primitives (`web/components/landing/`)
+
+- `Section` / `Container` / `SectionHeading` — alternating full-bleed `white` / `pale` / `navy` bands (`56px` mobile / `96px` desktop spacing) with `tabIndex={-1}` for keyboard anchor focus and an optional low-opacity Merkle SVG background motif on navy bands.
+- `CardGrid`, `HeroSection`, `SystemArchitectureDiagram`, `DiagramWrapper` (keyboard-scrollable `tabIndex={0}` region + step-by-step text alternative), `Accordion` (real `<button aria-expanded>`), `Reveal` (visible by default with JS disabled, print, or `prefers-reduced-motion: reduce`), `TeamSection`, and `MainShell`.
+- **Site & metrics config (`web/lib/site.ts`):** Single source of truth for `GITHUB_REPO_URL`, `DEMO_VIDEO_URL`, `TEAM_MEMBERS`, and `VERIFIED_FIGURES` (checked verbatim against `docs/EVALUATION.md`, `docs/BENCHMARK.md`, and `README.md` by `web/lib/__tests__/honestyAndMetrics.test.ts`).
 
 ---
 

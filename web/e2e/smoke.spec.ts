@@ -481,7 +481,7 @@ test.describe("Pramansetu browser smoke & accessibility tests", () => {
     await page.emulateMedia({ media: "screen" });
   });
 
-  test("Step B sections 2-7 render with backend DOWN (0 first-paint fetches, 0 JS errors), >=12px SVG labels at 360px, and open FAQ axe pass", async ({
+  test("all landing sections 2-16 render with backend DOWN (0 first-paint fetches, 0 JS errors), >=12px SVG labels at 360px, and open FAQ axe pass", async ({
     page,
   }) => {
     const jsConsoleErrors: string[] = [];
@@ -508,7 +508,7 @@ test.describe("Pramansetu browser smoke & accessibility tests", () => {
     // Zero /api/* network calls on first paint above the Live Log section
     expect(apiRequests).toBe(0);
 
-    // All Step B sections render while backend is completely down
+    // All landing sections 2-16 render while backend is completely down
     for (const sectionId of [
       "#hero",
       "#trust-strip",
@@ -516,7 +516,14 @@ test.describe("Pramansetu browser smoke & accessibility tests", () => {
       "#how-it-works",
       "#parts",
       "#features",
+      "#see-it-work",
+      "#what-it-means",
+      "#security",
+      "#results",
+      "#standards",
+      "#roadmap",
       "#faq",
+      "#team",
       "#live-log",
     ]) {
       await expect(page.locator(sectionId)).toBeVisible();
@@ -555,5 +562,49 @@ test.describe("Pramansetu browser smoke & accessibility tests", () => {
     await page.keyboard.press("Enter");
     await expect(firstFaqBtn).toHaveAttribute("aria-expanded", "true");
     await expectNoSevereAxeViolations(page, "/ with open FAQ and backend down");
+  });
+
+  test("keyboard navigation: skip link, nav tab order, anchor focus, and FAQ Enter/Space toggles", async ({
+    page,
+    viewport,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    // 1. Skip link receives first Tab press, and next Tab reaches header brand link
+    await page.keyboard.press("Tab");
+    const skipLink = page.getByRole("link", { name: "Skip to main content" });
+    await expect(skipLink).toBeFocused();
+
+    await page.keyboard.press("Tab");
+    await expect(page.locator("header a[href='/']").first()).toBeFocused();
+
+    // 2. Activating skip link moves focus to #main-content; anchor link moves focus to #security (desktop)
+    await skipLink.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#main-content")).toBeFocused();
+
+    if (!viewport || viewport.width >= 1024) {
+      const securityNav = page
+        .getByRole("navigation", { name: "Main navigation" })
+        .getByRole("link", { name: "Security" });
+      await securityNav.focus();
+      await expect(securityNav).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(page.locator("#security")).toBeFocused();
+      await expect(page.locator("#security")).toBeInViewport();
+    }
+
+    // 3. FAQ accordion toggles cleanly with both Enter and Space
+    const faqBtn = page.locator("#faq button[aria-expanded]").first();
+    await faqBtn.focus();
+    await expect(faqBtn).toBeFocused();
+    await expect(faqBtn).toHaveAttribute("aria-expanded", "false");
+
+    await page.keyboard.press("Enter");
+    await expect(faqBtn).toHaveAttribute("aria-expanded", "true");
+
+    await page.keyboard.press("Space");
+    await expect(faqBtn).toHaveAttribute("aria-expanded", "false");
   });
 });

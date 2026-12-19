@@ -8,3 +8,4 @@ export * from "./Reveal";
 export * from "./Section";
 export * from "./SectionHeading";
 export * from "./SystemArchitectureDiagram";
+export * from "./TeamSection";

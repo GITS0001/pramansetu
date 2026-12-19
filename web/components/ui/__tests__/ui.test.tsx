@@ -15,6 +15,7 @@ import {
   Section,
   SectionHeading,
   SystemArchitectureDiagram,
+  TeamSection,
 } from "../../landing";
 import { HOME_I18N, LANDING_I18N } from "@/lib/i18n";
 
@@ -176,5 +177,23 @@ describe("Pramansetu UI component library", () => {
     expect(html).toContain("5. Citizen Verifier");
     expect(html).toContain("Audit channel (/audit/export)");
     expect(html).toContain('tabindex="0"');
+  });
+
+  it("renders TeamSection member cards only when members array is non-empty", () => {
+    const emptyHtml = renderToStaticMarkup(
+      <TeamSection team={LANDING_I18N.en.team} members={[]} />,
+    );
+    expect(emptyHtml).toContain("Team Xcaliber");
+    expect(emptyHtml).not.toContain("Team members");
+
+    const populatedHtml = renderToStaticMarkup(
+      <TeamSection
+        team={LANDING_I18N.en.team}
+        members={[{ name: "Asha Tester", role: "Cryptography" }]}
+      />,
+    );
+    expect(populatedHtml).toContain("Team members");
+    expect(populatedHtml).toContain("Asha Tester");
+    expect(populatedHtml).toContain("Cryptography");
   });
 });
