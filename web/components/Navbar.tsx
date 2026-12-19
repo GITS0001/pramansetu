@@ -107,19 +107,16 @@ export function Navbar() {
 
         {/* Desktop navigation: anchor links + workspaces menu */}
         <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-1">
-          {anchorLinks.map((item) => {
-            const href = isLanding ? `#${item.id}` : `/#${item.id}`;
-            return (
-              <a
-                key={item.id}
-                href={href}
-                onClick={(e) => handleAnchorClick(e, item.id)}
-                className="min-h-[44px] px-2.5 xl:px-3 py-2 rounded-[8px] inline-flex items-center text-sm font-medium text-[#E5E9F0] hover:text-white hover:bg-white/10 transition-colors duration-150"
-              >
-                {item.label}
-              </a>
-            );
-          })}
+          {anchorLinks.map((item) => (
+            <Link
+              key={item.id}
+              href={`/#${item.id}`}
+              onClick={(e) => handleAnchorClick(e, item.id)}
+              className="min-h-[44px] px-2.5 xl:px-3 py-2 rounded-[8px] inline-flex items-center text-sm font-medium text-[#E5E9F0] hover:text-white hover:bg-white/10 transition-colors duration-150"
+            >
+              {item.label}
+            </Link>
+          ))}
 
           <div ref={dropdownRef} className="relative pl-1.5 ml-1 border-l border-white/20">
             <button
@@ -236,19 +233,16 @@ export function Navbar() {
               {t.navLandingGroup}
             </p>
             <div className="grid grid-cols-2 gap-1">
-              {anchorLinks.map((item) => {
-                const href = isLanding ? `#${item.id}` : `/#${item.id}`;
-                return (
-                  <a
-                    key={item.id}
-                    href={href}
-                    onClick={(e) => handleAnchorClick(e, item.id)}
-                    className="min-h-[44px] px-3 py-2 rounded-[8px] flex items-center text-sm font-medium text-white hover:bg-white/10"
-                  >
-                    {item.label}
-                  </a>
-                );
-              })}
+              {anchorLinks.map((item) => (
+                <Link
+                  key={item.id}
+                  href={`/#${item.id}`}
+                  onClick={(e) => handleAnchorClick(e, item.id)}
+                  className="min-h-[44px] px-3 py-2 rounded-[8px] flex items-center text-sm font-medium text-white hover:bg-white/10"
+                >
+                  {item.label}
+                </Link>
+              ))}
             </div>
           </div>
 

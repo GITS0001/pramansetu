@@ -221,6 +221,7 @@ export interface ShellTranslations {
   footerThreatModel: string;
   footerWorkspacesLabel: string;
   footerLinksLabel: string;
+  footerTrackLine: string;
 }
 
 export const SHELL_I18N: Record<Lang, ShellTranslations> = {
@@ -249,6 +250,7 @@ export const SHELL_I18N: Record<Lang, ShellTranslations> = {
     footerThreatModel: "Threat model",
     footerWorkspacesLabel: "Prototype workspaces",
     footerLinksLabel: "Project & documentation",
+    footerTrackLine: "GDG DIT x Incursion 2027, Glass Wall track GW-4",
   },
   // Draft translation — needs native speaker review
   hi: {
@@ -276,6 +278,7 @@ export const SHELL_I18N: Record<Lang, ShellTranslations> = {
     footerThreatModel: "खतरा मॉडल",
     footerWorkspacesLabel: "प्रोटोटाइप कार्यक्षेत्र",
     footerLinksLabel: "परियोजना और दस्तावेज़",
+    footerTrackLine: "जीडीजी डीआईटी × इनकर्शन २०२७, ग्लास वॉल ट्रैक GW-4",
   },
   // Draft translation — needs native speaker review
   mr: {
@@ -303,6 +306,7 @@ export const SHELL_I18N: Record<Lang, ShellTranslations> = {
     footerThreatModel: "धोका मॉडेल",
     footerWorkspacesLabel: "प्रोटोटाइप कार्यक्षेत्रे",
     footerLinksLabel: "प्रकल्प आणि दस्तऐवज",
+    footerTrackLine: "जीडीजी डीआयटी × इनकर्शन २०२७, ग्लास वॉल ट्रॅक GW-4",
   },
 };
 
@@ -1716,7 +1720,7 @@ export const LANDING_I18N: Record<Lang, LandingSectionCopy> = {
       ],
       assumptionsTitle: "विश्वास गृहीतके",
       assumptionsBody:
-        "किमान एक प्रामाणिक मॉनिटर किंवा साक्षीदार, विभागीय तपासणीसाठी प्रमाणित ऑडिट निर्यात प्रवेश आणि पिन केलेली निबंधक सार्वजनिक किल्ली आवश्यक आहे. या प्रोटोटाइपमध्ये दोन्ही डेमो साक्षीदार (w1 आणि w2) एकाच संघाद्वारे चालवले गेले आहेत, जे संस्थात्मक स्वातंत्र्याऐवजी कार्यपद्धती दाखवतात.",
+        "किमान एक निष्पक्ष मॉनिटर किंवा साक्षीदार, विभागीय तपासणीसाठी प्रमाणित ऑडिट निर्यात प्रवेश आणि पिन केलेली निबंधक सार्वजनिक किल्ली आवश्यक आहे. या प्रोटोटाइपमध्ये दोन्ही डेमो साक्षीदार (w1 आणि w2) एकाच संघाद्वारे चालवले गेले आहेत, जे संस्थात्मक स्वातंत्र्याऐवजी कार्यपद्धती दाखवतात.",
       threatModelLinkLabel: "गिटहबवर पूर्ण docs/THREAT_MODEL.md वाचा",
     },
     results: {
@@ -1746,7 +1750,7 @@ export const LANDING_I18N: Record<Lang, LandingSectionCopy> = {
         },
         {
           figureKey: "evalForgeBlocked",
-          metric: "प्रामाणिक लॉगविरुद्ध बनावट जारीकर्ता किल्ली (अडवले)",
+          metric: "निष्पक्ष लॉगविरुद्ध बनावट जारीकर्ता किल्ली (अडवले)",
           caveat: "लॉगवरच अडवले (नोंद जोडताना नाकारले; मॉनिटर इशाऱ्याची गरज नाही).",
         },
         {
@@ -1802,7 +1806,7 @@ export const LANDING_I18N: Record<Lang, LandingSectionCopy> = {
     roadmap: {
       eyebrow: "रोडमॅप",
       title: "सात प्रोटोटाइप टप्पे आणि पुढील विस्तार",
-      lead: "या हॅकाथॉन रिपॉझिटरीमध्ये आज काय कार्यान्वित आहे आणि काय प्रोटोटाइपच्या कक्षेबाहेर आहे याची प्रामाणिक स्थिती.",
+      lead: "या हॅकाथॉन रिपॉझिटरीमध्ये आज काय कार्यान्वित आहे आणि काय प्रोटोटाइपच्या कक्षेबाहेर आहे याची स्पष्ट स्थिती.",
       phases: [
         {
           phase: "टप्पा १",
@@ -1870,7 +1874,7 @@ export const LANDING_I18N: Record<Lang, LandingSectionCopy> = {
           id: "collusion",
           question: "जर लॉग आणि मॉनिटर यांनी संगनमत केले तर काय होईल?",
           answer:
-            "कोणत्याही बाह्य निरीक्षकाने जुना स्नॅपशॉट पाहण्यापूर्वी ट्रस्ट लॉग आणि सर्व मॉनिटर व साक्षीदार एकत्र आले, तर ते न पाहिलेला इतिहास बदलू शकतात. पारदर्शकता लॉग किमान एका प्रामाणिक, स्वतंत्र मॉनिटर किंवा साक्षीदारावर अवलंबून असतात.",
+            "कोणत्याही बाह्य निरीक्षकाने जुना स्नॅपशॉट पाहण्यापूर्वी ट्रस्ट लॉग आणि सर्व मॉनिटर व साक्षीदार एकत्र आले, तर ते न पाहिलेला इतिहास बदलू शकतात. पारदर्शकता लॉग किमान एका निष्पक्ष, स्वतंत्र मॉनिटर किंवा साक्षीदारावर अवलंबून असतात.",
         },
         {
           id: "stolen-key",

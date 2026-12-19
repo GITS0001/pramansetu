@@ -389,4 +389,95 @@ test.describe("Pramansetu browser smoke & accessibility tests", () => {
       await expect(page.locator("#mobile-nav-panel")).toBeHidden();
     }
   });
+
+  test("header section link 'FAQ' works from /verify and lands on /#faq with section in view", async ({
+    page,
+    viewport,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/verify", { waitUntil: "networkidle" });
+
+    if (viewport && viewport.width < 1024) {
+      await page.getByRole("button", { name: /Open navigation menu/i }).click();
+      const mobileFaq = page.locator("#mobile-nav-panel").getByRole("link", { name: "FAQ" });
+      await expect(mobileFaq).toHaveAttribute("href", "/#faq");
+      await mobileFaq.click();
+    } else {
+      const desktopFaq = page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", {
+        name: "FAQ",
+      });
+      await expect(desktopFaq).toHaveAttribute("href", "/#faq");
+      await desktopFaq.click();
+    }
+
+    await expect(page).toHaveURL(/\/#faq$/);
+    await expect(page.locator("#faq")).toBeInViewport();
+  });
+
+  test("scroll-reveal never hides content when JavaScript is disabled, without IntersectionObserver, or under print media", async ({
+    browser,
+    page,
+  }) => {
+    // 1. JavaScript disabled: SSR HTML renders all section headings with opacity 1 and no transform
+    const noJsContext = await browser.newContext({ javaScriptEnabled: false });
+    const noJsPage = await noJsContext.newPage();
+    await noJsPage.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(
+      noJsPage.getByRole("heading", { name: /Check that a government record has not been changed/i }),
+    ).toBeVisible();
+    const noJsHeadings = noJsPage.locator("main h1, main h2");
+    const headingCount = await noJsHeadings.count();
+    expect(headingCount).toBeGreaterThanOrEqual(3);
+    for (let i = 0; i < headingCount; i++) {
+      await expect(noJsHeadings.nth(i)).toBeVisible();
+    }
+    await noJsContext.close();
+
+    // 2. Without IntersectionObserver: all .ps-reveal blocks stay opacity 1, transform none
+    const noIoContext = await browser.newContext();
+    await noIoContext.addInitScript(() => {
+      // @ts-expect-error intentional deletion to test fallback
+      delete window.IntersectionObserver;
+    });
+    const noIoPage = await noIoContext.newPage();
+    await noIoPage.goto("/", { waitUntil: "networkidle" });
+    const noIoHidden = await noIoPage.evaluate(() =>
+      Array.from(document.querySelectorAll(".ps-reveal")).some((el) => {
+        const st = window.getComputedStyle(el);
+        return st.opacity !== "1" || (st.transform !== "none" && st.transform !== "");
+      }),
+    );
+    expect(noIoHidden).toBe(false);
+    await noIoContext.close();
+
+    // 3. Print media: no section or .ps-reveal element is hidden on "/"
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.emulateMedia({ media: "print" });
+    const printCheck = await page.evaluate(() => {
+      const sections = Array.from(document.querySelectorAll("main section"));
+      const reveals = Array.from(document.querySelectorAll(".ps-reveal"));
+      const hiddenSection = sections.find((el) => {
+        const st = window.getComputedStyle(el);
+        return st.display === "none" || st.visibility === "hidden" || st.opacity !== "1";
+      });
+      const hiddenReveal = reveals.find((el) => {
+        const st = window.getComputedStyle(el);
+        return (
+          st.display === "none" ||
+          st.visibility === "hidden" ||
+          st.opacity !== "1" ||
+          (st.transform !== "none" && st.transform !== "")
+        );
+      });
+      return {
+        sectionCount: sections.length,
+        hasHiddenSection: Boolean(hiddenSection),
+        hasHiddenReveal: Boolean(hiddenReveal),
+      };
+    });
+    expect(printCheck.sectionCount).toBeGreaterThanOrEqual(3);
+    expect(printCheck.hasHiddenSection).toBe(false);
+    expect(printCheck.hasHiddenReveal).toBe(false);
+    await page.emulateMedia({ media: "screen" });
+  });
 });

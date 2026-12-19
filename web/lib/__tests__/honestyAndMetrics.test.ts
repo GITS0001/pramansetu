@@ -8,35 +8,138 @@ const WEB_ROOT = path.resolve(__dirname, "../..");
 const REPO_ROOT = path.resolve(WEB_ROOT, "..");
 
 /**
- * Explicit forbidden words and phrases from the Pramansetu honesty rules.
- * - "secure" alone is forbidden (while "Security" as a section heading/nav label is allowed).
- * - "authentic" alone is forbidden (while "issuer authenticity" in the required blockchain caveat is allowed).
- * - "production-ready" / "production ready" is allowed ONLY in the FAQ question "Is this production ready?"
- *   and explicit negation ("not production-ready" / "not production ready").
+ * Builds a true Devanagari word-boundary regex (since JS `\b` only recognizes ASCII `[A-Za-z0-9_]`).
+ * Ensures characters in U+0900..U+097F (including matras/combining marks) do not precede or follow the term.
  */
-const FORBIDDEN_PATTERNS: Array<{ label: string; regex: RegExp; stripAllowed?: (s: string) => string }> = [
+function devanagariTerm(phrase: string): RegExp {
+  return new RegExp(`(?<![\\u0900-\\u097F])${phrase}(?![\\u0900-\\u097F])`, "u");
+}
+
+/**
+ * Explicit forbidden words and phrases across English, Hindi (hi), and Marathi (mr).
+ *
+ * English:
+ *   secure/secured, unbreakable, tamper-proof, production-ready (except FAQ question & explicit negation),
+ *   trusted by, official, authentic, genuine/genuinely, guaranteed, government approved.
+ *
+ * Hindi equivalents (for native-speaker confirmation):
+ *   - secure: सुरक्षित
+ *   - unbreakable: अभेद्य, अटूट
+ *   - tamper-proof: छेड़छाड़-रोधी, छेड़छाड़-मुक्त, बदलाव-रोधी
+ *   - production-ready: प्रोडक्शन के लिए तैयार, प्रोडक्शन-तैयार, उत्पादन के लिए तैयार
+ *     (allowed only in FAQ question "क्या यह प्रोडक्शन के लिए तैयार है?" and negation "प्रोडक्शन के लिए तैयार नहीं है")
+ *   - trusted / trusted by: विश्वसनीय, भरोसेमंद, द्वारा विश्वसनीय
+ *     (allowed only for the technical verifier noun phrase "विश्वसनीय सूची" / "विश्वसनीय कुंजी सूची" = local trusted key list)
+ *   - official: आधिकारिक, शासकीय
+ *   - authentic: प्रामाणिक (distinct from "प्रामाणिकता" = authenticity)
+ *   - genuine: असली, खरा
+ *   - guaranteed: गारंटी, गारंटीशुदा
+ *   - government approved: सरकार द्वारा अनुमोदित, सरकारी मान्यता प्राप्त, सरकार-मान्य
+ *
+ * Marathi equivalents (for native-speaker confirmation):
+ *   - secure: सुरक्षित
+ *   - unbreakable: अभेद्य, अटूट
+ *   - tamper-proof: फेरफार-रोधी, फेरफार-मुक्त, बदल-रोधी
+ *   - production-ready: प्रोडक्शनसाठी तयार, प्रोडक्शन-तयार, उत्पादनासाठी तयार
+ *     (allowed only in FAQ question "हे प्रोडक्शनसाठी तयार आहे का?" and negation "प्रोडक्शनसाठी तयार नाही")
+ *   - trusted / trusted by: विश्वासार्ह, यांचा विश्वास असलेले, कडून विश्वासार्ह
+ *     (allowed only for the technical verifier noun phrase "विश्वासार्ह यादी" / "विश्वासार्ह किल्ली यादी" = local trusted key list)
+ *   - official: अधिकृत, शासकीय
+ *   - authentic / genuine: प्रामाणिक, अस्सल, खराखुरा
+ *   - guaranteed: हमी, खात्रीशीर हमी, गॅरंटी
+ *   - government approved: शासनमान्य, सरकारमान्य, शासनाने मान्यता दिलेले, सरकार-मान्य
+ */
+export const FORBIDDEN_PATTERNS: Array<{
+  label: string;
+  regex: RegExp;
+  stripAllowed?: (s: string) => string;
+}> = [
+  // English rules
   {
-    label: "secure / secured",
+    label: "EN: secure / secured",
     regex: /\bsecured?\b/i,
     stripAllowed: (s) => s.replace(/\bnot\s+secured?\b/gi, ""),
   },
-  { label: "unbreakable", regex: /\bunbreakable\b/i },
-  { label: "tamper-proof", regex: /\btamper[-\s]?proof\b/i },
+  { label: "EN: unbreakable", regex: /\bunbreakable\b/i },
+  { label: "EN: tamper-proof", regex: /\btamper[-\s]?proof\b/i },
   {
-    label: "production-ready",
+    label: "EN: production-ready",
     regex: /\bproduction[-\s]?ready\b/i,
     stripAllowed: (s) =>
       s
         .replace(/Is this production ready\?/g, "")
         .replace(/\bnot\s+production[-\s]?ready\b/gi, ""),
   },
-  { label: "trusted by", regex: /\btrusted\s+by\b/i },
-  { label: "official", regex: /\bofficial\b/i },
-  { label: "authentic", regex: /\bauthentic\b/i },
-  { label: "genuine / genuinely", regex: /\bgenuine(?:ly)?\b/i },
-  { label: "guaranteed", regex: /\bguaranteed\b/i },
-  { label: "government approved", regex: /\bgovernment[-\s]?approved\b/i },
+  { label: "EN: trusted by", regex: /\btrusted\s+by\b/i },
+  { label: "EN: official", regex: /\bofficial\b/i },
+  { label: "EN: authentic", regex: /\bauthentic\b/i },
+  { label: "EN: genuine / genuinely", regex: /\bgenuine(?:ly)?\b/i },
+  { label: "EN: guaranteed", regex: /\bguaranteed\b/i },
+  { label: "EN: government approved", regex: /\bgovernment[-\s]?approved\b/i },
+
+  // Hindi & Marathi Devanagari rules
+  { label: "HI/MR: सुरक्षित (secure)", regex: devanagariTerm("सुरक्षित") },
+  { label: "HI/MR: अभेद्य / अटूट (unbreakable)", regex: devanagariTerm("(?:अभेद्य|अटूट)") },
+  {
+    label: "HI/MR: tamper-proof (छेड़छाड़-रोधी/मुक्त, फेरफार-रोधी/मुक्त)",
+    regex: devanagariTerm("(?:छेड़छाड़-रोधी|छेड़छाड़-मुक्त|बदलाव-रोधी|फेरफार-रोधी|फेरफार-मुक्त|बदल-रोधी)"),
+  },
+  {
+    label: "HI: production-ready (प्रोडक्शन के लिए तैयार)",
+    regex: devanagariTerm("(?:प्रोडक्शन\\s+के\\s+लिए\\s+तैयार|प्रोडक्शन-तैयार|उत्पादन\\s+के\\s+लिए\\s+तैयार)"),
+    stripAllowed: (s) =>
+      s
+        .replace(/क्या यह प्रोडक्शन के लिए तैयार है\?/g, "")
+        .replace(/प्रोडक्शन के लिए तैयार नहीं है/g, ""),
+  },
+  {
+    label: "MR: production-ready (प्रोडक्शनसाठी तयार)",
+    regex: devanagariTerm("(?:प्रोडक्शनसाठी\\s+तयार|प्रोडक्शन-तयार|उत्पादनासाठी\\s+तयार)"),
+    stripAllowed: (s) =>
+      s
+        .replace(/हे प्रोडक्शनसाठी तयार आहे का\?/g, "")
+        .replace(/प्रोडक्शनसाठी तयार नाही/g, ""),
+  },
+  {
+    label: "HI: trusted / trustworthy (विश्वसनीय / भरोसेमंद)",
+    regex: devanagariTerm("(?:विश्वसनीय|भरोसेमंद)"),
+    stripAllowed: (s) => s.replace(/विश्वसनीय\s+(?:कुंजी\s+)?सूची/g, ""),
+  },
+  {
+    label: "MR: trusted / trustworthy (विश्वासार्ह)",
+    regex: devanagariTerm("विश्वासार्ह"),
+    stripAllowed: (s) => s.replace(/विश्वासार्ह\s+(?:किल्ली\s+)?यादी(?:शी|पेक्षा)?/g, ""),
+  },
+  {
+    label: "HI/MR: official (आधिकारिक / अधिकृत / शासकीय)",
+    regex: devanagariTerm("(?:आधिकारिक|अधिकृत|शासकीय)"),
+  },
+  {
+    label: "HI/MR: authentic / genuine (प्रामाणिक / असली / अस्सल / खराखुरा)",
+    regex: devanagariTerm("(?:प्रामाणिक|असली|अस्सल|खराखुरा)"),
+  },
+  {
+    label: "HI/MR: guaranteed (गारंटी / गारंटीशुदा / हमी / गॅरंटी)",
+    regex: devanagariTerm("(?:गारंटी|गारंटीशुदा|हमी|गॅरंटी)"),
+  },
+  {
+    label: "HI/MR: government approved (सरकार द्वारा अनुमोदित / शासनमान्य / सरकारमान्य)",
+    regex: devanagariTerm(
+      "(?:सरकार\\s+द्वारा\\s+अनुमोदित|सरकारी\\s+मान्यता\\s+प्राप्त|सरकार-मान्य|शासनमान्य|सरकारमान्य|शासनाने\\s+मान्यता\\s+दिलेले)",
+    ),
+  },
 ];
+
+function findViolation(text: string): string | null {
+  for (const rule of FORBIDDEN_PATTERNS) {
+    const cleaned = rule.stripAllowed ? rule.stripAllowed(text) : text;
+    const match = cleaned.match(rule.regex);
+    if (match) {
+      return `${rule.label}: "${match[0]}"`;
+    }
+  }
+  return null;
+}
 
 function collectTsFiles(dir: string): string[] {
   const out: string[] = [];
@@ -64,7 +167,7 @@ function collectUserVisibleStrings(val: unknown): string[] {
 }
 
 describe("Landing honesty copy lint & verified figures parity", () => {
-  it("forbids hype/overclaim words in i18n.ts, site.ts, Navbar, Footer, landing components, and page.tsx", () => {
+  it("forbids hype/overclaim words across EN, HI, and MR in i18n.ts, site.ts, Navbar, Footer, landing components, and page.tsx", () => {
     const filesToCheck = [
       path.join(WEB_ROOT, "lib/i18n.ts"),
       path.join(WEB_ROOT, "lib/site.ts"),
@@ -76,20 +179,28 @@ describe("Landing honesty copy lint & verified figures parity", () => {
 
     for (const filePath of filesToCheck) {
       const raw = fs.readFileSync(filePath, "utf-8");
-      // Strip single-line and block comments so guardrail docstrings do not self-trigger
       const withoutComments = raw
         .replace(/\/\*[\s\S]*?\*\//g, "")
         .replace(/^\s*\/\/.*$/gm, "");
 
       const rel = path.relative(REPO_ROOT, filePath);
-      for (const rule of FORBIDDEN_PATTERNS) {
-        const cleaned = rule.stripAllowed ? rule.stripAllowed(withoutComments) : withoutComments;
-        const match = cleaned.match(rule.regex);
-        expect(
-          match,
-          `Forbidden phrase (${rule.label}) found in ${rel}: "${match?.[0] ?? ""}"`,
-        ).toBeNull();
-      }
+      const violation = findViolation(withoutComments);
+      expect(violation, `Forbidden phrase found in ${rel} -> ${violation}`).toBeNull();
+    }
+  });
+
+  it("positively catches forbidden English, Hindi, and Marathi hype claims (negative self-test)", () => {
+    const forbiddenSamples = [
+      "This platform is tamper-proof and unbreakable.",
+      "यह प्रणाली पूर्णतः सुरक्षित और अभेद्य है।",
+      "यह आधिकारिक और सरकार द्वारा अनुमोदित रिकॉर्ड है।",
+      "हा रेकॉर्ड शासनमान्य, अधिकृत आणि अस्सल आहे.",
+      "याची पूर्ण हमी आणि गारंटी दिली जाते.",
+      "यह उत्पाद प्रोडक्शन के लिए तैयार है।",
+      "हे उत्पादन प्रोडक्शनसाठी तयार आहे.",
+    ];
+    for (const sample of forbiddenSamples) {
+      expect(findViolation(sample), `Expected linter to reject: "${sample}"`).not.toBeNull();
     }
   });
 
@@ -109,10 +220,8 @@ describe("Landing honesty copy lint & verified figures parity", () => {
         `VERIFIED_FIGURES.${key} exactMatchInDoc not found in ${fig.sourceFile}: "${fig.exactMatchInDoc}"`,
       ).toBe(true);
 
-      // Every numeric token displayed in displayValue must exist in the cited source document
       const numericTokens = fig.displayValue.match(/\d+(?:[.,]\d+)?/g) ?? [];
       for (const num of numericTokens) {
-        // Normalize comma-formatted target "2,000" -> check either "2,000" or "2000" in doc
         const present =
           docContent.includes(num) || docContent.includes(num.replace(/,/g, ""));
         expect(

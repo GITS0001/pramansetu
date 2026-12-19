@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LANDING_I18N, SHELL_I18N } from "@/lib/i18n";
+import { SHELL_I18N } from "@/lib/i18n";
 import { SITE_LINKS } from "@/lib/site";
 import { useLanguage } from "./LanguageProvider";
 import { BridgeMarkIcon } from "./ui/Icons";
@@ -9,7 +9,6 @@ import { BridgeMarkIcon } from "./ui/Icons";
 export function Footer() {
   const { lang } = useLanguage();
   const t = SHELL_I18N[lang];
-  const trackLine = LANDING_I18N[lang].team.trackLine;
 
   return (
     <footer className="bg-[#131A2E] text-white border-t-2 border-[#C9A227] py-12 px-4 sm:px-6">
@@ -117,7 +116,7 @@ export function Footer() {
 
         <div className="pt-6 border-t border-white/15 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-[#E5E9F0]">
           <p className="font-semibold text-white">{t.footerSynthetic}</p>
-          <p>{trackLine}</p>
+          <p>{t.footerTrackLine}</p>
         </div>
       </div>
     </footer>

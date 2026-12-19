@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { EntriesChart, type DeptCountDatum } from "@/components/EntriesChart";
-import { Container } from "@/components/landing";
+import { Accordion, Container, Reveal } from "@/components/landing";
 import { useLanguage } from "@/components/LanguageProvider";
 import {
   BridgeHeroIllustration,
@@ -24,7 +24,7 @@ import {
   WifiOffIcon,
 } from "@/components/ui";
 import { fetchWithRetry } from "@/lib/fetchRetry";
-import { HOME_I18N } from "@/lib/i18n";
+import { HOME_I18N, LANDING_I18N } from "@/lib/i18n";
 import { verifyCheckpoint } from "@/lib/verify";
 
 interface OverviewEntry {
@@ -66,6 +66,7 @@ function kindLabel(kind: string): string {
 export default function ExplorerPage() {
   const { lang } = useLanguage();
   const t = HOME_I18N[lang];
+  const landing = LANDING_I18N[lang];
   const [data, setData] = useState<OverviewData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -96,6 +97,16 @@ export default function ExplorerPage() {
     loadOverview();
   }, [loadOverview]);
 
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.location.hash) return;
+    const id = window.location.hash.slice(1);
+    const target = document.getElementById(id);
+    if (!target) return;
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    target.focus({ preventScroll: true });
+  }, []);
+
   const deptCounts: DeptCountDatum[] = ["revenue", "land", "rti"].map((dept) => ({
     dept,
     count: (data?.entries || []).filter((e) => e.dept === dept).length,
@@ -110,7 +121,7 @@ export default function ExplorerPage() {
   const stepIcons = [PenToolIcon, LayersIcon, EyeIcon, ShieldCheckIcon];
 
   return (
-    <Container className="py-8 sm:py-10 space-y-10 ps-animate-in">
+    <Container className="py-8 sm:py-10 space-y-10">
       {/* Citizen Hero */}
       <section
         aria-label={t.heroHeadline}
@@ -192,6 +203,19 @@ export default function ExplorerPage() {
           })}
         </ol>
       </section>
+
+      {/* Below the fold: FAQ anchor section */}
+      <Reveal>
+        <section id="faq" tabIndex={-1} className="space-y-4 scroll-mt-24 pt-2 border-t border-[#E2E8F0] focus:outline-none">
+          <div className="space-y-1">
+            <h2 className="font-serif-heading text-2xl sm:text-3xl font-bold text-[#131A2E]">
+              {landing.faq.title}
+            </h2>
+            <p className="text-base text-[#334155]">{landing.faq.lead}</p>
+          </div>
+          <Accordion items={landing.faq.items} />
+        </section>
+      </Reveal>
 
       {/* Below the fold: Live Public Log Summary */}
       <section aria-label={t.liveSummaryTitle} className="space-y-6 pt-2 border-t border-[#E2E8F0]">

@@ -9,18 +9,20 @@ export interface RevealProps {
 
 /**
  * Subtle 180 ms scroll fade-up via IntersectionObserver.
- * - Renders visible in SSR / initial HTML so non-JS, print, and reduced-motion never hide content.
- * - Uses CSS transform only (no height/margin changes) so Cumulative Layout Shift (CLS) is zero.
- * - Completely disabled when prefers-reduced-motion: reduce is active.
+ * - Default state (SSR, JavaScript disabled, print media, prefers-reduced-motion, or missing
+ *   IntersectionObserver) renders with opacity: 1 and transform: none.
+ * - Uses CSS classes scoped to `@media screen and (prefers-reduced-motion: no-preference)` so
+ *   switching to print media or reduced motion never hides below-the-fold sections.
  */
 export function Reveal({ children, className = "" }: RevealProps) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const [phase, setPhase] = useState<"visible" | "pending" | "revealed">("visible");
+  const [phase, setPhase] = useState<"visible" | "pending" | "done">("visible");
 
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof window === "undefined") return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia?.("print").matches) return;
     if (typeof IntersectionObserver === "undefined") return;
 
     const rect = el.getBoundingClientRect();
@@ -33,7 +35,7 @@ export function Reveal({ children, className = "" }: RevealProps) {
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            setPhase("revealed");
+            setPhase("done");
             observer.disconnect();
             break;
           }
@@ -45,19 +47,11 @@ export function Reveal({ children, className = "" }: RevealProps) {
     return () => observer.disconnect();
   }, []);
 
-  const motionStyle: React.CSSProperties | undefined =
-    phase === "pending"
-      ? { opacity: 0, transform: "translateY(8px)" }
-      : phase === "revealed"
-        ? {
-            opacity: 1,
-            transform: "translateY(0)",
-            transition: "opacity 180ms cubic-bezier(0.2, 0, 0, 1), transform 180ms cubic-bezier(0.2, 0, 0, 1)",
-          }
-        : undefined;
+  const stateClass =
+    phase === "pending" ? "ps-reveal-pending" : phase === "done" ? "ps-reveal-done" : "";
 
   return (
-    <div ref={ref} style={motionStyle} className={className}>
+    <div ref={ref} className={`ps-reveal ${stateClass} ${className}`.trim()}>
       {children}
     </div>
   );
