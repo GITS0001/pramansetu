@@ -85,8 +85,8 @@ export function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-40 bg-[#131A2E] text-white border-b-2 border-[#C9A227] transition-shadow duration-150 ${
-        scrolled ? "shadow-[0_4px_14px_rgba(19,26,46,0.24)]" : ""
+      className={`sticky top-0 z-40 bg-[#0B1628] text-white border-b-2 border-[#0D9488] transition-shadow duration-150 ${
+        scrolled ? "shadow-[0_4px_16px_rgba(11,22,40,0.28)]" : ""
       }`}
     >
       <div className="max-w-[1200px] mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
@@ -175,7 +175,7 @@ export function Navbar() {
           <Link
             href="/verify"
             aria-current={pathname === "/verify" ? "page" : undefined}
-            className="hidden lg:inline-flex min-h-[44px] px-4 py-2 rounded-full bg-[var(--green-text)] hover:bg-[#145E27] text-white text-sm font-semibold items-center gap-1.5 transition-colors duration-150"
+            className="hidden lg:inline-flex min-h-[44px] px-4 py-2 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold items-center gap-1.5 transition-colors duration-150"
           >
             <ShieldCheckIcon size={17} />
             <span>{t.verifyCta}</span>
@@ -222,7 +222,7 @@ export function Navbar() {
             href="/verify"
             aria-current={pathname === "/verify" ? "page" : undefined}
             onClick={() => setMobileOpen(false)}
-            className="w-full min-h-[48px] px-5 py-2.5 rounded-full bg-[var(--green-text)] hover:bg-[#145E27] text-white text-base font-semibold inline-flex items-center justify-center gap-2"
+            className="w-full min-h-[48px] px-5 py-2.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-base font-semibold inline-flex items-center justify-center gap-2"
           >
             <ShieldCheckIcon size={19} />
             <span>{t.verifyCta}</span>

@@ -18,9 +18,9 @@ export interface SectionProps {
 }
 
 const VARIANT_CLASSES: Record<SectionVariant, string> = {
-  white: "bg-[#FFFFFF] text-[#131A2E]",
-  pale: "bg-[#F7F9FB] text-[#131A2E] border-y border-[#D5DCE6]/70",
-  navy: "bg-[#131A2E] text-white relative overflow-hidden",
+  white: "bg-[#FFFFFF] text-[#0B1628]",
+  pale: "bg-[#F8FAFC] text-[#0B1628] border-y border-[#E2E8F0]",
+  navy: "bg-[#0B1628] text-white relative overflow-hidden",
 };
 
 export function Section({

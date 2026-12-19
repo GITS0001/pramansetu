@@ -19,21 +19,27 @@ const baseProps = (size = 18, className = "") => ({
   "aria-hidden": true as const,
 });
 
-/** Simple civic bridge mark for Pramansetu ("proof bridge"). */
-export function BridgeMarkIcon({ size = 26, className = "" }: IconProps) {
+/** PramanSetu logo mark: cryptographic shield combined with a civic bridge ("setu"). */
+export function BridgeMarkIcon({ size = 28, className = "" }: IconProps) {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 32 32"
+      viewBox="0 0 36 36"
       fill="none"
       className={`shrink-0 ${className}`.trim()}
       aria-hidden="true"
     >
-      <rect x="2" y="2" width="28" height="28" rx="8" fill="#C9A227" fillOpacity="0.18" stroke="#C9A227" strokeWidth="1.5" />
-      <path d="M5 21H27" stroke="#C9A227" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M7 21C9.5 13 22.5 13 25 21" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
-      <path d="M12 15.5V21M16 14V21M20 15.5V21" stroke="#C9A227" strokeWidth="1.6" strokeLinecap="round" />
+      <path
+        d="M18 3L5 8v9c0 8.5 5.6 14.5 13 16 7.4-1.5 13-7.5 13-16V8L18 3z"
+        fill="#2563EB"
+        stroke="#60A5FA"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <path d="M9 22h18" stroke="#0D9488" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M11 22c1.8-6 12.2-6 14 0" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
+      <path d="M15 17.5V22M18 16V22M21 17.5V22" stroke="#5EEAD4" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   );
 }

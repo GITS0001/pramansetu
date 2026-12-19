@@ -11,7 +11,7 @@ export function Footer() {
   const t = SHELL_I18N[lang];
 
   return (
-    <footer className="bg-[#131A2E] text-white border-t-2 border-[#C9A227] py-12 px-4 sm:px-6">
+    <footer className="bg-[#0B1628] text-white border-t-2 border-[#0D9488] py-12 px-4 sm:px-6">
       <div className="max-w-[1200px] mx-auto space-y-8">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
           <div className="md:col-span-6 space-y-3">
