@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { MerkleTreeSvg } from "@/components/MerkleTreeSvg";
-import { Callout, Card, CardSkeleton, EmptyState, StatusPill } from "@/components/ui";
+import { Callout, Card, CardSkeleton, EmptyState, LayersIcon, StatusPill } from "@/components/ui";
 import { fetchWithRetry } from "@/lib/fetchRetry";
 
 export default function TreePage() {
@@ -45,16 +45,16 @@ export default function TreePage() {
   }, [selectedIndex, treeSize]);
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-2">
+    <div className="space-y-6 ps-animate-in">
+      <div className="space-y-2.5">
         <div className="flex flex-wrap items-center gap-2">
           <StatusPill tone="warning">Demo mode</StatusPill>
           <StatusPill tone="info">Visual explainer</StatusPill>
         </div>
-        <h1 className="font-serif-heading text-3xl sm:text-4xl font-bold text-[#131A2E]">
+        <h1 className="font-serif-heading text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
           Proof Path Visualizer
         </h1>
-        <p className="text-base text-[#334155] max-w-2xl">
+        <p className="text-base sm:text-lg text-[var(--text-secondary)] max-w-2xl leading-[1.6]">
           Pick any record position in the log to see the proof nodes that connect it to the signed log snapshot root.
         </p>
       </div>
@@ -65,22 +65,25 @@ export default function TreePage() {
         <CardSkeleton lines={4} />
       ) : treeSize > 0 ? (
         <Card className="space-y-5">
-          <div className="flex flex-wrap items-center gap-3">
-            <label htmlFor="leaf-select" className="text-base font-semibold text-[#131A2E]">
-              Record position (0 to {treeSize - 1}):
-            </label>
-            <input
-              id="leaf-select"
-              type="number"
-              min={0}
-              max={treeSize - 1}
-              value={selectedIndex}
-              onChange={(e) =>
-                setSelectedIndex(Math.max(0, Math.min(treeSize - 1, Number(e.target.value) || 0)))
-              }
-              className="min-h-[44px] w-28 rounded-[8px] border border-[#94A3B8] px-3 py-2 font-mono text-base text-[#131A2E]"
-            />
-            <span className="text-sm text-[#475569]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border-subtle)]">
+            <div className="flex flex-wrap items-center gap-3">
+              <LayersIcon size={18} className="text-[var(--text-muted)]" />
+              <label htmlFor="leaf-select" className="text-base font-semibold text-[var(--text-primary)]">
+                Record position (0 to {treeSize - 1}):
+              </label>
+              <input
+                id="leaf-select"
+                type="number"
+                min={0}
+                max={treeSize - 1}
+                value={selectedIndex}
+                onChange={(e) =>
+                  setSelectedIndex(Math.max(0, Math.min(treeSize - 1, Number(e.target.value) || 0)))
+                }
+                className="min-h-[44px] w-28 rounded-[10px] border border-[var(--border-strong)] px-3.5 py-2 font-mono text-base bg-[var(--bg-input)] text-[var(--text-primary)]"
+              />
+            </div>
+            <span className="text-sm text-[var(--text-muted)]">
               {proof.length} proof node{proof.length === 1 ? "" : "s"} required for snapshot #{treeSize}
             </span>
           </div>

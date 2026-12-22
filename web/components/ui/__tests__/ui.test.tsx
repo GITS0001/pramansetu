@@ -120,7 +120,7 @@ describe("Pramansetu UI component library", () => {
     );
     expect(secHtml).toContain('id="security"');
     expect(secHtml).toContain('aria-labelledby="security-heading"');
-    expect(secHtml).toContain("bg-[#0B1628]");
+    expect(secHtml).toContain("bg-[var(--bg-contrast)]");
     expect(secHtml).toContain("Threat boundaries");
 
     const accClosed = renderToStaticMarkup(

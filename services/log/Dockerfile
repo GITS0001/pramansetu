@@ -4,6 +4,7 @@ WORKDIR /app
 
 COPY pyproject.toml README.md ./
 COPY core ./core
+COPY shared ./shared
 COPY services/log ./services/log
 COPY scripts/registrar.py ./scripts/registrar.py
 

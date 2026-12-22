@@ -192,7 +192,7 @@ export default function AttackModePage() {
   const affected = lastAttack?.affected || {};
 
   return (
-    <div className={`space-y-6 ${presenterMode ? "presenter-mode" : ""}`}>
+    <div className={`space-y-6 ps-animate-in ${presenterMode ? "presenter-mode" : ""}`}>
       {/* Header with Demo mode badge, Presenter mode toggle, and Reset */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
@@ -200,10 +200,10 @@ export default function AttackModePage() {
             <StatusPill tone="warning">Demo mode</StatusPill>
             <StatusPill tone="neutral">Synthetic data only</StatusPill>
           </div>
-          <h1 className="font-serif-heading text-3xl sm:text-4xl font-bold text-[#131A2E]">
+          <h1 className="font-serif-heading text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
             Live Attack &amp; Detection Demo
           </h1>
-          <p className="text-base text-[#334155] presenter-hide max-w-2xl">
+          <p className="text-base sm:text-lg text-[var(--text-secondary)] presenter-hide max-w-2xl leading-[1.6]">
             Run real insider and log-operator tampering scenarios against the running stack, trigger an independent monitor poll, and compare a naive database with Pramansetu.
           </p>
         </div>
@@ -227,17 +227,17 @@ export default function AttackModePage() {
       <Stepper steps={DEMO_STEPS} currentIndex={step} />
 
       {/* Target selector (hidden in presenter mode to keep projector view clean) */}
-      <Card className="presenter-hide">
+      <Card className="presenter-hide bg-[var(--bg-band)]">
         <div className="flex flex-wrap gap-4 items-end">
           <div>
-            <label htmlFor="atk-dept" className="block text-sm font-semibold text-[#131A2E] mb-1">
+            <label htmlFor="atk-dept" className="block text-sm font-semibold text-[var(--text-primary)] mb-1.5">
               Target department
             </label>
             <select
               id="atk-dept"
               value={dept}
               onChange={(e) => setDept(e.target.value as "revenue" | "land" | "rti")}
-              className="min-h-[44px] rounded-[8px] border border-[#94A3B8] px-3 py-2 text-base bg-white text-[#131A2E]"
+              className="min-h-[44px] rounded-[10px] border border-[var(--border-strong)] px-3.5 py-2 text-base bg-[var(--bg-input)] text-[var(--text-primary)]"
             >
               <option value="revenue">Revenue</option>
               <option value="land">Land</option>
@@ -245,7 +245,7 @@ export default function AttackModePage() {
             </select>
           </div>
           <div className="flex-1 min-w-[220px]">
-            <label htmlFor="atk-ref" className="block text-sm font-semibold text-[#131A2E] mb-1">
+            <label htmlFor="atk-ref" className="block text-sm font-semibold text-[var(--text-primary)] mb-1.5">
               Target record reference (for tamper / delete / rollback / compare)
             </label>
             <input
@@ -253,7 +253,7 @@ export default function AttackModePage() {
               value={ref}
               onChange={(e) => setRef(e.target.value)}
               placeholder="e.g. revenue-a1b2c3d4e5f6"
-              className="w-full min-h-[44px] rounded-[8px] border border-[#94A3B8] px-3 py-2 font-mono text-sm text-[#131A2E]"
+              className="w-full min-h-[44px] rounded-[10px] border border-[var(--border-strong)] px-3.5 py-2 font-mono text-sm bg-[var(--bg-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
             />
           </div>
         </div>
@@ -271,17 +271,25 @@ export default function AttackModePage() {
               type="button"
               disabled={busy}
               onClick={() => void runAttack(item)}
-              className={`text-left rounded-[12px] border-2 p-5 transition-all duration-150 cursor-pointer disabled:opacity-55 flex flex-col justify-between gap-3 shadow-[var(--shadow-card)] ${
+              className={`text-left rounded-[14px] border p-5 transition-all duration-150 cursor-pointer disabled:opacity-55 flex flex-col justify-between gap-3.5 shadow-[var(--shadow-card)] ${
                 isActive
-                  ? "border-[#C9A227] bg-[#FFFBEB]"
-                  : "border-[#131A2E] bg-white hover:bg-[#F8FAFC]"
+                  ? "border-2 border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] text-[var(--status-warning-text)]"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-band)] text-[var(--text-primary)]"
               }`}
             >
               <div className="space-y-1.5">
-                <div className="font-serif-heading font-bold text-lg text-[#131A2E]">{item.id}</div>
-                <p className="text-sm text-[#334155] leading-relaxed">{item.description}</p>
+                <div className="font-mono font-bold text-base tracking-tight">{item.id}</div>
+                <p className={`text-sm leading-relaxed ${isActive ? "opacity-95" : "text-[var(--text-secondary)]"}`}>
+                  {item.description}
+                </p>
               </div>
-              <div className="text-xs font-semibold text-[#1E3A8A] pt-2 border-t border-[#E2E8F0]">
+              <div
+                className={`text-xs font-semibold pt-2.5 border-t ${
+                  isActive
+                    ? "border-[var(--status-warning-border)] text-[var(--status-warning-text)]"
+                    : "border-[var(--border-subtle)] text-[var(--accent-text)]"
+                }`}
+              >
                 {item.id === "forge-issuer-blocked"
                   ? "Expected: Prevented at the log (0 monitor alerts)"
                   : item.expected_alert_kinds.length > 0
@@ -297,7 +305,7 @@ export default function AttackModePage() {
       {lastAttack ? (
         <Card as="section" className="space-y-4 ps-animate-in">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-serif-heading text-2xl font-bold text-[#131A2E]">
+            <h2 className="font-serif-heading text-2xl font-bold text-[var(--text-primary)]">
               Outcome: {activeAttackId || lastAttack.attack}
             </h2>
             {isBlockedForgery ? (
@@ -312,7 +320,7 @@ export default function AttackModePage() {
           </div>
 
           {lastAttack.action_performed ? (
-            <p className="text-base text-[#334155]">{lastAttack.action_performed}</p>
+            <p className="text-base text-[var(--text-secondary)]">{lastAttack.action_performed}</p>
           ) : null}
 
           {/* Special honest breakdown for compromised-key */}
@@ -338,10 +346,10 @@ export default function AttackModePage() {
           ) : null}
 
           {/* Expected vs Actually Raised side-by-side */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-[10px] border border-[#D5DCE6] bg-[#F8FAFC] p-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-band)] p-4">
             <div>
-              <p className="text-xs uppercase font-semibold text-[#475569]">Expected alerts</p>
-              <p className="text-base font-semibold text-[#131A2E] mt-1">
+              <p className="text-xs uppercase tracking-wider font-semibold text-[var(--text-muted)]">Expected alerts</p>
+              <p className="text-base font-semibold text-[var(--text-primary)] mt-1">
                 {isBlockedForgery
                   ? "None (prevented at the log)"
                   : expectedKinds.length > 0
@@ -350,15 +358,15 @@ export default function AttackModePage() {
               </p>
             </div>
             <div>
-              <p className="text-xs uppercase font-semibold text-[#475569]">Alerts actually raised</p>
-              <p className="text-base font-semibold text-[#131A2E] mt-1">
+              <p className="text-xs uppercase tracking-wider font-semibold text-[var(--text-muted)]">Alerts actually raised</p>
+              <p className="text-base font-semibold text-[var(--text-primary)] mt-1">
                 {actualKinds.length > 0 ? actualKinds.join(", ") : "No alerts"}
               </p>
             </div>
           </div>
 
           <Disclosure label="Show raw scenario output" hideLabel="Hide raw scenario output" className="presenter-hide">
-            <pre className="bg-white border border-[#D5DCE6] rounded-[8px] p-3 text-xs font-mono overflow-x-auto">
+            <pre className="bg-[var(--bg-input)] border border-[var(--border-subtle)] rounded-[10px] p-3 text-xs font-mono overflow-x-auto text-[var(--text-primary)]">
               {JSON.stringify(lastAttack, null, 2)}
             </pre>
           </Disclosure>
@@ -372,29 +380,29 @@ export default function AttackModePage() {
       {/* Real Naive vs Pramansetu comparison panel */}
       {compare ? (
         <section aria-label="Naive system versus Pramansetu comparison" className="grid grid-cols-1 md:grid-cols-2 gap-4 ps-animate-in">
-          <div className="rounded-[12px] border-2 border-[#94A3B8] bg-[#F8FAFC] p-6 space-y-3">
+          <div className="rounded-[14px] border-2 border-[var(--border-strong)] bg-[var(--bg-band)] p-6 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-serif-heading text-2xl font-bold text-[#334155]">Naive System</h2>
+              <h2 className="font-serif-heading text-2xl font-bold text-[var(--text-primary)]">Naive System</h2>
               <StatusPill tone="neutral">Trusts local DB</StatusPill>
             </div>
-            <div className="flex items-center gap-2 text-xl font-bold text-[#131A2E]">
+            <div className="flex items-center gap-2 text-xl font-bold text-[var(--text-primary)]">
               {compare.naive_system.status.toLowerCase() === "valid" ? (
-                <CheckCircleIcon size={24} className="text-[#475569]" />
+                <CheckCircleIcon size={24} className="text-[var(--text-muted)]" />
               ) : (
-                <AlertTriangleIcon size={24} className="text-[#78350F]" />
+                <AlertTriangleIcon size={24} className="text-[var(--amber-text)]" />
               )}
               <span>Naive system says {compare.naive_system.status.toUpperCase()}</span>
             </div>
-            <p className="text-sm text-[#475569]">
+            <p className="text-sm text-[var(--text-muted)]">
               Reads only the department database with no independent log snapshot or audit trail.
             </p>
           </div>
 
           <div
-            className={`rounded-[12px] border-2 p-6 space-y-3 ${
+            className={`rounded-[14px] border-2 p-6 space-y-3 ${
               compare.pramansetu.verdict === "verified"
-                ? "border-[#86EFAC] bg-[#ECFDF3] text-[#14532D]"
-                : "border-[#FCA5A5] bg-[#FEF2F2] text-[#991B1B]"
+                ? "border-[var(--status-success-border)] bg-[var(--status-success-bg)] text-[var(--status-success-text)]"
+                : "border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] text-[var(--status-danger-text)]"
             }`}
           >
             <div className="flex items-center justify-between gap-2">
@@ -440,7 +448,7 @@ export default function AttackModePage() {
         }
       >
         <p>
-          This wipes the demo Trust Log, Department, and Monitor databases, re-enrols the three department keys, reseeds 15 synthetic records, and refreshes <code className="font-mono">trust.json</code> so the monitor returns to 0 open alerts.
+          This wipes the demo Trust Log, Department, and Monitor databases, re-enrols the three department keys, reseeds 15 synthetic records, and refreshes <code className="font-mono text-[var(--text-primary)]">trust.json</code> so the monitor returns to 0 open alerts.
         </p>
       </Modal>
     </div>

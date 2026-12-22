@@ -8,9 +8,7 @@ export interface SectionProps {
   variant?: SectionVariant;
   ariaLabelledby?: string;
   ariaLabel?: string;
-  /** Renders a faint decorative Merkle-tree SVG motif on navy bands without reducing text contrast. */
   merklePattern?: boolean;
-  /** Compact vertical padding for narrow strips (such as the 3-fact trust strip). */
   compact?: boolean;
   className?: string;
   containerClassName?: string;
@@ -18,9 +16,9 @@ export interface SectionProps {
 }
 
 const VARIANT_CLASSES: Record<SectionVariant, string> = {
-  white: "bg-[#FFFFFF] text-[#0B1628]",
-  pale: "bg-[#F8FAFC] text-[#0B1628] border-y border-[#E2E8F0]",
-  navy: "bg-[#0B1628] text-white relative overflow-hidden",
+  white: "bg-[var(--panel)] text-[var(--ink)]",
+  pale: "bg-[var(--page)] text-[var(--ink)] border-y border-[var(--line)]",
+  navy: "bg-[var(--bg-contrast)] text-[var(--text-on-contrast)] border-y border-[var(--border-contrast)] relative overflow-hidden",
 };
 
 export function Section({
@@ -34,7 +32,7 @@ export function Section({
   containerClassName = "",
   children,
 }: SectionProps) {
-  const spacing = compact ? "py-7 sm:py-9" : "py-14 lg:py-24";
+  const spacing = compact ? "py-8 sm:py-10" : "py-14 sm:py-18 lg:py-20";
 
   return (
     <section
@@ -52,7 +50,7 @@ export function Section({
           preserveAspectRatio="xMidYMid slice"
           className="pointer-events-none select-none absolute inset-0 w-full h-full opacity-[0.06]"
         >
-          <g stroke="#E5E9F0" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+          <g stroke="#e5e9f0" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="960" cy="48" r="10" />
             <circle cx="860" cy="128" r="9" />
             <circle cx="1060" cy="128" r="9" />

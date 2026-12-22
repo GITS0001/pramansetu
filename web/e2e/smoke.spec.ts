@@ -10,7 +10,16 @@ const FIXTURE_BUNDLE = JSON.parse(
   fs.readFileSync(path.resolve(__dirname, "fixtures/trust_bundle.json"), "utf-8"),
 ) as Record<string, unknown>;
 
-const ALL_ROUTES = ["/", "/verify", "/department", "/monitor", "/attack", "/tree"];
+const ALL_ROUTES = [
+  "/",
+  "/how-it-works",
+  "/log",
+  "/verify",
+  "/department",
+  "/monitor",
+  "/attack",
+  "/tree",
+];
 
 async function expectNoSevereAxeViolations(page: Page, label: string) {
   const results = await new AxeBuilder({ page }).analyze();
@@ -50,9 +59,62 @@ test.describe("Pramansetu browser smoke & accessibility tests", () => {
     test(`axe accessibility scan has zero serious/critical violations on ${route}`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto(route, { waitUntil: "networkidle" });
-      await expectNoSevereAxeViolations(page, route);
+      await expectNoSevereAxeViolations(page, `${route} (light)`);
     });
   }
+
+  test("dark theme toggle, persistence, scrolled glass header, and axe scan across all routes", async ({
+    page,
+  }) => {
+    test.setTimeout(60_000);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    // Default light mode -> toggle to dark mode via navbar button
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.getByRole("button", { name: "Switch to dark theme" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+    // Scroll down to trigger translucent frosted-glass sticky header and run axe in scrolled state
+    await page.evaluate(() => window.scrollTo(0, 420));
+    await expect(page.locator("header")).toHaveAttribute("data-scrolled", "true");
+    await expectNoSevereAxeViolations(page, "/ (dark, scrolled glass header)");
+
+    // Reload preserves dark theme from localStorage
+    await page.reload({ waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+    // Run axe across every route in dark theme (including /how-it-works, /log, and 404)
+    for (const route of [
+      "/how-it-works",
+      "/log",
+      "/verify",
+      "/department",
+      "/monitor",
+      "/attack",
+      "/tree",
+      "/not-a-real-register-route",
+    ]) {
+      await page.goto(route, { waitUntil: "networkidle" });
+      await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+      await expectNoSevereAxeViolations(page, `${route} (dark)`);
+    }
+
+    // Verify /log proof drawer opens on row/card click and passes axe (pick visible element across desktop/mobile)
+    await page.goto("/log", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /Inspect/i }).first().click();
+    await waitForDialogStable(page);
+    await expectNoSevereAxeViolations(page, "/log (proof drawer, dark)");
+    await page.keyboard.press("Escape");
+
+    // Switch back to light theme and verify scrolled header passes axe in light theme too
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "Switch to light theme" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.evaluate(() => window.scrollTo(0, 420));
+    await expect(page.locator("header")).toHaveAttribute("data-scrolled", "true");
+    await expectNoSevereAxeViolations(page, "/ (light, scrolled glass header)");
+  });
 
   test("axe passes on open modals (History, Correct, Revoke, Reset) and Presenter mode", async ({
     page,
@@ -481,7 +543,7 @@ test.describe("Pramansetu browser smoke & accessibility tests", () => {
     await page.emulateMedia({ media: "screen" });
   });
 
-  test("all landing sections 2-16 render with backend DOWN (0 first-paint fetches, 0 JS errors), >=12px SVG labels at 360px, and open FAQ axe pass", async ({
+  test("all streamlined landing sections render with backend DOWN (0 API fetches, 0 JS errors), >=12px SVG labels at 360px, and open FAQ axe pass", async ({
     page,
   }) => {
     const jsConsoleErrors: string[] = [];
@@ -491,7 +553,6 @@ test.describe("Pramansetu browser smoke & accessibility tests", () => {
     page.on("console", (msg) => {
       if (msg.type() !== "error") return;
       const txt = msg.text();
-      // Ignore Chromium's native C++ network layer log emitted when Playwright aborts a route
       if (txt.startsWith("Failed to load resource: net::ERR_FAILED")) return;
       jsConsoleErrors.push(txt);
     });
@@ -505,47 +566,31 @@ test.describe("Pramansetu browser smoke & accessibility tests", () => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto("/", { waitUntil: "networkidle" });
 
-    // Zero /api/* network calls on first paint above the Live Log section
+    // Zero /api/* network calls on landing page (LiveLogSection removed)
     expect(apiRequests).toBe(0);
 
-    // All landing sections 2-16 render while backend is completely down
+    // All streamlined landing sections render while backend is completely down
     for (const sectionId of [
       "#hero",
+      "#verification-preview",
       "#trust-strip",
       "#problem",
       "#how-it-works",
-      "#parts",
       "#features",
-      "#see-it-work",
-      "#what-it-means",
       "#security",
-      "#results",
-      "#standards",
-      "#roadmap",
+      "#mobile",
+      "#see-it-work",
       "#faq",
-      "#team",
-      "#live-log",
     ]) {
       await expect(page.locator(sectionId)).toBeVisible();
     }
 
-    // Scroll to #live-log so it attempts its single fetch and degrades to the calm empty state
-    await page.locator("#live-log").scrollIntoViewIfNeeded();
-    await expect(page.getByText("The demo stack is not running")).toBeVisible();
-    expect(apiRequests).toBe(1);
     expect(pageErrors).toEqual([]);
     expect(jsConsoleErrors).toEqual([]);
 
-    // Problem section: 6 attack cards, SNS statistic, and exact blockchain wording
-    await expect(page.locator("#problem h3")).toHaveCount(8); // 6 attack cards + RTI callout + Why approaches fall short
-    await expect(
-      page.getByText(/4\.13 lakh pending appeals and complaints on 30 June 2025/),
-    ).toBeVisible();
-    await expect(
-      page.getByText(
-        "Blockchain alone does not establish issuer authenticity or truthful records, and can add operational complexity.",
-      ),
-    ).toBeVisible();
+    // Comparison table & Interactive Phone UI render cleanly
+    await expect(page.getByText("Traditional records", { exact: true })).toBeVisible();
+    await expect(page.getByText("Public proof. In your pocket.")).toBeVisible();
 
     // System SVG diagram at 360px: keyboard-scrollable container + every <text> renders at >= 12px CSS height
     const diagramRegion = page.locator("#how-it-works [role='region']");

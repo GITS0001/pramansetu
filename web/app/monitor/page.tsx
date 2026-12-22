@@ -8,6 +8,7 @@ import {
   CardSkeleton,
   Disclosure,
   EmptyState,
+  EyeIcon,
   Modal,
   RefreshIcon,
   StatusPill,
@@ -207,21 +208,25 @@ export default function MonitorPage() {
   const witnessEntries = Object.entries(statusData?.witness_status || {});
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 ps-animate-in">
       {/* Polite live region for newly raised alerts (announced once per alert ID) */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {announcement}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="font-serif-heading text-3xl sm:text-4xl font-bold text-[#131A2E]">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-2">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.06em] text-[var(--text-secondary)]">
+            <EyeIcon size={14} />
+            <span>Independent auditor · Separate evidence store</span>
+          </div>
+          <h1 className="font-serif-heading text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
             Auditor Monitor Dashboard
           </h1>
-          <p className="text-base text-[#334155]">
+          <p className="text-base sm:text-lg text-[var(--text-secondary)] max-w-2xl leading-[1.6]">
             Independent evidence store checking log snapshots, department fingerprints, and witnesses.
             {lastUpdated ? (
-              <span className="text-sm text-[#475569]">
+              <span className="text-sm text-[var(--text-muted)]">
                 {" "}
                 · Last updated {lastUpdated}
                 {selected ? " (auto-refresh paused while viewing details)" : " (refreshes every 3 s)"}
@@ -248,32 +253,34 @@ export default function MonitorPage() {
       ) : null}
 
       {/* Compact civic status board header */}
-      <Card as="section" aria-label="Monitor status board" padding="none" className="p-4 sm:p-5 bg-[#F8FAFC]">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 divide-y sm:divide-y-0 lg:divide-x divide-[#D5DCE6]">
+      <Card as="section" aria-label="Monitor status board" padding="none" className="p-4 sm:p-6 bg-[var(--bg-band)]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 divide-y sm:divide-y-0 lg:divide-x divide-[var(--border-subtle)]">
           <div className="pt-1 sm:pt-0">
-            <p className="text-xs uppercase tracking-wide font-semibold text-[#475569]">Open alerts</p>
+            <p className="text-xs uppercase tracking-wider font-semibold text-[var(--text-muted)]">Open alerts</p>
             <div className="mt-1.5 flex flex-wrap items-center gap-2">
-              <span className="text-2xl sm:text-3xl font-bold text-[#131A2E]">{openAlerts.length}</span>
+              <span className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+                {openAlerts.length}
+              </span>
               <StatusPill tone={openAlerts.length > 0 ? "danger" : "success"}>
                 {openAlerts.length > 0 ? `${highOpen} high · ${otherOpen} other` : "No open alerts"}
               </StatusPill>
             </div>
           </div>
 
-          <div className="pt-3 sm:pt-0 lg:pl-4">
-            <p className="text-xs uppercase tracking-wide font-semibold text-[#475569]">Entries mirrored</p>
-            <p className="text-2xl sm:text-3xl font-bold text-[#131A2E] mt-1">
+          <div className="pt-3 sm:pt-0 lg:pl-5">
+            <p className="text-xs uppercase tracking-wider font-semibold text-[var(--text-muted)]">Entries mirrored</p>
+            <p className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)] mt-1">
               {statusData?.entries_mirrored ?? "—"}
             </p>
-            <p className="text-xs text-[#475569] mt-0.5">Independent append-only copy</p>
+            <p className="text-xs text-[var(--text-muted)] mt-0.5">Independent append-only copy</p>
           </div>
 
-          <div className="pt-3 sm:pt-0 lg:pl-4">
-            <p className="text-xs uppercase tracking-wide font-semibold text-[#475569]">Last audit poll</p>
-            <p className="text-sm font-mono text-[#131A2E] mt-1.5 break-all">
+          <div className="pt-3 sm:pt-0 lg:pl-5">
+            <p className="text-xs uppercase tracking-wider font-semibold text-[var(--text-muted)]">Last audit poll</p>
+            <p className="text-sm font-mono text-[var(--text-primary)] mt-1.5 break-all">
               {statusData?.last_poll?.finished_at || "—"}
             </p>
-            <p className="text-xs text-[#475569] mt-0.5">
+            <p className="text-xs text-[var(--text-muted)] mt-0.5">
               {statusData?.last_poll?.ok === true
                 ? "Completed cleanly"
                 : statusData?.last_poll?.ok === false
@@ -282,8 +289,8 @@ export default function MonitorPage() {
             </p>
           </div>
 
-          <div className="pt-3 sm:pt-0 lg:pl-4">
-            <p className="text-xs uppercase tracking-wide font-semibold text-[#475569]">Independent witnesses</p>
+          <div className="pt-3 sm:pt-0 lg:pl-5">
+            <p className="text-xs uppercase tracking-wider font-semibold text-[var(--text-muted)]">Independent witnesses</p>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {witnessEntries.length === 0 ? (
                 <StatusPill tone="neutral">Not configured</StatusPill>
@@ -295,7 +302,7 @@ export default function MonitorPage() {
                 ))
               )}
             </div>
-            <p className="text-xs text-[#475569] mt-1">Status only — lag is never an alert</p>
+            <p className="text-xs text-[var(--text-muted)] mt-1">Status only — lag is never an alert</p>
           </div>
         </div>
       </Card>
@@ -303,8 +310,8 @@ export default function MonitorPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         {/* Alerts list */}
         <Card as="section" className="lg:col-span-2 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-serif-heading text-xl font-bold text-[#131A2E]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border-subtle)]">
+            <h2 className="font-serif-heading text-xl font-bold text-[var(--text-primary)]">
               Audit Alerts ({filteredAlerts.length})
             </h2>
             <div className="flex flex-wrap items-center gap-2">
@@ -315,7 +322,7 @@ export default function MonitorPage() {
                 id="alert-status-filter"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as "all" | "open" | "acknowledged")}
-                className="min-h-[44px] rounded-[8px] border border-[#94A3B8] px-3 py-1.5 text-sm bg-white text-[#131A2E]"
+                className="min-h-[44px] rounded-[10px] border border-[var(--border-strong)] px-3 py-1.5 text-sm bg-[var(--bg-input)] text-[var(--text-primary)]"
               >
                 <option value="all">All statuses</option>
                 <option value="open">Open only</option>
@@ -329,7 +336,7 @@ export default function MonitorPage() {
                 id="alert-kind-filter"
                 value={kindFilter}
                 onChange={(e) => setKindFilter(e.target.value)}
-                className="min-h-[44px] rounded-[8px] border border-[#94A3B8] px-3 py-1.5 text-sm bg-white text-[#131A2E]"
+                className="min-h-[44px] rounded-[10px] border border-[var(--border-strong)] px-3 py-1.5 text-sm bg-[var(--bg-input)] text-[var(--text-primary)]"
               >
                 <option value="all">All alert types</option>
                 {uniqueKinds.map((k) => (
@@ -353,24 +360,24 @@ export default function MonitorPage() {
               {filteredAlerts.map((a) => (
                 <li
                   key={a.id}
-                  className="rounded-[10px] border border-[#D5DCE6] bg-[#F8FAFC] p-4 flex flex-wrap items-start justify-between gap-3"
+                  className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-band)] p-4 flex flex-wrap items-start justify-between gap-3"
                 >
                   <div className="space-y-1.5 min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <StatusPill tone={a.status === "open" ? severityTone(a.severity) : "neutral"}>
                         {a.status === "open" ? `${a.severity.toUpperCase()} · Open` : "Acknowledged"}
                       </StatusPill>
-                      <code className="text-xs font-mono text-[#475569]">{a.kind}</code>
-                      <span className="text-xs text-[#475569]">
+                      <code className="text-xs font-mono text-[var(--text-muted)]">{a.kind}</code>
+                      <span className="text-xs text-[var(--text-muted)]">
                         {a.dept ? `${a.dept} / ` : ""}
                         {a.ref || (a.log_index !== null ? `position #${a.log_index}` : "log")}
                       </span>
                     </div>
-                    <p className="font-semibold text-base text-[#131A2E]">
+                    <p className="font-semibold text-base text-[var(--text-primary)]">
                       {PLAIN_ALERT_TITLES[a.kind] || a.kind}
                     </p>
                     {a.details.observed ? (
-                      <p className="text-sm text-[#334155]">{a.details.observed}</p>
+                      <p className="text-sm text-[var(--text-secondary)]">{a.details.observed}</p>
                     ) : null}
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -395,28 +402,30 @@ export default function MonitorPage() {
 
         {/* Snapshot timeline */}
         <Card as="section" className="space-y-3">
-          <h2 className="font-serif-heading text-xl font-bold text-[#131A2E]">
-            Log Snapshot Timeline
-          </h2>
-          <p className="text-sm text-[#475569]">
+          <div className="pb-2 border-b border-[var(--border-subtle)]">
+            <h2 className="font-serif-heading text-xl font-bold text-[var(--text-primary)]">
+              Log Snapshot Timeline
+            </h2>
+          </div>
+          <p className="text-sm text-[var(--text-muted)]">
             Untrusted snapshots are preserved as evidence and never replace the trusted baseline.
           </p>
           {checkpoints.length === 0 ? (
-            <p className="text-sm text-[#475569]">No snapshots observed yet.</p>
+            <p className="text-sm text-[var(--text-muted)]">No snapshots observed yet.</p>
           ) : (
-            <ul className="divide-y divide-[#E2E8F0]">
+            <ul className="divide-y divide-[var(--border-subtle)]">
               {checkpoints.slice(0, 12).map((cp) => (
-                <li key={cp.id} className="py-2.5 space-y-1">
+                <li key={cp.id} className="py-3 space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-sm text-[#131A2E]">Snapshot #{cp.size}</span>
+                    <span className="font-semibold text-sm text-[var(--text-primary)]">Snapshot #{cp.size}</span>
                     <StatusPill tone={cp.trusted ? "success" : "danger"}>
                       {cp.trusted ? "Trusted" : "Untrusted"}
                     </StatusPill>
                   </div>
-                  <p className="font-mono text-xs text-[#475569] break-all">
+                  <p className="font-mono text-xs text-[var(--text-muted)] break-all">
                     {cp.root.slice(0, 20)}…
                   </p>
-                  <p className="text-xs text-[#475569]">{cp.time}</p>
+                  <p className="text-xs text-[var(--text-muted)]">{cp.time}</p>
                 </li>
               ))}
             </ul>
@@ -454,38 +463,38 @@ export default function MonitorPage() {
               <StatusPill tone={selected.status === "open" ? severityTone(selected.severity) : "neutral"}>
                 {selected.status === "open" ? `${selected.severity.toUpperCase()} · Open` : "Acknowledged"}
               </StatusPill>
-              <code className="text-xs font-mono bg-[#F1F5F9] px-2 py-1 rounded">
+              <code className="text-xs font-mono bg-[var(--bg-subtle)] text-[var(--text-primary)] border border-[var(--border-subtle)] px-2 py-1 rounded-[6px]">
                 Alert #{selected.id} · {selected.kind}
               </code>
             </div>
 
             <div className="space-y-1">
-              <h3 className="font-semibold text-sm uppercase tracking-wide text-[#475569]">
+              <h3 className="font-semibold text-xs uppercase tracking-wider text-[var(--text-muted)]">
                 What happened
               </h3>
-              <p className="text-base text-[#131A2E]">
+              <p className="text-base text-[var(--text-primary)]">
                 {selected.details.observed || "No summary provided."}
               </p>
             </div>
 
             <div className="space-y-1">
-              <h3 className="font-semibold text-sm uppercase tracking-wide text-[#475569]">
+              <h3 className="font-semibold text-xs uppercase tracking-wider text-[var(--text-muted)]">
                 What to do next
               </h3>
-              <p className="text-base text-[#131A2E]">
+              <p className="text-base text-[var(--text-primary)]">
                 {selected.details.recommended_next_step ||
                   "Escalate to the department officer and preserve log evidence."}
               </p>
             </div>
 
             <Disclosure label="Show technical evidence (redacted)" hideLabel="Hide technical evidence">
-              <p className="text-xs text-[#475569]">
-                Failed check: <code className="font-mono">{selected.details.failed_check || "—"}</code>
+              <p className="text-xs text-[var(--text-muted)]">
+                Failed check: <code className="font-mono text-[var(--text-primary)]">{selected.details.failed_check || "—"}</code>
               </p>
-              <p className="text-xs text-[#475569]">
+              <p className="text-xs text-[var(--text-muted)]">
                 First seen: {selected.first_seen} · Last seen: {selected.last_seen}
               </p>
-              <pre className="bg-white border border-[#D5DCE6] rounded-[8px] p-3 overflow-x-auto text-xs font-mono text-[#131A2E]">
+              <pre className="bg-[var(--bg-input)] border border-[var(--border-subtle)] rounded-[10px] p-3 overflow-x-auto text-xs font-mono text-[var(--text-primary)]">
                 {JSON.stringify(selected.details.expected_vs_observed ?? {}, null, 2)}
               </pre>
             </Disclosure>

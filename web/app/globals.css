@@ -1,134 +1,266 @@
 @import "tailwindcss";
 
-:root {
-  /* Brand palette (aligned with PramanSetu Figma Design System) */
-  --color-navy: #0b1628;
-  --color-navy-hover: #14223b;
-  --color-navy-soft: #eef2f8;
-  --color-trust-blue: #2563eb;
-  --color-blue-text: #1d4ed8;
-  --color-teal: #0d9488;
-  --color-teal-text: #0f766e;
-  --color-green: #16a34a;
-  --color-green-text: #1a7a34;
-  --color-green-dark: #16652b;
-  --color-gold: #c9a227;
-  --color-amber-text: #7a5f00;
-  --color-gold-dark: #7a5f00;
-  --green-text: #1a7a34;
-  --amber-text: #7a5f00;
+:root,
+[data-theme="light"] {
+  color-scheme: light;
 
-  /* Surfaces & neutrals */
-  --surface-white: #ffffff;
-  --surface-pale: #f8fafc;
-  --surface-navy: #0b1628;
-  --text-on-navy-muted: #e5e9f0;
-  --color-bg: #f8fafc;
-  --color-surface: #ffffff;
-  --color-surface-subtle: #f8fafc;
-  --color-surface-muted: #f1f5f9;
-  --color-border: #e2e8f0;
-  --color-border-strong: #94a3b8;
-  --color-text: #0b1628;
-  --color-text-secondary: #334155;
-  --color-text-muted: #475569;
+  /* Merged Figma Make + Pramansetu Civic Precision Palette (Light) */
+  --ink: #0b1628;
+  --ink-navy: #0b1628;
+  --muted: #485970;
+  --page: #f5f8fc;
+  --panel: #ffffff;
+  --soft: #f1f5f9;
+  --line: #dde5ef;
+  --line-strong: #94a3b8;
+  --brand: #1d56cd;
+  --brand-cta: #2563eb;
+  --brand-cta-hover: #1d4ed8;
+  --wash: #edf4ff;
+  --teal: #0d9488;
+  --good: #126443;
+  --safe: #eaf8f0;
+  --safe-border: #86efac;
+  --danger: #b91c1c;
+  --alert: #fff0f0;
+  --alert-border: #fca5a5;
+  --hero-glow: #e3edfc;
+  --hero-grid: #b6cbe6;
+  --hero-trace: #4877b8;
 
-  /* Semantic status colours (WCAG AA on their tinted surfaces) */
-  --color-success-bg: #ecfdf3;
-  --color-success-border: #86efac;
-  --color-success-text: #14532d;
-  --color-warning-bg: #fffbeb;
-  --color-warning-border: #fcd34d;
-  --color-warning-text: #78350f;
-  --color-danger-bg: #fef2f2;
-  --color-danger-border: #fca5a5;
-  --color-danger-text: #991b1b;
-  --color-info-bg: #eff6ff;
-  --color-info-border: #93c5fd;
-  --color-info-text: #1e3a8a;
+  /* Compatibility & semantic aliases across all pages/components */
+  --bg: var(--page);
+  --surface-white: var(--panel);
+  --card: var(--panel);
+  --subtle: var(--soft);
+  --hover: #e2e8f0;
+  --accent: var(--brand-cta);
+  --accent-ink: var(--brand);
+  --accent-hover: var(--brand-cta-hover);
+  --verified: var(--good);
+  --verified-bg: var(--safe);
+  --verified-border: var(--safe-border);
 
-  /* Layout & radii (8px spacing grid) */
-  --radius-card: 12px;
-  --radius-control: 8px;
+  --bg-canvas: var(--panel);
+  --bg-band: var(--page);
+  --bg-card: var(--panel);
+  --bg-subtle: var(--soft);
+  --bg-hover: var(--hover);
+  --bg-input: var(--panel);
+  --bg-header: rgba(255, 255, 255, 0.94);
+  --bg-header-scrolled: rgba(255, 255, 255, 0.84);
+  --bg-contrast: #0b1628;
+  --bg-contrast-card: #122038;
+  --border-contrast: #243858;
+  --text-on-contrast: #f8fafc;
+  --text-on-contrast-muted: #c9daf3;
+
+  --border-subtle: var(--line);
+  --border-strong: var(--line-strong);
+  --text-primary: var(--ink);
+  --text-secondary: #334155;
+  --text-muted: var(--muted);
+
+  --btn-primary-bg: var(--brand-cta);
+  --btn-primary-hover: var(--brand-cta-hover);
+  --btn-primary-text: #ffffff;
+  --btn-ink-bg: #0b1628;
+  --btn-ink-hover: #172842;
+  --btn-ink-text: #ffffff;
+
+  --accent-text: var(--brand);
+  --accent-bg: var(--wash);
+  --accent-border: #93b7ff;
+  --green-text: var(--good);
+  --amber-text: #92400e;
+  --btn-verify-bg: var(--good);
+  --btn-verify-hover: #0f4f35;
+  --focus-ring: var(--brand-cta);
+
+  --diag-node-bg: #ffffff;
+  --diag-node-alt: #f5f8fc;
+  --diag-stroke: #0b1628;
+  --diag-stroke-muted: #64748b;
+  --diag-accent: var(--good);
+  --diag-amber: #b45309;
+  --diag-pill-bg: #ffffff;
+
+  --status-success-bg: var(--safe);
+  --status-success-border: #86efac;
+  --status-success-text: var(--good);
+
+  --status-warning-bg: #fffbeb;
+  --status-warning-border: #fcd34d;
+  --status-warning-text: #78350f;
+
+  --status-danger-bg: var(--alert);
+  --status-danger-border: #fca5a5;
+  --status-danger-text: var(--danger);
+
+  --status-info-bg: var(--wash);
+  --status-info-border: #93c5fd;
+  --status-info-text: var(--brand);
+
+  --status-neutral-bg: var(--soft);
+  --status-neutral-border: var(--line);
+  --status-neutral-text: #334155;
+
+  --radius-card: 16px;
+  --radius-control: 10px;
   --radius-pill: 999px;
-  --shadow-card: 0 1px 2px rgba(19, 26, 46, 0.06), 0 1px 3px rgba(19, 26, 46, 0.04);
-  --shadow-elevated: 0 10px 25px -5px rgba(19, 26, 46, 0.14), 0 4px 10px -2px rgba(19, 26, 46, 0.06);
+  --shadow-card: 0 2px 0 var(--soft), 0 8px 20px -16px rgba(11, 22, 40, 0.22);
+  --shadow-offset: 0 2px 0 var(--soft), 0 20px 44px -26px rgba(33, 71, 128, 0.32);
+  --shadow-header: 0 8px 24px -14px rgba(11, 22, 40, 0.28);
+  --shadow-elevated: 0 22px 50px -20px rgba(11, 22, 40, 0.35);
   --content-max-width: 1200px;
 
-  /* Motion */
   --motion-fast: 150ms;
-  --motion-base: 200ms;
-  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+  --motion-base: 220ms;
+  --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ink: #f8fafc;
+    --ink-navy: #f8fafc;
+    --muted: #a8b5c8;
+    --page: #090d16;
+    --panel: #111827;
+    --soft: #1a2234;
+    --line: #263248;
+    --line-strong: #475569;
+    --brand: #93c5fd;
+    --brand-cta: #2563eb;
+    --brand-cta-hover: #3b82f6;
+    --wash: rgba(59, 130, 246, 0.14);
+    --teal: #2dd4bf;
+    --good: #6ee7b7;
+    --safe: rgba(16, 185, 129, 0.12);
+    --safe-border: #1e6b54;
+    --danger: #fca5a5;
+    --alert: rgba(239, 68, 68, 0.14);
+    --alert-border: #991b1b;
+    --hero-glow: rgba(37, 99, 235, 0.18);
+    --hero-grid: #2a364d;
+    --hero-trace: #60a5fa;
+    --hover: #1f2a40;
+    --bg-header: rgba(9, 13, 22, 0.90);
+    --bg-header-scrolled: rgba(9, 13, 22, 0.84);
+    --bg-contrast: #060910;
+    --bg-contrast-card: #111827;
+    --border-contrast: #263248;
+    --text-secondary: #cbd5e1;
+    --btn-ink-bg: #f8fafc;
+    --btn-ink-hover: #ffffff;
+    --btn-ink-text: #090d16;
+    --amber-text: #fde68a;
+    --diag-node-bg: #111827;
+    --diag-node-alt: #1a2234;
+    --diag-stroke: #f8fafc;
+    --diag-stroke-muted: #a8b5c8;
+    --diag-accent: #6ee7b7;
+    --diag-amber: #fbbf24;
+    --diag-pill-bg: #1a2234;
+    --status-warning-bg: rgba(245, 158, 11, 0.14);
+    --status-warning-border: #b45309;
+    --status-warning-text: #fde68a;
+    --status-info-bg: rgba(59, 130, 246, 0.14);
+    --status-info-border: #2563eb;
+    --status-info-text: #bfdbfe;
+    --status-neutral-bg: #1a2234;
+    --status-neutral-border: #334155;
+    --status-neutral-text: #e2e8f0;
+    --accent-border: rgba(96, 165, 250, 0.35);
+    --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 24px -16px rgba(0, 0, 0, 0.7);
+    --shadow-offset: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 22px 44px -24px rgba(0, 0, 0, 0.8);
+    --shadow-header: 0 8px 24px -14px rgba(0, 0, 0, 0.8);
+  }
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Crisp Obsidian + Slate Dark Theme (High surface separation) */
+  --ink: #f8fafc;
+  --ink-navy: #f8fafc;
+  --muted: #a8b5c8;
+  --page: #090d16;
+  --panel: #111827;
+  --soft: #1a2234;
+  --line: #263248;
+  --line-strong: #475569;
+  --brand: #93c5fd;
+  --brand-cta: #2563eb;
+  --brand-cta-hover: #3b82f6;
+  --wash: rgba(59, 130, 246, 0.14);
+  --teal: #2dd4bf;
+  --good: #6ee7b7;
+  --safe: rgba(16, 185, 129, 0.12);
+  --safe-border: #1e6b54;
+  --danger: #fca5a5;
+  --alert: rgba(239, 68, 68, 0.14);
+  --alert-border: #991b1b;
+  --hero-glow: rgba(37, 99, 235, 0.18);
+  --hero-grid: #2a364d;
+  --hero-trace: #60a5fa;
+  --hover: #1f2a40;
+  --bg-header: rgba(9, 13, 22, 0.90);
+  --bg-header-scrolled: rgba(9, 13, 22, 0.84);
+  --bg-contrast: #060910;
+  --bg-contrast-card: #111827;
+  --border-contrast: #263248;
+  --text-secondary: #cbd5e1;
+  --btn-ink-bg: #f8fafc;
+  --btn-ink-hover: #ffffff;
+  --btn-ink-text: #090d16;
+  --amber-text: #fde68a;
+  --diag-node-bg: #111827;
+  --diag-node-alt: #1a2234;
+  --diag-stroke: #f8fafc;
+  --diag-stroke-muted: #a8b5c8;
+  --diag-accent: #6ee7b7;
+  --diag-amber: #fbbf24;
+  --diag-pill-bg: #1a2234;
+  --status-warning-bg: rgba(245, 158, 11, 0.14);
+  --status-warning-border: #b45309;
+  --status-warning-text: #fde68a;
+  --status-info-bg: rgba(59, 130, 246, 0.14);
+  --status-info-border: #2563eb;
+  --status-info-text: #bfdbfe;
+  --status-neutral-bg: #1a2234;
+  --status-neutral-border: #334155;
+  --status-neutral-text: #e2e8f0;
+  --accent-border: rgba(96, 165, 250, 0.35);
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 24px -16px rgba(0, 0, 0, 0.7);
+  --shadow-offset: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 22px 44px -24px rgba(0, 0, 0, 0.8);
+  --shadow-header: 0 8px 24px -14px rgba(0, 0, 0, 0.8);
 }
 
 @theme inline {
-  --color-brand-navy: var(--color-navy);
-  --color-brand-green: var(--color-green);
-  --color-brand-gold: var(--color-gold);
+  --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Devanagari", "Kohinoor Devanagari", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-page: var(--page);
+  --color-panel: var(--panel);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-wash: var(--wash);
+  --color-good: var(--good);
+  --color-safe: var(--safe);
+  --color-danger: var(--danger);
+  --color-alert: var(--alert);
 }
 
-@layer base {
-  html {
-    font-size: 16px;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
-  }
-
-  body {
-    background-color: var(--color-bg);
-    color: var(--color-text);
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Devanagari", "Kohinoor Devanagari", "Nirmala UI", "Mangal", Roboto, sans-serif;
-    font-size: 1rem;
-    line-height: 1.55;
-    -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
-  }
-
-  h1,
-  h2,
-  h3,
-  h4,
-  .font-serif-heading {
-    font-family: Cambria, Georgia, "Times New Roman", "Noto Serif Devanagari", "Kohinoor Devanagari", "Nirmala UI", serif;
-    color: var(--color-navy);
-    letter-spacing: -0.01em;
-  }
+@keyframes proof-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
 }
 
-.prose-measure {
-  max-width: 65ch;
-}
-
-/* Visible WCAG 2.2 AA focus ring */
-:focus-visible {
-  outline: 3px solid var(--color-gold);
-  outline-offset: 2px;
-}
-
-/* Skip to content link */
-.skip-link {
-  position: absolute;
-  left: -9999px;
-  top: 8px;
-  z-index: 100;
-  background: var(--color-navy);
-  color: #ffffff;
-  padding: 12px 16px;
-  border-radius: var(--radius-control);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.skip-link:focus {
-  left: 16px;
-}
-
-/* Short calm entrance animations */
-@keyframes ps-fade-in {
+@keyframes ps-result-appear {
   from {
     opacity: 0;
     transform: translateY(4px);
@@ -139,31 +271,142 @@
   }
 }
 
-.ps-animate-in {
-  animation: ps-fade-in var(--motion-base) var(--motion-ease) both;
+@layer base {
+  html {
+    font-size: 16px;
+    background-color: var(--panel);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background-color: var(--panel);
+    color: var(--ink);
+    font-family: var(--font-sans), "Inter", "Noto Sans Devanagari", "Kohinoor Devanagari", "Nirmala UI", system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.6;
+    overflow-x: hidden;
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-serif-heading {
+    font-family: var(--font-display), "Plus Jakarta Sans", var(--font-sans), "Noto Sans Devanagari", "Kohinoor Devanagari", "Nirmala UI", system-ui, sans-serif;
+    color: var(--ink);
+    letter-spacing: -0.03em;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: var(--font-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
 }
 
-/* Scroll-reveal: visible by default (no-JS, print, reduced-motion, no IntersectionObserver) */
+.prose-measure {
+  max-width: 65ch;
+}
+
+.ps-hero-headline {
+  font-size: clamp(2.4rem, 5.2vw, 4.35rem);
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+
+.ps-dots {
+  background-image: radial-gradient(circle, var(--line) 1px, transparent 1px);
+  background-size: 15px 15px;
+}
+
+.ps-hero-grid {
+  background-image: radial-gradient(circle, var(--hero-grid) 0.9px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Soft elevated card + subtle left accent helper */
+.ps-offset-shadow {
+  box-shadow: var(--shadow-offset);
+}
+
+.ps-accent-left {
+  border-left: 3px solid var(--brand-cta);
+}
+
+.ps-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  color: var(--brand);
+  background-color: var(--wash);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 6px;
+  user-select: none;
+}
+
+/* Translucent frosted-glass sticky header */
+.ps-glass-header {
+  background-color: var(--bg-header);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+}
+
+.ps-glass-header-scrolled {
+  background-color: var(--bg-header-scrolled);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  box-shadow: var(--shadow-header);
+}
+
+/* Visible WCAG 2.2 AA focus ring */
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 100;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: 16px;
+}
+
+.ps-animate-in {
+  animation: ps-result-appear var(--motion-base) var(--motion-ease) both;
+}
+
 .ps-reveal {
   opacity: 1;
   transform: none;
 }
 
-@media screen and (prefers-reduced-motion: no-preference) {
-  .ps-reveal.ps-reveal-pending {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  .ps-reveal.ps-reveal-done {
-    opacity: 1;
-    transform: none;
-    transition:
-      opacity 180ms var(--motion-ease),
-      transform 180ms var(--motion-ease);
-  }
-}
-
-/* Presenter mode for live projector demos */
 .presenter-mode {
   font-size: 1.125rem;
   line-height: 1.6;
@@ -185,14 +428,10 @@
   html {
     scroll-behavior: auto;
   }
-  .ps-reveal,
-  .ps-reveal.ps-reveal-pending,
-  .ps-reveal.ps-reveal-done,
   .ps-animate-in {
     opacity: 1 !important;
     transform: none !important;
     animation: none !important;
-    transition: none !important;
   }
   *,
   *::before,
@@ -208,6 +447,25 @@
 }
 
 @media print {
+  :root,
+  [data-theme="light"],
+  [data-theme="dark"] {
+    color-scheme: light !important;
+    --bg: #ffffff !important;
+    --panel: #ffffff !important;
+    --page: #ffffff !important;
+    --ink: #0b1628 !important;
+    --muted: #485970 !important;
+    --card: #ffffff !important;
+    --soft: #f8fafc !important;
+    --line: #cbd5e1 !important;
+    --bg-canvas: #ffffff !important;
+    --bg-band: #ffffff !important;
+    --bg-card: #ffffff !important;
+    --text-primary: #0b1628 !important;
+    --text-secondary: #334155 !important;
+    --text-muted: #485970 !important;
+  }
   header,
   footer,
   nav,
@@ -218,17 +476,14 @@
     display: block !important;
   }
   .ps-reveal,
-  .ps-reveal.ps-reveal-pending,
-  .ps-reveal.ps-reveal-done,
   .ps-animate-in {
     opacity: 1 !important;
     transform: none !important;
     animation: none !important;
-    transition: none !important;
   }
   body {
     background: #ffffff !important;
-    color: #131a2e !important;
+    color: #0b1628 !important;
     font-size: 11pt;
   }
   main {

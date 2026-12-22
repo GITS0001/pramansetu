@@ -15,18 +15,18 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-[#131A2E] text-white border border-[#131A2E] hover:bg-[#1D2744] active:bg-[#0D1322]",
+    "bg-[#2563eb] text-white border border-[#2563eb] hover:bg-[#1d4ed8] shadow-[0_2px_3px_rgba(23,66,169,0.2)]",
   secondary:
-    "bg-white text-[#131A2E] border border-[#94A3B8] hover:bg-[#F1F5F9] active:bg-[#E2E8F0]",
+    "bg-[var(--panel)] text-[var(--ink)] border border-[var(--line)] hover:bg-[var(--soft)]",
   danger:
-    "bg-[#991B1B] text-white border border-[#991B1B] hover:bg-[#7F1D1D] active:bg-[#651515]",
+    "bg-[#b91c1c] text-white border border-[#b91c1c] hover:bg-[#991b1b]",
   ghost:
-    "bg-transparent text-[#131A2E] border border-transparent hover:bg-[#F1F5F9] active:bg-[#E2E8F0]",
+    "bg-transparent text-[var(--muted)] border border-transparent hover:bg-[var(--soft)] hover:text-[var(--ink)]",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  md: "min-h-[44px] px-4 py-2 text-base",
-  lg: "min-h-[48px] px-6 py-3 text-base font-semibold",
+  md: "min-h-[44px] px-4 py-2 text-sm sm:text-base",
+  lg: "min-h-[48px] px-6 py-2.5 text-base font-semibold",
 };
 
 export function Button({
@@ -46,11 +46,13 @@ export function Button({
       type={type}
       disabled={isDisabled}
       aria-busy={loading || undefined}
-      className={`inline-flex items-center justify-center gap-2 rounded-[8px] font-medium transition-colors duration-150 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`.trim()}
+      className={`inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors duration-150 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`.trim()}
       {...rest}
     >
       {loading ? <SpinnerIcon size={18} /> : null}
-      <span>{loading && loadingText ? loadingText : children}</span>
+      <span className="inline-flex items-center gap-2">
+        {loading && loadingText ? loadingText : children}
+      </span>
     </button>
   );
 }

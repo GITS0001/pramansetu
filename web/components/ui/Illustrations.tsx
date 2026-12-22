@@ -181,12 +181,12 @@ export function EmptyFolderIllustration({ size = 44, className = "" }: { size?: 
     >
       <path
         d="M6 14a4 4 0 0 1 4-4h9l4 4h15a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V14Z"
-        fill="#FFFFFF"
-        stroke="#131A2E"
+        fill="var(--bg-card)"
+        stroke="currentColor"
         strokeWidth="1.75"
         strokeLinejoin="round"
       />
-      <path d="M16 26h16M20 32h8" stroke="#94A3B8" strokeWidth="1.75" strokeLinecap="round" />
+      <path d="M16 26h16M20 32h8" stroke="var(--text-muted)" strokeWidth="1.75" strokeLinecap="round" />
     </svg>
   );
 }
@@ -201,8 +201,8 @@ export function SuccessCheckIllustration({ size = 36, className = "" }: { size?:
       className={`shrink-0 ${className}`.trim()}
       aria-hidden="true"
     >
-      <circle cx="20" cy="20" r="16" fill="#ECFDF3" stroke="#1A7A34" strokeWidth="1.75" />
-      <path d="m13 20.5 4.5 4.5 9.5-10" stroke="#1A7A34" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="20" cy="20" r="16" fill="var(--status-success-bg)" stroke="var(--status-success-text)" strokeWidth="1.75" />
+      <path d="m13 20.5 4.5 4.5 9.5-10" stroke="var(--status-success-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -217,8 +217,8 @@ export function AlertNoticeIllustration({ size = 36, className = "" }: { size?: 
       className={`shrink-0 ${className}`.trim()}
       aria-hidden="true"
     >
-      <circle cx="20" cy="20" r="16" fill="#FFFBEB" stroke="#7A5F00" strokeWidth="1.75" />
-      <path d="M20 13v9M20 27h.01" stroke="#7A5F00" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="20" cy="20" r="16" fill="var(--status-warning-bg)" stroke="var(--status-warning-text)" strokeWidth="1.75" />
+      <path d="M20 13v9M20 27h.01" stroke="var(--status-warning-text)" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }

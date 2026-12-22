@@ -11,10 +11,6 @@ export interface DiagramWrapperProps {
   className?: string;
 }
 
-/**
- * Bounded horizontal-scroll container for system SVG diagrams so 360 px mobile screens
- * never experience page-level overflow, paired with an accessible step-by-step text alternative.
- */
 export function DiagramWrapper({
   ariaLabel,
   caption,
@@ -30,16 +26,15 @@ export function DiagramWrapper({
         role="region"
         aria-label={ariaLabel}
         tabIndex={0}
-        className="w-full overflow-x-auto rounded-[12px] border border-[#D5DCE6] bg-white p-4 sm:p-6 shadow-[var(--shadow-card)]"
+        className="w-full overflow-x-auto rounded-[2px] border border-[var(--line)] ps-offset-shadow bg-[var(--card)] p-4 sm:p-6"
       >
         {children}
       </div>
-      {caption ? <figcaption className="text-xs sm:text-sm text-[#475569]">{caption}</figcaption> : null}
-      <Disclosure
-        label={textAlternativeLabel}
-        hideLabel={textAlternativeHideLabel}
-      >
-        <ol className="list-decimal pl-5 space-y-1.5 text-sm text-[#334155]">
+      {caption ? (
+        <figcaption className="text-xs sm:text-sm text-[var(--muted)]">{caption}</figcaption>
+      ) : null}
+      <Disclosure label={textAlternativeLabel} hideLabel={textAlternativeHideLabel}>
+        <ol className="list-decimal pl-5 space-y-1.5 text-sm text-[var(--text-secondary)]">
           {textAlternativeItems.map((step, i) => (
             <li key={i}>{step}</li>
           ))}

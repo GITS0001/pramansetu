@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SHELL_I18N, type Lang } from "@/lib/i18n";
 import { useLanguage } from "./LanguageProvider";
+import { ThemeToggle } from "./ThemeProvider";
 import { BridgeMarkIcon, ChevronDownIcon, CloseIcon, MenuIcon, ShieldCheckIcon } from "./ui/Icons";
 
 const LANG_OPTIONS: { value: Lang; label: string }[] = [
@@ -20,13 +21,25 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [workspacesOpen, setWorkspacesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const headerRef = useRef<HTMLElement | null>(null);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
   const isLanding = pathname === "/";
 
-  const anchorLinks = [
+  const primaryPageLinks = [
+    {
+      href: "/",
+      label: lang === "hi" ? "मुख्य" : lang === "mr" ? "मुख्यपृष्ठ" : "Home",
+    },
+    { href: "/how-it-works", label: t.navHowItWorks },
+    {
+      href: "/log",
+      label: lang === "hi" ? "लॉग एक्सप्लोरर" : lang === "mr" ? "लॉग एक्सप्लोरर" : "Log explorer",
+    },
+  ];
+
+  const sectionAnchorLinks = [
     { id: "problem", label: t.navProblem },
-    { id: "how-it-works", label: t.navHowItWorks },
     { id: "features", label: t.navFeatures },
     { id: "security", label: t.navSecurity },
     { id: "results", label: t.navResults },
@@ -43,7 +56,12 @@ export function Navbar() {
   const isOnWorkspace = workspaceLinks.some((w) => w.href === pathname);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 4);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 14);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      headerRef.current?.style.setProperty("--p", String(max > 0 ? Math.min(1, y / max) : 0));
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -52,9 +70,7 @@ export function Navbar() {
   useEffect(() => {
     if (!workspacesOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setWorkspacesOpen(false);
-      }
+      if (e.key === "Escape") setWorkspacesOpen(false);
     };
     const onPointerDown = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
@@ -85,54 +101,86 @@ export function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-40 bg-[#0B1628] text-white border-b-2 border-[#0D9488] transition-shadow duration-150 ${
-        scrolled ? "shadow-[0_4px_16px_rgba(11,22,40,0.28)]" : ""
+      ref={headerRef}
+      data-scrolled={scrolled ? "true" : "false"}
+      className={`sticky top-0 z-40 border-b border-[var(--line)] text-[var(--ink)] transition-[background-color,box-shadow] duration-200 ${
+        scrolled ? "ps-glass-header-scrolled" : "ps-glass-header"
       }`}
     >
-      <div className="max-w-[1200px] mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+      {/* Scroll progress accent rule from Figma Make */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 -bottom-px h-0.5 origin-left bg-linear-to-r from-[#ea580c] via-[#2563eb] to-[#0d9488]"
+        style={{ transform: "scaleX(var(--p, 0))" }}
+      />
+
+      <div className="max-w-[1200px] mx-auto px-3 sm:px-6 h-[70px] flex items-center justify-between gap-2">
         <Link
           href="/"
-          className="flex items-center gap-2 min-w-0 min-h-[44px] rounded-[8px] pr-1 text-white no-underline"
+          className="flex items-center gap-2.5 min-w-0 min-h-[44px] rounded-lg pr-1 text-[var(--ink)] no-underline"
         >
-          <BridgeMarkIcon size={28} />
+          <BridgeMarkIcon size={32} />
           <div className="leading-tight min-w-0">
-            <span className="block font-serif-heading text-lg sm:text-xl font-bold tracking-wide text-white truncate">
-              Pramansetu
+            <span className="block text-[19px] sm:text-[20px] font-bold tracking-[-.04em] text-[var(--ink)] truncate">
+              Praman<span className="text-[var(--brand)]">Setu</span>
             </span>
-            <span className="hidden sm:block text-xs text-[#E5E9F0] font-sans truncate">
+            <span className="hidden xl:block text-[11px] text-[var(--muted)] truncate">
               {t.subtitle}
             </span>
           </div>
         </Link>
 
-        {/* Desktop navigation: anchor links + workspaces menu */}
+        {/* Desktop navigation */}
         <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-1">
-          {anchorLinks.map((item) => (
-            <Link
-              key={item.id}
-              href={`/#${item.id}`}
-              onClick={(e) => handleAnchorClick(e, item.id)}
-              className="min-h-[44px] px-2.5 xl:px-3 py-2 rounded-[8px] inline-flex items-center text-sm font-medium text-[#E5E9F0] hover:text-white hover:bg-white/10 transition-colors duration-150"
-            >
-              {item.label}
-            </Link>
-          ))}
+          {primaryPageLinks.map((item) => {
+            const active = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={`relative min-h-[44px] px-2.5 xl:px-3 py-2 rounded-lg inline-flex items-center text-sm font-medium transition-colors duration-150 ${
+                  active
+                    ? "text-[var(--brand)] font-semibold after:absolute after:inset-x-2.5 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-[#2563eb]"
+                    : "text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--soft)]"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
 
-          <div ref={dropdownRef} className="relative pl-1.5 ml-1 border-l border-white/20">
+          <Link
+            href="/#security"
+            onClick={(e) => handleAnchorClick(e, "security")}
+            className="min-h-[44px] px-2.5 xl:px-3 py-2 rounded-lg inline-flex items-center text-sm font-medium text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--soft)] transition-colors duration-150"
+          >
+            {t.navSecurity}
+          </Link>
+
+          <Link
+            href="/#faq"
+            onClick={(e) => handleAnchorClick(e, "faq")}
+            className="min-h-[44px] px-2.5 xl:px-3 py-2 rounded-lg inline-flex items-center text-sm font-medium text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--soft)] transition-colors duration-150"
+          >
+            {t.navFaq}
+          </Link>
+
+          <div ref={dropdownRef} className="relative pl-2 ml-1 border-l border-[var(--line)]">
             <button
               type="button"
               aria-expanded={workspacesOpen}
               aria-controls="desktop-workspaces-menu"
               onClick={() => setWorkspacesOpen((v) => !v)}
-              className={`min-h-[44px] px-2.5 xl:px-3 py-2 rounded-[8px] inline-flex items-center gap-1.5 text-sm font-medium transition-colors duration-150 cursor-pointer ${
+              className={`min-h-[44px] px-2.5 xl:px-3 py-2 rounded-lg inline-flex items-center gap-1.5 text-sm font-semibold transition-colors duration-150 cursor-pointer ${
                 isOnWorkspace
-                  ? "bg-white/15 text-white font-semibold"
-                  : "text-[#E5E9F0] hover:text-white hover:bg-white/10"
+                  ? "bg-[var(--wash)] text-[var(--brand)]"
+                  : "text-[var(--ink)] hover:bg-[var(--soft)]"
               }`}
             >
               <span>{t.navWorkspacesGroup}</span>
               <ChevronDownIcon
-                size={16}
+                size={15}
                 className={`transition-transform duration-150 ${workspacesOpen ? "rotate-180" : ""}`}
               />
             </button>
@@ -140,7 +188,7 @@ export function Navbar() {
             {workspacesOpen ? (
               <div
                 id="desktop-workspaces-menu"
-                className="absolute right-0 mt-2 w-56 rounded-[12px] border border-[#D5DCE6] bg-[#131A2E] p-1.5 shadow-[var(--shadow-elevated)] z-50"
+                className="absolute right-0 mt-2 w-60 rounded-xl border border-[var(--line)] bg-[var(--panel)] p-1.5 shadow-[var(--shadow-elevated)] z-50"
               >
                 {workspaceLinks.map((item) => {
                   const active = pathname === item.href;
@@ -150,15 +198,15 @@ export function Navbar() {
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                       onClick={() => setWorkspacesOpen(false)}
-                      className={`min-h-[44px] px-3 py-2 rounded-[8px] flex items-center justify-between gap-2 text-sm font-medium transition-colors duration-150 ${
+                      className={`min-h-[44px] px-3 py-2 rounded-lg flex items-center justify-between gap-2 text-sm font-medium transition-colors duration-150 ${
                         active
-                          ? "bg-white/15 text-white font-semibold"
-                          : "text-[#E5E9F0] hover:text-white hover:bg-white/10"
+                          ? "bg-[var(--wash)] text-[var(--brand)] font-semibold"
+                          : "text-[var(--ink)] hover:bg-[var(--wash)] hover:text-[var(--brand)]"
                       }`}
                     >
                       <span>{item.label}</span>
                       {item.demoBadge ? (
-                        <span className="text-[11px] px-2 py-0.5 rounded-full border border-[#C9A227] text-white font-semibold">
+                        <span className="text-[11px] px-2 py-0.5 rounded-md border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] text-[var(--status-warning-text)] font-bold">
                           {t.navDemoBadge}
                         </span>
                       ) : null}
@@ -170,12 +218,12 @@ export function Navbar() {
           </div>
         </nav>
 
-        {/* Right controls: desktop Verify CTA + language switcher + mobile menu toggle */}
+        {/* Right controls */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <Link
             href="/verify"
             aria-current={pathname === "/verify" ? "page" : undefined}
-            className="hidden lg:inline-flex min-h-[44px] px-4 py-2 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold items-center gap-1.5 transition-colors duration-150"
+            className="hidden lg:inline-flex min-h-[44px] px-4 py-2 rounded-full bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-semibold items-center gap-1.5 shadow-[0_2px_3px_rgba(23,66,169,0.2)] transition-colors duration-150"
           >
             <ShieldCheckIcon size={17} />
             <span>{t.verifyCta}</span>
@@ -189,14 +237,16 @@ export function Navbar() {
             value={lang}
             onChange={(e) => setLang(e.target.value as Lang)}
             aria-label="Choose language"
-            className="min-h-[44px] max-w-[96px] sm:max-w-none rounded-[8px] border border-white/30 bg-[#1D2744] text-white text-xs sm:text-sm px-2 sm:px-2.5 py-1.5 cursor-pointer"
+            className="min-h-[44px] max-w-[78px] sm:max-w-none rounded-lg border border-[var(--line)] bg-[var(--panel)] text-[var(--ink)] text-xs sm:text-sm px-1.5 sm:px-2.5 py-1.5 cursor-pointer hover:bg-[var(--soft)]"
           >
             {LANG_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value} className="bg-[#131A2E] text-white">
+              <option key={opt.value} value={opt.value} className="bg-[var(--panel)] text-[var(--ink)]">
                 {opt.label}
               </option>
             ))}
           </select>
+
+          <ThemeToggle />
 
           <button
             type="button"
@@ -204,9 +254,9 @@ export function Navbar() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-panel"
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="lg:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-[8px] border border-white/30 hover:bg-white/10 cursor-pointer"
+            className="lg:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--panel)] text-[var(--ink)] hover:bg-[var(--soft)] cursor-pointer transition-colors duration-150"
           >
-            {mobileOpen ? <CloseIcon size={22} /> : <MenuIcon size={22} />}
+            {mobileOpen ? <CloseIcon size={20} /> : <MenuIcon size={20} />}
           </button>
         </div>
       </div>
@@ -216,29 +266,40 @@ export function Navbar() {
         <nav
           id="mobile-nav-panel"
           aria-label="Mobile navigation"
-          className="lg:hidden border-t border-white/15 bg-[#19223B] px-4 py-4 space-y-4 ps-animate-in"
+          className="lg:hidden border-t border-[var(--line)] bg-[var(--panel)] px-4 py-4 space-y-4 shadow-[var(--shadow-elevated)]"
         >
           <Link
             href="/verify"
             aria-current={pathname === "/verify" ? "page" : undefined}
             onClick={() => setMobileOpen(false)}
-            className="w-full min-h-[48px] px-5 py-2.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-base font-semibold inline-flex items-center justify-center gap-2"
+            className="w-full min-h-[46px] px-5 py-2.5 rounded-full bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-base font-semibold inline-flex items-center justify-center gap-2"
           >
-            <ShieldCheckIcon size={19} />
+            <ShieldCheckIcon size={18} />
             <span>{t.verifyCta}</span>
           </Link>
 
-          <div className="space-y-1">
-            <p className="text-xs uppercase tracking-wider text-[#E5E9F0] font-semibold px-2">
-              {t.navLandingGroup}
-            </p>
+          <div className="grid grid-cols-2 gap-1.5">
+            {primaryPageLinks.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                className="min-h-[44px] px-3 py-2 rounded-lg border border-[var(--line)] bg-[var(--page)] flex items-center text-sm font-semibold text-[var(--ink)]"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+
+          <div className="space-y-1 pt-2 border-t border-[var(--line)]">
+            <p className="text-xs font-bold text-[var(--muted)] px-2">{t.navLandingGroup}</p>
             <div className="grid grid-cols-2 gap-1">
-              {anchorLinks.map((item) => (
+              {sectionAnchorLinks.map((item) => (
                 <Link
                   key={item.id}
                   href={`/#${item.id}`}
                   onClick={(e) => handleAnchorClick(e, item.id)}
-                  className="min-h-[44px] px-3 py-2 rounded-[8px] flex items-center text-sm font-medium text-white hover:bg-white/10"
+                  className="min-h-[44px] px-3 py-2 rounded-lg flex items-center text-sm font-medium text-[var(--ink)] hover:bg-[var(--soft)]"
                 >
                   {item.label}
                 </Link>
@@ -246,10 +307,8 @@ export function Navbar() {
             </div>
           </div>
 
-          <div className="space-y-1 pt-2 border-t border-white/15">
-            <p className="text-xs uppercase tracking-wider text-[#E5E9F0] font-semibold px-2">
-              {t.navWorkspacesGroup}
-            </p>
+          <div className="space-y-1 pt-2 border-t border-[var(--line)]">
+            <p className="text-xs font-bold text-[var(--muted)] px-2">{t.navWorkspacesGroup}</p>
             <div className="flex flex-col gap-1">
               {workspaceLinks.map((item) => {
                 const active = pathname === item.href;
@@ -259,15 +318,15 @@ export function Navbar() {
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     onClick={() => setMobileOpen(false)}
-                    className={`min-h-[44px] px-3 py-2.5 rounded-[8px] flex items-center justify-between text-sm font-medium ${
+                    className={`min-h-[44px] px-3 py-2.5 rounded-lg flex items-center justify-between text-sm font-medium ${
                       active
-                        ? "bg-white/15 text-white font-semibold"
-                        : "text-[#E5E9F0] hover:text-white hover:bg-white/10"
+                        ? "bg-[var(--wash)] text-[var(--brand)] font-semibold"
+                        : "text-[var(--ink)] hover:bg-[var(--soft)]"
                     }`}
                   >
                     <span>{item.label}</span>
                     {item.demoBadge ? (
-                      <span className="text-xs px-2 py-0.5 rounded-full border border-[#C9A227] text-white">
+                      <span className="text-xs px-2 py-0.5 rounded-md border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] text-[var(--status-warning-text)] font-bold">
                         {t.navDemoBadge}
                       </span>
                     ) : null}

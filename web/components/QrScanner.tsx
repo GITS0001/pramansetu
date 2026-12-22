@@ -89,13 +89,13 @@ export function QrScanner({ onDecoded }: { onDecoded: (text: string) => void }) 
           <CameraIcon size={18} />
           <span>{active ? "Stop camera" : "Allow camera and scan QR"}</span>
         </Button>
-        <span className="text-sm text-[#475569]">Works on HTTPS or localhost.</span>
+        <span className="text-sm text-[var(--text-muted)]">Works on HTTPS or localhost.</span>
       </div>
 
       {error ? <Callout tone="danger">{error}</Callout> : null}
 
       {active ? (
-        <div className="relative max-w-md rounded-[12px] border border-[#D5DCE6] overflow-hidden bg-black">
+        <div className="relative max-w-md rounded-[14px] border border-[var(--border-subtle)] overflow-hidden bg-black">
           <video ref={videoRef} className="w-full h-auto" muted playsInline />
           <canvas ref={canvasRef} className="hidden" />
         </div>

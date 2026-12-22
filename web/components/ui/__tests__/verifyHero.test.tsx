@@ -71,8 +71,8 @@ describe("VerifyResultHero three-state classification and rendering", () => {
         />,
       );
       expect(html).toContain('data-verify-state="caveat"');
-      expect(html).toContain("#FFFBEB");
-      expect(html).not.toContain("#ECFDF3");
+      expect(html).toContain("bg-[var(--status-warning-bg)]");
+      expect(html).not.toContain("bg-[var(--status-success-bg)]");
       expect(html).toContain(expectedText);
       expect(html).toContain("Log snapshot #25");
     }

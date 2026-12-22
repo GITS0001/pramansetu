@@ -1,4 +1,4 @@
-const CACHE_NAME = "pramansetu-verify-v15";
+const CACHE_NAME = "pramansetu-verify-v21";
 const PRECACHE_URLS = ["/", "/verify", "/trust.json"];
 
 /**
@@ -72,12 +72,8 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // CACHE-FIRST for /_next/static/* and /verify route assets
-  if (
-    url.pathname.startsWith("/_next/static/") ||
-    url.pathname === "/verify" ||
-    url.pathname === "/"
-  ) {
+  // CACHE-FIRST for immutable content-hashed /_next/static/* assets
+  if (url.pathname.startsWith("/_next/static/")) {
     event.respondWith(
       caches.match(req).then((cached) => {
         if (cached) return cached;
@@ -93,7 +89,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Default: network with cache fallback
+  // Default (including "/" and "/verify" HTML): network-first with cache fallback for offline support
   event.respondWith(
     fetch(req)
       .then((res) => {

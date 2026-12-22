@@ -4,6 +4,7 @@ WORKDIR /app
 
 COPY pyproject.toml README.md ./
 COPY core ./core
+COPY shared ./shared
 COPY services/departments ./services/departments
 
 RUN pip install --no-cache-dir -e .

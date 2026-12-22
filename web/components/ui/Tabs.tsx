@@ -43,7 +43,7 @@ export function Tabs<T extends string = string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`flex flex-wrap gap-2 border-b border-[#D5DCE6] pb-2 ${className}`.trim()}
+      className={`inline-flex flex-wrap gap-1 rounded-xl border border-[var(--line)] bg-[var(--page)] p-1 ${className}`.trim()}
     >
       {tabs.map((tab, idx) => {
         const selected = tab.id === activeTab;
@@ -57,10 +57,10 @@ export function Tabs<T extends string = string>({
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
-            className={`min-h-[44px] px-4 py-2 rounded-[8px] inline-flex items-center gap-2 text-base font-medium transition-colors duration-150 cursor-pointer ${
+            className={`min-h-[44px] px-4 py-2 rounded-lg inline-flex items-center gap-2 text-sm sm:text-base transition-colors duration-150 cursor-pointer ${
               selected
-                ? "bg-[#131A2E] text-white shadow-sm"
-                : "bg-[#F1F5F9] text-[#131A2E] hover:bg-[#E2E8F0]"
+                ? "bg-[var(--wash)] text-[var(--brand)] border border-[#82a9f9] font-semibold"
+                : "border border-transparent text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--soft)] font-medium"
             }`}
           >
             {tab.icon}

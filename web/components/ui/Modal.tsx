@@ -29,7 +29,7 @@ export function Modal({ open, title, onClose, children, footer }: ModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#131A2E]/60"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -40,24 +40,24 @@ export function Modal({ open, title, onClose, children, footer }: ModalProps) {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="w-full max-w-lg rounded-[12px] bg-white border border-[#D5DCE6] shadow-[var(--shadow-elevated)] outline-none"
+        className="w-full max-w-lg rounded-[16px] bg-[var(--bg-card)] border border-[var(--border-subtle)] shadow-[var(--shadow-elevated)] outline-none"
       >
-        <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-[#E2E8F0]">
-          <h2 id={titleId} className="font-serif-heading text-xl font-bold text-[#131A2E]">
+        <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-[var(--border-subtle)]">
+          <h2 id={titleId} className="font-serif-heading text-xl font-bold text-[var(--text-primary)]">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-[8px] text-[#475569] hover:bg-[#F1F5F9] hover:text-[#131A2E] cursor-pointer"
+            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
           >
             <CloseIcon size={20} />
           </button>
         </div>
-        <div className="px-6 py-5 text-base text-[#334155] space-y-3">{children}</div>
+        <div className="px-6 py-5 text-base text-[var(--text-secondary)] space-y-3">{children}</div>
         {footer ? (
-          <div className="px-6 py-4 border-t border-[#E2E8F0] bg-[#F8FAFC] rounded-b-[12px] flex flex-wrap justify-end gap-2">
+          <div className="px-6 py-4 border-t border-[var(--border-subtle)] bg-[var(--bg-band)] rounded-b-[16px] flex flex-wrap justify-end gap-2">
             {footer}
           </div>
         ) : null}

@@ -16,7 +16,7 @@ const PAD = {
 export function Card({ children, className = "", padding = "md", as: Tag = "div" }: CardProps) {
   return (
     <Tag
-      className={`bg-white border border-[#D5DCE6] rounded-[12px] shadow-[var(--shadow-card)] ${PAD[padding]} ${className}`.trim()}
+      className={`bg-[var(--panel)] border border-[var(--line)] rounded-2xl shadow-[var(--shadow-card)] ${PAD[padding]} ${className}`.trim()}
     >
       {children}
     </Tag>

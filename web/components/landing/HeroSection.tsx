@@ -1,83 +1,197 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
-import type { HomeTranslations } from "@/lib/i18n";
+import { useLanguage } from "@/components/LanguageProvider";
+import type { HomeTranslations, Lang } from "@/lib/i18n";
 import { DEMO_VIDEO_URL } from "@/lib/site";
 import { ShieldCheckIcon } from "@/components/ui/Icons";
 import { EyeIcon, LayersIcon, PenToolIcon } from "@/components/ui/Illustrations";
-import { Section } from "./Section";
 
 export interface HeroSectionProps {
   copy: HomeTranslations;
-  /** Defaults to DEMO_VIDEO_URL from web/lib/site.ts; overrideable in unit tests to test both empty and non-empty states. */
+  /** Defaults to DEMO_VIDEO_URL from web/lib/site.ts; overrideable in unit tests. */
   demoVideoUrl?: string;
 }
 
-const FLOW_STAGES = [
+const TRUST_FLOW_COPY: Record<
+  Lang,
   {
-    href: "/department",
-    title: "Department",
-    sub: "Revenue · Land · RTI",
-    note: "Signs salted fingerprint",
-    accentBorder: "border-[#2563EB]/70 hover:border-[#60A5FA]",
-    iconBg: "bg-[#14284D] text-[#60A5FA]",
-    Icon: PenToolIcon,
+    badgeLeft: string;
+    badgeRight: string;
+    flowLabel: string;
+    items: Array<{ title: string; subtitle: string; note: string }>;
+  }
+> = {
+  en: {
+    badgeLeft: "BHARAT TRUST LOG",
+    badgeRight: "PUBLIC PROOF · GW-4",
+    flowLabel: "Explore the trust flow",
+    items: [
+      {
+        title: "Department",
+        subtitle: "Revenue · Land · RTI",
+        note: "Signs a salted fingerprint of the record.",
+      },
+      {
+        title: "Trust Log",
+        subtitle: "Append-only Merkle tree",
+        note: "Seals each entry in a signed snapshot.",
+      },
+      {
+        title: "Independent Monitor",
+        subtitle: "Own evidence database",
+        note: "Compares snapshots & flags tampering.",
+      },
+      {
+        title: "Citizen",
+        subtitle: "QR / .proof.json / hash",
+        note: "Checks offline right in the browser.",
+      },
+    ],
   },
-  {
-    href: "/#how-it-works",
-    title: "Trust Log",
-    sub: "Append-only Merkle tree",
-    note: "Issues signed snapshot",
-    accentBorder: "border-[#0D9488]/70 hover:border-[#5EEAD4]",
-    iconBg: "bg-[#0B2B2A] text-[#5EEAD4]",
-    Icon: LayersIcon,
+  hi: {
+    badgeLeft: "भारत ट्रस्ट लॉग",
+    badgeRight: "सार्वजनिक प्रमाण · GW-4",
+    flowLabel: "ट्रस्ट फ़्लो देखें",
+    items: [
+      {
+        title: "सरकारी विभाग",
+        subtitle: "राजस्व · भूमि · RTI",
+        note: "रिकॉर्ड के सॉल्टेड फ़िंगरप्रिंट पर हस्ताक्षर करता है।",
+      },
+      {
+        title: "ट्रस्ट लॉग",
+        subtitle: "अपेंड-ओनली मर्कल ट्री",
+        note: "हर प्रविष्टि को हस्ताक्षरित स्नैपशॉट में सील करता है।",
+      },
+      {
+        title: "स्वतंत्र मॉनिटर",
+        subtitle: "अपना साक्ष्य डेटाबेस",
+        note: "स्नैपशॉट की तुलना करता है और छेड़छाड़ पकड़ता है।",
+      },
+      {
+        title: "नागरिक",
+        subtitle: "QR / .proof.json / हैश",
+        note: "सीधे ब्राउज़र में ऑफ़लाइन जांच करता है।",
+      },
+    ],
   },
-  {
-    href: "/monitor",
-    title: "Independent Monitor",
-    sub: "Own evidence database",
-    note: "Detects tampering & forks",
-    accentBorder: "border-[#F59E0B]/70 hover:border-[#FCD34D]",
-    iconBg: "bg-[#2E2208] text-[#FCD34D]",
-    Icon: EyeIcon,
+  mr: {
+    badgeLeft: "भारत ट्रस्ट लॉग",
+    badgeRight: "सार्वजनिक पुरावा · GW-4",
+    flowLabel: "ट्रस्ट फ्लो पहा",
+    items: [
+      {
+        title: "सरकारी विभाग",
+        subtitle: "महसूल · भूमी · RTI",
+        note: "नोंदीच्या सॉल्टेड फिंगरप्रिंटवर स्वाक्षरी करतो.",
+      },
+      {
+        title: "ट्रस्ट लॉग",
+        subtitle: "अपेंड-ओनली मर्कल ट्री",
+        note: "प्रत्येक नोंद स्वाक्षरी केलेल्या स्नॅपशॉटमध्ये सील करतो.",
+      },
+      {
+        title: "स्वतंत्र मॉनिटर",
+        subtitle: "स्वतःचा पुरावा डेटाबेस",
+        note: "स्नॅपशॉट्सची तुलना करून छेडछाड ओळखतो.",
+      },
+      {
+        title: "नागरिक",
+        subtitle: "QR / .proof.json / हॅश",
+        note: "ब्राउझरमध्येच ऑफलाइन तपासणी करतो.",
+      },
+    ],
   },
-  {
-    href: "/verify",
-    title: "Citizen",
-    sub: "QR / .proof.json",
-    note: "Offline browser check",
-    accentBorder: "border-[#16A34A]/70 hover:border-[#86EFAC]",
-    iconBg: "bg-[#0C2A1A] text-[#86EFAC]",
-    Icon: ShieldCheckIcon,
-  },
+};
+
+const FLOW_META = [
+  { href: "/department", step: "01", Icon: PenToolIcon },
+  { href: "/log", step: "02", Icon: LayersIcon },
+  { href: "/monitor", step: "03", Icon: EyeIcon },
+  { href: "/verify", step: "04", Icon: ShieldCheckIcon },
 ] as const;
 
 export function HeroSection({ copy, demoVideoUrl = DEMO_VIDEO_URL }: HeroSectionProps) {
+  const { lang } = useLanguage();
+  const tf = TRUST_FLOW_COPY[lang] ?? TRUST_FLOW_COPY.en;
   const trimmedVideoUrl = demoVideoUrl.trim();
 
   return (
-    <Section id="hero" variant="navy" ariaLabelledby="hero-heading" merklePattern>
-      <div className="space-y-12">
-        <div className="max-w-3xl mx-auto text-center space-y-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#2563EB]/60 bg-[#14284D] px-3.5 py-1.5">
-            <ShieldCheckIcon size={15} className="text-[#93C5FD]" />
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#E5E9F0]">
-              Pramansetu · Bharat Trust Log · GW-4
-            </span>
-          </div>
+    <section
+      id="hero"
+      tabIndex={-1}
+      aria-labelledby="hero-heading"
+      className="relative isolate scroll-mt-20 overflow-hidden border-b border-[var(--line)] bg-[var(--panel)] focus:outline-none"
+    >
+      {/* Subtle radial glow & masked dot-grid */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_85%_at_50%_0%,var(--hero-glow),transparent)]"
+      />
+      <div
+        aria-hidden="true"
+        className="ps-hero-grid pointer-events-none absolute inset-0 opacity-55 [mask-image:linear-gradient(90deg,black,transparent_28%,transparent_72%,black)]"
+      />
+
+      {/* Decorative side circuit traces */}
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute top-20 left-0 hidden h-auto w-[19vw] max-w-[260px] text-[var(--hero-trace)] opacity-25 lg:block"
+        viewBox="0 0 260 250"
+        fill="none"
+      >
+        <path
+          d="M0 36h50v58h56v52h54m-54-52V68h50M0 210h50v-64h56m-56 64h94v-26h54"
+          stroke="currentColor"
+        />
+        <g stroke="currentColor" fill="var(--page)">
+          <rect x="46" y="90" width="8" height="8" rx="2" />
+          <rect x="102" y="142" width="8" height="8" rx="2" />
+          <rect x="46" y="206" width="8" height="8" rx="2" />
+          <rect x="152" y="64" width="8" height="8" rx="2" />
+        </g>
+      </svg>
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute top-20 right-0 hidden h-auto w-[19vw] max-w-[260px] -scale-x-100 text-[var(--hero-trace)] opacity-25 lg:block"
+        viewBox="0 0 260 250"
+        fill="none"
+      >
+        <path
+          d="M0 36h50v58h56v52h54m-54-52V68h50M0 210h50v-64h56m-56 64h94v-26h54"
+          stroke="currentColor"
+        />
+        <g stroke="currentColor" fill="var(--page)">
+          <rect x="46" y="90" width="8" height="8" rx="2" />
+          <rect x="102" y="142" width="8" height="8" rx="2" />
+          <rect x="46" y="206" width="8" height="8" rx="2" />
+          <rect x="152" y="64" width="8" height="8" rx="2" />
+        </g>
+      </svg>
+
+      <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 pt-14 pb-12 sm:pt-20 sm:pb-14">
+        <div className="text-center max-w-4xl mx-auto space-y-6">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--panel)] px-3.5 py-1.5 font-mono text-xs font-semibold tracking-[0.08em] text-[var(--muted)] shadow-[var(--shadow-card)]">
+            <span className="size-2 rounded-full bg-[#0d9488]" aria-hidden="true" />
+            {tf.badgeLeft} <span aria-hidden="true">/</span>{" "}
+            <span className="text-[var(--brand)]">{tf.badgeRight}</span>
+          </span>
 
           <h1
             id="hero-heading"
-            className="font-serif-heading text-3xl sm:text-5xl lg:text-[3.25rem] font-bold text-white leading-[1.12] tracking-tight"
+            className="ps-hero-headline font-bold text-[var(--ink)] text-balance"
           >
             {copy.heroHeadline}
           </h1>
 
-          <p className="text-base sm:text-lg lg:text-xl text-[#E5E9F0] leading-[1.55] max-w-2xl mx-auto">
+          <p className="mx-auto max-w-[660px] text-base sm:text-[19px] leading-[1.68] text-[var(--muted)] text-pretty">
             {copy.heroSubtitle}
           </p>
 
           {copy.draftNote ? (
-            <p className="text-xs sm:text-sm text-[#E5E9F0] inline-block border-l-2 border-[#0D9488] pl-3 text-left">
+            <p className="text-xs sm:text-sm text-[var(--muted)] inline-block border-l-2 border-[var(--brand-cta)] pl-3 text-left">
               {copy.draftNote}
             </p>
           ) : null}
@@ -86,15 +200,16 @@ export function HeroSection({ copy, demoVideoUrl = DEMO_VIDEO_URL }: HeroSection
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/verify"
-                className="min-h-[48px] px-6 py-3 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-base font-semibold inline-flex items-center gap-2 transition-colors duration-150"
+                className="min-h-[48px] px-6 py-2.5 rounded-full bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm sm:text-base font-semibold inline-flex items-center gap-2 shadow-[0_2px_3px_rgba(23,66,169,0.2)] transition-colors"
               >
-                <ShieldCheckIcon size={20} />
+                <ShieldCheckIcon size={19} />
                 <span>{copy.verifyCta}</span>
+                <span aria-hidden="true">→</span>
               </Link>
 
               <Link
-                href="/#how-it-works"
-                className="min-h-[48px] px-6 py-3 rounded-full border border-white/35 bg-white/10 hover:bg-white/15 text-white text-base font-semibold inline-flex items-center gap-2 transition-colors duration-150"
+                href="/how-it-works"
+                className="min-h-[48px] px-6 py-2.5 rounded-full border border-[var(--line)] bg-[var(--panel)] hover:bg-[var(--soft)] text-[var(--ink)] text-sm sm:text-base font-semibold inline-flex items-center gap-2 transition-colors"
               >
                 <span>{copy.howItWorksCta}</span>
               </Link>
@@ -104,56 +219,58 @@ export function HeroSection({ copy, demoVideoUrl = DEMO_VIDEO_URL }: HeroSection
                   href={trimmedVideoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[48px] px-5 py-3 rounded-full text-[#E5E9F0] hover:text-white underline underline-offset-4 text-base font-semibold inline-flex items-center"
+                  className="min-h-[48px] px-4 py-2.5 rounded-full text-[var(--brand)] hover:underline underline-offset-4 text-sm sm:text-base font-semibold inline-flex items-center"
                 >
                   {copy.watchDemoCta}
                 </a>
               ) : null}
             </div>
 
-            <p className="text-sm text-[#E5E9F0]">{copy.prototypeCaption}</p>
+            <p className="text-sm text-[var(--muted)]">{copy.prototypeCaption}</p>
           </div>
         </div>
 
-        {/* Interactive 4-stage flow bar from Figma design */}
-        <div className="rounded-[16px] border border-[#1E2B44] bg-[#0F1E36] p-4 sm:p-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            {FLOW_STAGES.map((stage, idx) => {
-              const Icon = stage.Icon;
-              return (
-                <Link
-                  key={stage.title}
-                  href={stage.href}
-                  className={`group rounded-[12px] border bg-[#0B1628] p-4 flex flex-col gap-2 transition-colors duration-150 ${stage.accentBorder}`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span
-                        className={`w-9 h-9 rounded-[8px] flex items-center justify-center shrink-0 ${stage.iconBg}`}
-                      >
-                        <Icon size={18} />
-                      </span>
-                      <span className="text-sm sm:text-base font-semibold text-white truncate">
-                        {stage.title}
-                      </span>
-                    </div>
-                    {idx < FLOW_STAGES.length - 1 ? (
-                      <span
-                        aria-hidden="true"
-                        className="hidden lg:inline text-[#5EEAD4] text-sm font-semibold shrink-0"
-                      >
-                        →
-                      </span>
-                    ) : null}
-                  </div>
-                  <p className="text-xs sm:text-sm font-medium text-[#E5E9F0]">{stage.sub}</p>
-                  <p className="text-xs text-[#CBD5E1]">{stage.note}</p>
-                </Link>
-              );
-            })}
-          </div>
+        {/* Frosted 4-stage Trust Flow grid */}
+        <div
+          aria-label={tf.flowLabel}
+          className="mt-10 sm:mt-12 grid gap-3 rounded-[22px] border border-[var(--line)] bg-[var(--panel)]/65 p-3 sm:p-4 backdrop-blur-md shadow-[inset_0_1px_0_var(--panel),0_20px_36px_-30px_rgba(37,75,129,0.4)] sm:grid-cols-2 lg:grid-cols-4"
+        >
+          {FLOW_META.map((meta, idx) => {
+            const Icon = meta.Icon;
+            const stage = tf.items[idx];
+            return (
+              <Link
+                key={meta.href}
+                href={meta.href}
+                className="group rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-4 flex flex-col justify-between gap-3 shadow-[var(--shadow-card)] hover:border-[#60a5fa] transition-all duration-150"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="grid size-9 place-items-center rounded-lg border border-[var(--line)] bg-[var(--wash)] text-[var(--brand)]">
+                    <Icon size={18} />
+                  </span>
+                  <span className="font-mono text-xs text-[var(--muted)] flex items-center gap-1.5">
+                    {meta.step}
+                    <span className="text-[var(--brand)] group-hover:translate-x-0.5 transition-transform">
+                      →
+                    </span>
+                  </span>
+                </div>
+                <div className="space-y-1">
+                  <span className="block font-bold tracking-tight text-[var(--ink)]">
+                    {stage.title}
+                  </span>
+                  <span className="block text-sm font-medium text-[var(--muted)]">
+                    {stage.subtitle}
+                  </span>
+                  <span className="block text-xs sm:text-sm leading-5 text-[var(--muted)]">
+                    {stage.note}
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </div>
-    </Section>
+    </section>
   );
 }

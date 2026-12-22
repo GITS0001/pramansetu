@@ -1,0 +1,131 @@
+"use client";
+
+import React from "react";
+import { useLanguage } from "@/components/LanguageProvider";
+import { CheckIcon, CloseIcon } from "@/components/ui/Icons";
+import type { Lang } from "@/lib/i18n";
+
+const COPY: Record<
+  Lang,
+  {
+    qHeader: string;
+    tradHeader: string;
+    oursHeader: string;
+    rows: Array<[string, string, string]>;
+  }
+> = {
+  en: {
+    qHeader: "Question",
+    tradHeader: "Traditional records",
+    oursHeader: "With Pramansetu",
+    rows: [
+      [
+        "Checking a record",
+        "Ask the issuing office, or compare visually",
+        "Check a signed proof directly on your own device",
+      ],
+      [
+        "Detecting changes",
+        "Silent edits can go unnoticed",
+        "Any changed byte alters the salted fingerprint",
+      ],
+      [
+        "Corrections",
+        "Replacements may leave no audit trail",
+        "Every correction appends a linked new version",
+      ],
+      [
+        "Personal data",
+        "Copies may spread between systems",
+        "Public log holds commitments only, not documents",
+      ],
+    ],
+  },
+  hi: {
+    qHeader: "प्रश्न",
+    tradHeader: "पारंपरिक रिकॉर्ड",
+    oursHeader: "प्रमाणसेतु के साथ",
+    rows: [
+      [
+        "रिकॉर्ड की जांच",
+        "जारी करने वाले कार्यालय से पूछें या आंखों से मिलान करें",
+        "अपने ही डिवाइस पर हस्ताक्षरित प्रमाण की सीधी जांच करें",
+      ],
+      [
+        "बदलाव का पता लगाना",
+        "चुपचाप किए गए बदलाव अनदेखे रह सकते हैं",
+        "एक बाइट का बदलाव भी सॉल्टेड फ़िंगरप्रिंट बदल देता है",
+      ],
+      [
+        "सुधार (Corrections)",
+        "बदले गए रिकॉर्ड का कोई ऑडिट ट्रेल नहीं रहता",
+        "हर सुधार एक जुड़ा हुआ नया संस्करण जोड़ता है",
+      ],
+      [
+        "व्यक्तिगत डेटा",
+        "दस्तावेज़ की प्रतियाँ अलग-अलग सिस्टम में फैल सकती हैं",
+        "सार्वजनिक लॉग में केवल हैश कमिटमेंट होते हैं, दस्तावेज़ नहीं",
+      ],
+    ],
+  },
+  mr: {
+    qHeader: "प्रश्न",
+    tradHeader: "पारंपरिक नोंदी",
+    oursHeader: "प्रमाणसेतू सोबत",
+    rows: [
+      [
+        "नोंद तपासणे",
+        "संबंधित कार्यालयात विचारणा किंवा डोळ्यांनी तुलना",
+        "तुमच्याच डिव्हाइसवर स्वाक्षरी केलेला पुरावा थेट तपासा",
+      ],
+      [
+        "बदल ओळखणे",
+        "गुपचूप केलेले बदल लक्षात न येऊ शकतात",
+        "एका बाइटचाही बदल सॉल्टेड फिंगरप्रिंट बदलतो",
+      ],
+      [
+        "दुरुस्ती (Corrections)",
+        "बदललेल्या नोंदीचा ऑडिट ट्रेल राहत नाही",
+        "प्रत्येक दुरुस्ती जोडलेली नवीन आवृत्ती म्हणून नोंदवली जाते",
+      ],
+      [
+        "वैयक्तिक माहिती",
+        "कागदपत्रांच्या प्रती अनेक सिस्टीममध्ये पसरू शकतात",
+        "सार्वजनिक लॉगमध्ये फक्त हॅश असतात, कागदपत्रे नाहीत",
+      ],
+    ],
+  },
+};
+
+export function ComparisonTable() {
+  const { lang } = useLanguage();
+  const c = COPY[lang] ?? COPY.en;
+
+  return (
+    <div className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] overflow-hidden shadow-[var(--shadow-offset)]">
+      <div className="grid grid-cols-2 sm:grid-cols-[0.85fr_1fr_1fr] border-b border-[var(--line)] bg-[var(--page)] text-sm font-bold">
+        <span className="hidden sm:block p-4 text-[var(--muted)]">{c.qHeader}</span>
+        <span className="flex items-center gap-2 p-4 text-[var(--danger)]">
+          <CloseIcon size={16} /> {c.tradHeader}
+        </span>
+        <span className="flex items-center gap-2 p-4 text-[var(--good)]">
+          <CheckIcon size={16} /> {c.oursHeader}
+        </span>
+      </div>
+      {c.rows.map(([question, traditional, ours]) => (
+        <div
+          key={question}
+          className="grid grid-cols-2 sm:grid-cols-[0.85fr_1fr_1fr] border-b last:border-b-0 border-[var(--line)] text-sm"
+        >
+          <span className="col-span-2 sm:col-span-1 px-4 pt-4 pb-1 sm:py-4 font-semibold text-[var(--ink)]">
+            {question}
+          </span>
+          <span className="p-4 leading-6 text-[var(--muted)]">{traditional}</span>
+          <span className="bg-[var(--safe)]/55 p-4 leading-6 text-[var(--ink)] font-medium">
+            {ours}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}

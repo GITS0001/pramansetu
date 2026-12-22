@@ -102,10 +102,10 @@ export function VerifyResultHero({
 
   const styles =
     state === "verified"
-      ? "bg-[#ECFDF3] border-[#86EFAC] text-[#14532D]"
+      ? "bg-[var(--status-success-bg)] border-[var(--status-success-border)] text-[var(--status-success-text)]"
       : state === "caveat"
-        ? "bg-[#FFFBEB] border-[#FCD34D] text-[#78350F]"
-        : "bg-[#FEF2F2] border-[#FCA5A5] text-[#991B1B]";
+        ? "bg-[var(--status-warning-bg)] border-[var(--status-warning-border)] text-[var(--status-warning-text)]"
+        : "bg-[var(--status-danger-bg)] border-[var(--status-danger-border)] text-[var(--status-danger-text)]";
 
   const headline =
     state === "verified"
@@ -125,12 +125,12 @@ export function VerifyResultHero({
     <div
       role={state === "failed" ? "alert" : "status"}
       data-verify-state={state}
-      className={`rounded-[12px] border-2 p-5 sm:p-6 space-y-3 ps-animate-in ${styles}`}
+      className={`rounded-[14px] border-2 p-5 sm:p-6 space-y-3.5 ps-animate-in ${styles}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3.5 min-w-0">
-          <div className="w-12 h-12 rounded-[10px] bg-white/80 border border-current/20 flex items-center justify-center shrink-0">
-            <Icon size={32} />
+          <div className="w-12 h-12 rounded-[12px] border border-current/25 flex items-center justify-center shrink-0">
+            <Icon size={30} />
           </div>
           <div className="space-y-1 min-w-0">
             <h2 className="font-serif-heading text-xl sm:text-2xl font-bold text-current leading-snug">
@@ -142,9 +142,7 @@ export function VerifyResultHero({
             </p>
           </div>
         </div>
-        <StatusPill tone="info" className="bg-white/90">
-          {t.offlineBadge}
-        </StatusPill>
+        <StatusPill tone="info">{t.offlineBadge}</StatusPill>
       </div>
 
       <p className="text-sm sm:text-base leading-relaxed">{reason}</p>

@@ -172,9 +172,14 @@ describe("Landing honesty copy lint & verified figures parity", () => {
       path.join(WEB_ROOT, "lib/i18n.ts"),
       path.join(WEB_ROOT, "lib/site.ts"),
       path.join(WEB_ROOT, "app/page.tsx"),
+      path.join(WEB_ROOT, "app/how-it-works/page.tsx"),
+      path.join(WEB_ROOT, "app/log/page.tsx"),
+      path.join(WEB_ROOT, "app/not-found.tsx"),
       path.join(WEB_ROOT, "components/Navbar.tsx"),
       path.join(WEB_ROOT, "components/Footer.tsx"),
+      path.join(WEB_ROOT, "components/ThemeProvider.tsx"),
       ...collectTsFiles(path.join(WEB_ROOT, "components/landing")),
+      ...collectTsFiles(path.join(WEB_ROOT, "src")),
     ];
 
     for (const filePath of filesToCheck) {

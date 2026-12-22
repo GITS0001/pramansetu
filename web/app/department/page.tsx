@@ -13,6 +13,7 @@ import {
   DownloadIcon,
   EmptyState,
   Modal,
+  PenToolIcon,
   ResponsiveTable,
   StatusPill,
   SuccessCheckIllustration,
@@ -287,33 +288,39 @@ export default function DepartmentPage() {
   const meta = DEPT_META[dept];
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-2">
-        <h1 className="font-serif-heading text-3xl sm:text-4xl font-bold text-[#131A2E]">
-          Department Issuer Portal
-        </h1>
-        <p className="text-base text-[#334155] max-w-2xl">
-          Issue synthetic records to the transparency log, generate scannable QR proof packages for citizens, and append linked corrections or revocations.
-        </p>
-      </div>
+    <div className="space-y-6 ps-animate-in">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-2">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.06em] text-[var(--text-secondary)]">
+            <PenToolIcon size={14} />
+            <span>Department workspace · Synthetic records</span>
+          </div>
+          <h1 className="font-serif-heading text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
+            Department Issuer Portal
+          </h1>
+          <p className="text-base sm:text-lg text-[var(--text-secondary)] max-w-2xl leading-[1.6]">
+            Issue synthetic records to the transparency log, generate scannable QR proof packages for citizens, and append linked corrections or revocations.
+          </p>
+        </div>
 
-      <Tabs
-        ariaLabel="Choose issuing department"
-        activeTab={dept}
-        onChange={(next) => {
-          setDept(next);
-          setFormValues(SAMPLE_VALUES[next]);
-          setFieldErrors({});
-          setIssuedPkg(null);
-          setQrDataUrl(null);
-          setQrInfo(null);
-        }}
-        tabs={[
-          { id: "revenue", label: "Revenue" },
-          { id: "land", label: "Land" },
-          { id: "rti", label: "RTI" },
-        ]}
-      />
+        <Tabs
+          ariaLabel="Choose issuing department"
+          activeTab={dept}
+          onChange={(next) => {
+            setDept(next);
+            setFormValues(SAMPLE_VALUES[next]);
+            setFieldErrors({});
+            setIssuedPkg(null);
+            setQrDataUrl(null);
+            setQrInfo(null);
+          }}
+          tabs={[
+            { id: "revenue", label: "Revenue" },
+            { id: "land", label: "Land" },
+            { id: "rti", label: "RTI" },
+          ]}
+        />
+      </div>
 
       {error ? (
         <Callout tone="warning" title="Could not complete request">
@@ -326,9 +333,9 @@ export default function DepartmentPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         {/* Guided form */}
-        <Card as="section" className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-serif-heading text-xl font-bold text-[#131A2E]">{meta.label}</h2>
+        <Card as="section" className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border-subtle)]">
+            <h2 className="font-serif-heading text-xl font-bold text-[var(--text-primary)]">{meta.label}</h2>
             <Button
               variant="secondary"
               onClick={() => {
@@ -346,8 +353,8 @@ export default function DepartmentPage() {
               const inputId = `dept-field-${dept}-${field.key}`;
               const errId = `${inputId}-err`;
               return (
-                <div key={field.key} className="space-y-1">
-                  <label htmlFor={inputId} className="block text-sm font-semibold text-[#131A2E]">
+                <div key={field.key} className="space-y-1.5">
+                  <label htmlFor={inputId} className="block text-sm font-semibold text-[var(--text-primary)]">
                     {field.label}
                   </label>
                   <input
@@ -361,12 +368,12 @@ export default function DepartmentPage() {
                     placeholder={field.placeholder}
                     aria-invalid={Boolean(errMsg)}
                     aria-describedby={errMsg ? errId : undefined}
-                    className={`w-full min-h-[44px] rounded-[8px] border px-3 py-2 text-base text-[#131A2E] bg-white ${
-                      errMsg ? "border-[#991B1B]" : "border-[#94A3B8]"
+                    className={`w-full min-h-[44px] rounded-[10px] border px-3.5 py-2 text-base text-[var(--text-primary)] bg-[var(--bg-input)] placeholder:text-[var(--text-muted)] ${
+                      errMsg ? "border-[var(--status-danger-border)]" : "border-[var(--border-strong)]"
                     }`}
                   />
                   {errMsg ? (
-                    <p id={errId} className="text-sm text-[#991B1B]">
+                    <p id={errId} className="text-sm text-[var(--status-danger-text)]">
                       {errMsg}
                     </p>
                   ) : null}
@@ -374,15 +381,21 @@ export default function DepartmentPage() {
               );
             })}
 
-            <Button type="submit" variant="primary" size="lg" loading={busy} loadingText="Logging record...">
-              Issue &amp; log record
-            </Button>
+            <div className="pt-1">
+              <Button type="submit" variant="primary" size="lg" loading={busy} loadingText="Logging record...">
+                Issue &amp; log record
+              </Button>
+            </div>
           </form>
         </Card>
 
         {/* Proof package & QR output (sticky only on lg+, never below desktop or in fullscreen) */}
         <Card as="section" padding="none" className="p-4 sm:p-6 space-y-4 lg:sticky lg:top-24">
-          <h2 className="font-serif-heading text-xl font-bold text-[#131A2E]">Citizen Proof &amp; QR Code</h2>
+          <div className="pb-3 border-b border-[var(--border-subtle)]">
+            <h2 className="font-serif-heading text-xl font-bold text-[var(--text-primary)]">
+              Citizen Proof &amp; QR Code
+            </h2>
+          </div>
           {!issuedPkg ? (
             <EmptyState
               title="No proof selected yet"
@@ -390,7 +403,7 @@ export default function DepartmentPage() {
             />
           ) : (
             <div className="space-y-4 ps-animate-in">
-              <div className="rounded-[12px] border border-[#86EFAC] bg-[#ECFDF3] p-4 flex items-start gap-3 text-[#14532D]">
+              <div className="rounded-[12px] border border-[var(--status-success-border)] bg-[var(--status-success-bg)] p-4 flex items-start gap-3 text-[var(--status-success-text)]">
                 <SuccessCheckIllustration size={32} />
                 <div className="text-sm leading-relaxed">
                   <p className="font-semibold text-base">Record committed to the transparency log</p>
@@ -405,9 +418,9 @@ export default function DepartmentPage() {
               </div>
 
               {qrInfo ? (
-                <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-[#334155]">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-[var(--text-secondary)]">
                   <span>
-                    QR payload size: <strong>{qrInfo.size_bytes} bytes</strong> (error correction M)
+                    QR payload size: <strong className="text-[var(--text-primary)]">{qrInfo.size_bytes} bytes</strong> (error correction M)
                   </span>
                   <StatusPill tone={qrInfo.fits_in_qr ? "success" : "warning"}>
                     {qrInfo.fits_in_qr ? "Fits in QR (<= 1800 B)" : "Too large for QR — use file"}
@@ -416,8 +429,8 @@ export default function DepartmentPage() {
               ) : null}
 
               {qrDataUrl ? (
-                <div className="flex flex-col items-center gap-3 p-1 sm:p-4 rounded-[12px] border border-[#D5DCE6] bg-[#FFFFFF]">
-                  {/* Pure white quiet-zone container, never inverted */}
+                <div className="flex flex-col items-center gap-3 p-1 sm:p-4 rounded-[14px] border border-[var(--border-subtle)] bg-[#FFFFFF]">
+                  {/* Pure #FFFFFF white quiet-zone container in BOTH Light and Dark themes for reliable QR decoding */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={qrDataUrl}
@@ -426,9 +439,13 @@ export default function DepartmentPage() {
                     height={280}
                     className="w-[280px] h-[280px] sm:w-[300px] sm:h-[300px] shrink-0 bg-white block"
                   />
-                  <Button variant="secondary" onClick={() => setQrFullscreen(true)}>
+                  <button
+                    type="button"
+                    onClick={() => setQrFullscreen(true)}
+                    className="min-h-[40px] px-4 py-2 rounded-[10px] border border-[#D4D4D8] bg-[#F4F4F5] hover:bg-[#E4E4E7] text-[#09090B] text-sm font-semibold cursor-pointer transition-colors"
+                  >
                     Make fullscreen for scanning
-                  </Button>
+                  </button>
                 </div>
               ) : null}
 
@@ -447,8 +464,8 @@ export default function DepartmentPage() {
       </div>
 
       {/* Records table */}
-      <section className="space-y-3">
-        <h2 className="font-serif-heading text-2xl font-bold text-[#131A2E]">
+      <section className="space-y-3.5 pt-2">
+        <h2 className="font-serif-heading text-2xl font-bold text-[var(--text-primary)]">
           Issued Records ({dept.toUpperCase()})
         </h2>
         {loadingList ? (
@@ -527,15 +544,15 @@ export default function DepartmentPage() {
         )}
       </section>
 
-      {/* Fullscreen QR overlay (pure white background for reliable scanning) */}
+      {/* Fullscreen QR overlay (pure white background in both themes for reliable scanning) */}
       {qrFullscreen && qrDataUrl ? (
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Fullscreen QR code"
-          className="fixed inset-0 z-50 bg-white flex flex-col items-center justify-center p-6 gap-6"
+          className="fixed inset-0 z-50 bg-white flex flex-col items-center justify-center p-6 gap-6 text-[#09090B]"
         >
-          <p className="font-serif-heading text-xl font-bold text-[#131A2E] text-center">
+          <p className="font-serif-heading text-xl font-bold text-[#09090B] text-center">
             Scan with Citizen Verifier (/verify)
           </p>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -544,10 +561,14 @@ export default function DepartmentPage() {
             alt="Fullscreen scannable Pramansetu proof QR code"
             className="w-[min(85vw,420px)] h-[min(85vw,420px)] bg-white block"
           />
-          <Button variant="primary" size="lg" onClick={() => setQrFullscreen(false)}>
+          <button
+            type="button"
+            onClick={() => setQrFullscreen(false)}
+            className="min-h-[48px] px-6 py-2.5 rounded-[10px] bg-[#09090B] hover:bg-[#27272A] text-white text-base font-semibold inline-flex items-center gap-2 cursor-pointer"
+          >
             <CloseIcon size={18} />
             <span>Close fullscreen</span>
-          </Button>
+          </button>
         </div>
       ) : null}
 
@@ -562,17 +583,17 @@ export default function DepartmentPage() {
           </Button>
         }
       >
-        <p className="text-sm text-[#475569]">
+        <p className="text-sm text-[var(--text-muted)]">
           Every correction or revocation appends a new linked entry. Older versions stay in the history.
         </p>
-        <ul className="divide-y divide-[#E2E8F0]">
+        <ul className="divide-y divide-[var(--border-subtle)]">
           {historyVersions.map((v) => (
             <li key={`${v.ref}-${v.version}`} className="py-3 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p className="font-semibold text-[#131A2E]">
+                <p className="font-semibold text-[var(--text-primary)]">
                   Version {v.version} · Log position #{v.log_index}
                 </p>
-                <p className="text-xs text-[#475569]">Recorded {v.created_at}</p>
+                <p className="text-xs text-[var(--text-muted)]">Recorded {v.created_at}</p>
               </div>
               <StatusPill tone={statusTone(v.status)}>{statusLabel(v.status)}</StatusPill>
             </li>
@@ -607,13 +628,13 @@ export default function DepartmentPage() {
         {confirmAction?.kind === "revoke" ? (
           <p>
             This creates a new linked revocation entry for{" "}
-            <code className="font-mono font-semibold">{confirmAction.record.ref}</code>. The old
+            <code className="font-mono font-semibold text-[var(--text-primary)]">{confirmAction.record.ref}</code>. The old
             version stays in the history, and no further corrections can be added afterward.
           </p>
         ) : (
           <p>
             This creates a new linked entry (v{(confirmAction?.record.version ?? 0) + 1}) for{" "}
-            <code className="font-mono font-semibold">{confirmAction?.record.ref}</code>; the old
+            <code className="font-mono font-semibold text-[var(--text-primary)]">{confirmAction?.record.ref}</code>; the old
             version stays in the history marked as superseded.
           </p>
         )}

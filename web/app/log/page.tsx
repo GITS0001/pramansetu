@@ -1,0 +1,365 @@
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
+import { CloseIcon } from "@/components/ui/Icons";
+import {
+  SAMPLE_REGISTER_ENTRIES,
+  getLogHead,
+  loadEntryInclusionProof,
+  loadRegisterExplorerData,
+  type LogHead,
+  type RegisterEntry,
+} from "@/src/api/client";
+import { HashText, ProofList, RegisterButton, Stamp, StatusTag } from "@/src/components";
+
+const PAGE_SIZE = 5;
+
+export default function LogExplorerPage() {
+  const [head, setHead] = useState<LogHead | null>(null);
+  const [entries, setEntries] = useState<RegisterEntry[]>(SAMPLE_REGISTER_ENTRIES);
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const [selected, setSelected] = useState<RegisterEntry | null>(null);
+  const [drawerProof, setDrawerProof] = useState<string[]>([]);
+  const [loadingProof, setLoadingProof] = useState(false);
+
+  useEffect(() => {
+    void getLogHead().then((sampleHead) => {
+      setHead((prev) => prev ?? sampleHead);
+    });
+    void loadRegisterExplorerData().then(({ head: nextHead, entries: nextEntries }) => {
+      setHead(nextHead);
+      setEntries(nextEntries);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!selected) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelected(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selected]);
+
+  async function openEntryDrawer(entry: RegisterEntry) {
+    setSelected(entry);
+    if (entry.proof.length > 0) {
+      setDrawerProof(entry.proof);
+      return;
+    }
+    setLoadingProof(true);
+    try {
+      const p = await loadEntryInclusionProof(
+        entry.index,
+        head?.size ?? SAMPLE_REGISTER_ENTRIES.length,
+        head?.source ?? "sample",
+      );
+      setDrawerProof(p);
+    } finally {
+      setLoadingProof(false);
+    }
+  }
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return entries;
+    return entries.filter(
+      (e) =>
+        e.numberLabel.toLowerCase().includes(q) ||
+        e.title.toLowerCase().includes(q) ||
+        e.office.toLowerCase().includes(q) ||
+        e.hash.toLowerCase().includes(q),
+    );
+  }, [entries, query]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pageRows = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+  return (
+    <div className="space-y-8">
+      {/* Page header */}
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--line)] pb-6">
+        <div className="space-y-2">
+          <p className="text-sm font-semibold text-[var(--accent-ink)] border-l-2 border-[var(--accent)] pl-3">
+            Public transparency register · Privacy-safe hashes only
+          </p>
+          <h1 className="font-serif-heading text-3xl sm:text-4xl font-bold text-[var(--ink)]">
+            Log Explorer
+          </h1>
+          <p className="text-base text-[var(--text-secondary)] prose-measure">
+            Inspect the current signed log head and browse committed record hashes. Select any row to open its Merkle inclusion proof path.
+          </p>
+        </div>
+        <RegisterButton href="/verify" variant="primary">
+          Verify a record
+        </RegisterButton>
+      </header>
+
+      {/* Current Log Head card */}
+      <section
+        aria-label="Current log head"
+        className="rounded-[2px] border border-[var(--line)] ps-accent-left ps-offset-shadow bg-[var(--card)] p-5 sm:p-6 space-y-4"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] pb-3">
+          <div>
+            <h2 className="font-serif-heading text-xl font-bold text-[var(--ink)]">
+              Current Signed Log Head
+            </h2>
+            <p className="text-xs text-[var(--muted)]">
+              {head?.source === "live"
+                ? "Connected to running local Trust Log service"
+                : "Showing deterministic sample register snapshot (synthetic data)"}
+            </p>
+          </div>
+          <Stamp label="LOGGED" />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">
+              Register size
+            </p>
+            <p className="font-serif-heading text-2xl sm:text-3xl font-bold text-[var(--ink)] mt-1">
+              {head ? `${head.size} entries` : "18 entries"}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">
+              Root hash
+            </p>
+            <div className="mt-1.5">
+              <HashText
+                value={
+                  head?.rootHash ??
+                  "9de329c91aa474ce7f92b83fa413ea9bdb767c535edb4fba5aca883329deedeb"
+                }
+                prefixChars={10}
+                suffixChars={8}
+              />
+            </div>
+          </div>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">
+              Last updated
+            </p>
+            <p className="font-mono text-sm text-[var(--ink)] mt-2">
+              {head?.lastUpdated ?? "2026-12-21T10:15:00Z"}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Filter + Paginated Table */}
+      <section aria-labelledby="entries-heading" className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 id="entries-heading" className="font-serif-heading text-2xl font-bold text-[var(--ink)]">
+            Logged entries ({filtered.length})
+          </h2>
+          <div className="w-full sm:w-72">
+            <label htmlFor="log-filter-input" className="sr-only">
+              Filter entries by number, title, office, or hash
+            </label>
+            <input
+              id="log-filter-input"
+              type="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Filter by office, #number, or hash…"
+              className="w-full min-h-[44px] rounded-[2px] border border-[var(--line-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--muted)]"
+            />
+          </div>
+        </div>
+
+        {/* Desktop table (>= 820px) */}
+        <div className="hidden min-[820px]:block rounded-[2px] border border-[var(--line)] bg-[var(--card)] overflow-x-auto">
+          <table className="w-full text-left border-collapse text-sm">
+            <caption className="sr-only">Paginated public transparency register entries</caption>
+            <thead className="bg-[var(--subtle)] border-b border-[var(--line)] text-xs font-bold uppercase tracking-wider text-[var(--muted)]">
+              <tr>
+                <th scope="col" className="px-4 py-3">Number</th>
+                <th scope="col" className="px-4 py-3">Title</th>
+                <th scope="col" className="px-4 py-3">Office</th>
+                <th scope="col" className="px-4 py-3">Timestamp</th>
+                <th scope="col" className="px-4 py-3">Hash</th>
+                <th scope="col" className="px-4 py-3">Status</th>
+                <th scope="col" className="px-4 py-3">Proof</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--line)]">
+              {pageRows.map((entry) => (
+                <tr
+                  key={entry.index}
+                  onClick={() => void openEntryDrawer(entry)}
+                  className="hover:bg-[var(--subtle)] cursor-pointer transition-colors"
+                >
+                  <td className="px-4 py-3.5 font-mono font-bold text-[var(--accent-ink)]">
+                    {entry.numberLabel}
+                  </td>
+                  <td className="px-4 py-3.5 font-serif-heading font-bold text-base text-[var(--ink)]">
+                    {entry.title}
+                  </td>
+                  <td className="px-4 py-3.5 text-[var(--text-secondary)]">{entry.office}</td>
+                  <td className="px-4 py-3.5 font-mono text-xs text-[var(--muted)]">
+                    {entry.timestamp}
+                  </td>
+                  <td className="px-4 py-3.5">
+                    <HashText value={entry.hash} prefixChars={7} suffixChars={5} />
+                  </td>
+                  <td className="px-4 py-3.5">
+                    <StatusTag status={entry.status} />
+                  </td>
+                  <td className="px-4 py-3.5">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void openEntryDrawer(entry);
+                      }}
+                      className="min-h-[34px] px-2.5 py-1 rounded-[2px] border border-[var(--line-strong)] bg-[var(--card)] hover:bg-[var(--hover)] text-xs font-semibold text-[var(--ink)] cursor-pointer"
+                    >
+                      Inspect
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Mobile stacked cards (< 820px) */}
+        <div className="min-[820px]:hidden space-y-3">
+          {pageRows.map((entry) => (
+            <article
+              key={entry.index}
+              onClick={() => void openEntryDrawer(entry)}
+              className="rounded-[2px] border border-[var(--line)] ps-accent-left bg-[var(--card)] p-4 space-y-2.5 cursor-pointer"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-xs font-bold text-[var(--accent-ink)]">
+                  {entry.numberLabel}
+                </span>
+                <StatusTag status={entry.status} />
+              </div>
+              <p className="font-serif-heading text-lg font-bold text-[var(--ink)]">{entry.title}</p>
+              <p className="text-xs text-[var(--muted)]">
+                {entry.office} · {entry.timestamp}
+              </p>
+              <div className="pt-1 flex items-center justify-between gap-2">
+                <HashText value={entry.hash} prefixChars={8} suffixChars={6} />
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    void openEntryDrawer(entry);
+                  }}
+                  className="min-h-[36px] px-2.5 py-1 rounded-[2px] border border-[var(--line-strong)] bg-[var(--subtle)] text-xs font-semibold text-[var(--ink)] cursor-pointer"
+                >
+                  Inspect proof →
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        {/* Pagination controls */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-sm">
+          <p className="text-[var(--muted)]">
+            Page <strong>{safePage}</strong> of <strong>{totalPages}</strong> ({filtered.length} entries)
+          </p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={safePage <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="min-h-[44px] px-4 py-2 rounded-[2px] border border-[var(--line-strong)] bg-[var(--card)] hover:bg-[var(--subtle)] text-[var(--ink)] font-semibold disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed"
+            >
+              Previous
+            </button>
+            <button
+              type="button"
+              disabled={safePage >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              className="min-h-[44px] px-4 py-2 rounded-[2px] border border-[var(--line-strong)] bg-[var(--card)] hover:bg-[var(--subtle)] text-[var(--ink)] font-semibold disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Inclusion proof detail drawer */}
+      {selected ? (
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-black/60"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelected(null);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Inclusion proof details for ${selected.numberLabel}`}
+            className="w-full max-w-lg h-full overflow-y-auto border-l-4 border-l-[var(--accent)] bg-[var(--card)] p-6 space-y-5"
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-[var(--line)] pb-4">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-sm font-bold text-[var(--accent-ink)]">
+                    {selected.numberLabel}
+                  </span>
+                  <StatusTag status={selected.status} />
+                </div>
+                <h2 className="font-serif-heading text-2xl font-bold text-[var(--ink)]">
+                  {selected.title}
+                </h2>
+                <p className="text-sm text-[var(--muted)]">
+                  {selected.office} · {selected.timestamp}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelected(null)}
+                aria-label="Close proof drawer"
+                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-[2px] border border-[var(--line)] bg-[var(--subtle)] text-[var(--ink)] cursor-pointer"
+              >
+                <CloseIcon size={18} />
+              </button>
+            </div>
+
+            <p className="text-sm text-[var(--text-secondary)] leading-[1.6]">
+              These sibling hashes connect entry <strong>{selected.numberLabel}</strong> directly to signed log head{" "}
+              <strong>#{head?.size ?? 18}</strong>. Altering this record would break every hash step below.
+            </p>
+
+            {loadingProof ? (
+              <p className="text-sm font-mono text-[var(--muted)]">Loading inclusion proof…</p>
+            ) : (
+              <ProofList
+                leafHash={selected.hash}
+                proof={drawerProof}
+                rootHash={
+                  head?.rootHash ??
+                  "9de329c91aa474ce7f92b83fa413ea9bdb767c535edb4fba5aca883329deedeb"
+                }
+              />
+            )}
+
+            <div className="pt-2 flex flex-wrap gap-3">
+              <RegisterButton href="/verify" variant="primary">
+                Open full verifier
+              </RegisterButton>
+              <RegisterButton variant="ghost" onClick={() => setSelected(null)}>
+                Close drawer
+              </RegisterButton>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

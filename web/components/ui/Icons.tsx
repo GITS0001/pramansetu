@@ -19,27 +19,58 @@ const baseProps = (size = 18, className = "") => ({
   "aria-hidden": true as const,
 });
 
-/** PramanSetu logo mark: cryptographic shield combined with a civic bridge ("setu"). */
-export function BridgeMarkIcon({ size = 28, className = "" }: IconProps) {
+/** PramanSetu logo mark: civic navy seal with white bridge ("setu"), ledger line, and saffron rising arch accent. */
+export function BridgeMarkIcon({ size = 32, className = "" }: IconProps) {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 36 36"
+      viewBox="0 0 40 40"
       fill="none"
       className={`shrink-0 ${className}`.trim()}
       aria-hidden="true"
     >
+      <rect
+        x="0.5"
+        y="0.5"
+        width="39"
+        height="39"
+        rx="10"
+        fill="#0B1628"
+        stroke="#1E3354"
+        strokeWidth="1"
+      />
+      {/* Saffron rising transparency arch */}
       <path
-        d="M18 3L5 8v9c0 8.5 5.6 14.5 13 16 7.4-1.5 13-7.5 13-16V8L18 3z"
-        fill="#2563EB"
-        stroke="#60A5FA"
-        strokeWidth="1.5"
+        d="M12.5 14.5C14.8 10.6 17.3 9 20 9s5.2 1.6 7.5 5.5"
+        stroke="#F97316"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+      />
+      {/* Bridge ("Setu") deck */}
+      <path
+        d="M8 18.5h24"
+        stroke="#FFFFFF"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+      {/* Bridge piers and sweeping arch */}
+      <path
+        d="M11 18.5v9M29 18.5v9M11 27.5c2.6-5.2 5.6-7.4 9-7.4s6.4 2.2 9 7.4"
+        stroke="#FFFFFF"
+        strokeWidth="2.1"
+        strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path d="M9 22h18" stroke="#0D9488" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M11 22c1.8-6 12.2-6 14 0" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
-      <path d="M15 17.5V22M18 16V22M21 17.5V22" stroke="#5EEAD4" strokeWidth="1.6" strokeLinecap="round" />
+      {/* Saffron keystone seal */}
+      <circle cx="20" cy="14.2" r="2.05" fill="#FB923C" />
+      {/* Append-only ledger baseline */}
+      <path
+        d="M8.5 31h23"
+        stroke="#60A5FA"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -214,6 +245,23 @@ export function PrinterIcon({ size, className }: IconProps) {
       <path d="M6 9V3h12v6" />
       <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
       <rect x="6" y="14" width="12" height="7" rx="1" />
+    </svg>
+  );
+}
+
+export function SunIcon({ size, className }: IconProps) {
+  return (
+    <svg {...baseProps(size, className)}>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+    </svg>
+  );
+}
+
+export function MoonIcon({ size, className }: IconProps) {
+  return (
+    <svg {...baseProps(size, className)}>
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
     </svg>
   );
 }

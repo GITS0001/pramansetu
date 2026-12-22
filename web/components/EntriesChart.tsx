@@ -19,15 +19,22 @@ export function EntriesChart({ data }: { data: DeptCountDatum[] }) {
       <div className="w-full h-56" aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 10, right: 16, left: 0, bottom: 5 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-            <XAxis dataKey="dept" stroke="#131A2E" fontSize={13} />
-            <YAxis allowDecimals={false} stroke="#131A2E" fontSize={13} />
-            <Tooltip />
-            <Bar dataKey="count" fill="#1F8A3B" radius={[6, 6, 0, 0]} />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
+            <XAxis dataKey="dept" stroke="var(--text-secondary)" fontSize={13} />
+            <YAxis allowDecimals={false} stroke="var(--text-secondary)" fontSize={13} />
+            <Tooltip
+              contentStyle={{
+                backgroundColor: "var(--bg-card)",
+                borderColor: "var(--border-subtle)",
+                color: "var(--text-primary)",
+                borderRadius: "10px",
+              }}
+            />
+            <Bar dataKey="count" fill="var(--diag-accent)" radius={[6, 6, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <figcaption className="text-sm text-[#475569]">{summary}</figcaption>
+      <figcaption className="text-sm text-[var(--text-muted)]">{summary}</figcaption>
     </figure>
   );
 }

@@ -33,10 +33,10 @@ export function useToast() {
 }
 
 const TONE_CLASS: Record<ToastTone, string> = {
-  success: "bg-[#ECFDF3] border-[#86EFAC] text-[#14532D]",
-  error: "bg-[#FEF2F2] border-[#FCA5A5] text-[#991B1B]",
-  warning: "bg-[#FFFBEB] border-[#FCD34D] text-[#78350F]",
-  info: "bg-[#EFF6FF] border-[#93C5FD] text-[#1E3A8A]",
+  success: "bg-[var(--status-success-bg)] border-[var(--status-success-border)] text-[var(--status-success-text)]",
+  error: "bg-[var(--status-danger-bg)] border-[var(--status-danger-border)] text-[var(--status-danger-text)]",
+  warning: "bg-[var(--status-warning-bg)] border-[var(--status-warning-border)] text-[var(--status-warning-text)]",
+  info: "bg-[var(--status-info-bg)] border-[var(--status-info-border)] text-[var(--status-info-text)]",
 };
 
 function ToastIcon({ tone }: { tone: ToastTone }) {
@@ -79,7 +79,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={t.id}
             role={t.tone === "error" ? "alert" : "status"}
-            className={`pointer-events-auto ps-animate-in rounded-[12px] border p-3.5 shadow-[var(--shadow-elevated)] flex items-start gap-2.5 ${TONE_CLASS[t.tone]}`}
+            className={`pointer-events-auto ps-animate-in rounded-[14px] border p-3.5 shadow-[var(--shadow-elevated)] flex items-start gap-2.5 ${TONE_CLASS[t.tone]}`}
           >
             <div className="mt-0.5">
               <ToastIcon tone={t.tone} />
@@ -94,7 +94,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                     t.action?.onClick();
                     dismissToast(t.id);
                   }}
-                  className="mt-2 inline-flex items-center min-h-[36px] px-2.5 py-1 rounded-[6px] bg-white/80 hover:bg-white text-xs font-semibold underline cursor-pointer"
+                  className="mt-2 inline-flex items-center min-h-[36px] px-2.5 py-1 rounded-[8px] border border-current/25 text-xs font-semibold underline cursor-pointer"
                 >
                   {t.action.label}
                 </button>
@@ -104,7 +104,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={() => dismissToast(t.id)}
               aria-label="Dismiss notification"
-              className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-[6px] hover:bg-black/5 cursor-pointer"
+              className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-[8px] hover:bg-black/10 cursor-pointer"
             >
               <CloseIcon size={16} />
             </button>

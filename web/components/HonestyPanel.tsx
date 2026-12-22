@@ -7,17 +7,19 @@ export function HonestyPanel({ lang = "en" }: { lang?: Lang }) {
   return (
     <aside
       aria-label={t.honestyTitle}
-      className="rounded-[12px] border border-[#93C5FD] bg-[#EFF6FF] p-4 sm:p-5 text-[#1E3A8A]"
+      className="rounded-[14px] border border-[var(--status-info-border)] bg-[var(--status-info-bg)] p-4 sm:p-5 text-[var(--status-info-text)]"
     >
       <div className="flex items-start gap-3">
-        <InfoIcon size={20} className="mt-0.5 text-[#1E3A8A]" />
+        <InfoIcon size={20} className="mt-0.5 text-[var(--status-info-text)]" />
         <div className="space-y-1 min-w-0">
-          <h2 className="font-serif-heading text-base sm:text-lg font-bold text-[#131A2E]">
+          <h2 className="font-serif-heading text-base sm:text-lg font-bold text-[var(--status-info-text)]">
             {t.honestyTitle}
           </h2>
-          <p className="text-sm sm:text-base leading-relaxed text-[#1E3A8A]">{t.honestyBody}</p>
+          <p className="text-sm sm:text-base leading-relaxed text-[var(--status-info-text)]">
+            {t.honestyBody}
+          </p>
           {t.draftTranslationNote ? (
-            <p className="text-xs text-[#334155] pt-1">{t.draftTranslationNote}</p>
+            <p className="text-xs opacity-90 pt-1">{t.draftTranslationNote}</p>
           ) : null}
         </div>
       </div>

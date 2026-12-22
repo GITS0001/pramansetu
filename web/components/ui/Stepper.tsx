@@ -15,7 +15,7 @@ export interface StepperProps {
 export function Stepper({ steps, currentIndex, className = "" }: StepperProps) {
   return (
     <nav aria-label="Progress steps" className={className}>
-      <ol className="grid grid-cols-1 sm:grid-cols-5 gap-2">
+      <ol className="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
         {steps.map((step, idx) => {
           const done = idx < currentIndex;
           const active = idx === currentIndex;
@@ -23,21 +23,21 @@ export function Stepper({ steps, currentIndex, className = "" }: StepperProps) {
             <li
               key={step.label}
               aria-current={active ? "step" : undefined}
-              className={`rounded-[10px] border px-3 py-2.5 flex items-center gap-2.5 transition-colors duration-150 ${
+              className={`rounded-[12px] border px-3.5 py-3 flex items-center gap-2.5 transition-colors duration-150 ${
                 active
-                  ? "bg-[#131A2E] text-white border-[#131A2E]"
+                  ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] border-[var(--btn-primary-bg)] shadow-[var(--shadow-card)]"
                   : done
-                    ? "bg-[#ECFDF3] text-[#14532D] border-[#86EFAC]"
-                    : "bg-[#F8FAFC] text-[#475569] border-[#D5DCE6]"
+                    ? "bg-[var(--status-success-bg)] text-[var(--status-success-text)] border-[var(--status-success-border)]"
+                    : "bg-[var(--bg-band)] text-[var(--text-muted)] border-[var(--border-subtle)]"
               }`}
             >
               <span
-                className={`w-7 h-7 rounded-full inline-flex items-center justify-center text-sm font-bold shrink-0 ${
+                className={`w-7 h-7 rounded-full inline-flex items-center justify-center text-xs font-bold shrink-0 ${
                   active
-                    ? "bg-[#C9A227] text-[#131A2E]"
+                    ? "bg-[var(--btn-primary-text)] text-[var(--btn-primary-bg)]"
                     : done
-                      ? "bg-[var(--green-text)] text-white"
-                      : "bg-[#E2E8F0] text-[#334155]"
+                      ? "bg-[var(--btn-verify-bg)] text-white"
+                      : "bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-subtle)]"
                 }`}
                 aria-hidden="true"
               >
@@ -46,7 +46,11 @@ export function Stepper({ steps, currentIndex, className = "" }: StepperProps) {
               <div className="min-w-0">
                 <p className="text-sm font-semibold leading-tight truncate">{step.label}</p>
                 {step.description ? (
-                  <p className={`text-xs truncate ${active ? "text-[#E2E8F0]" : "text-[#334155]"}`}>
+                  <p
+                    className={`text-xs truncate ${
+                      active ? "text-white" : done ? "opacity-95" : "text-[var(--text-muted)]"
+                    }`}
+                  >
                     {step.description}
                   </p>
                 ) : null}

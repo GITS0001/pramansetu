@@ -28,7 +28,7 @@ export function ServiceBanner() {
     <div
       role="status"
       aria-live="polite"
-      className="bg-[#FFFBEB] border-b border-[#FCD34D] text-[#78350F] px-4 py-2.5 text-sm"
+      className="bg-[var(--status-warning-bg)] border-b border-[var(--status-warning-border)] text-[var(--status-warning-text)] px-4 py-2.5 text-sm"
     >
       <div className="max-w-[1200px] mx-auto flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">

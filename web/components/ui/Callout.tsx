@@ -12,10 +12,10 @@ export interface CalloutProps {
 }
 
 const STYLES: Record<CalloutTone, string> = {
-  info: "bg-[#EFF6FF] border-[#93C5FD] text-[#1E3A8A]",
-  success: "bg-[#ECFDF3] border-[#86EFAC] text-[#14532D]",
-  warning: "bg-[#FFFBEB] border-[#FCD34D] text-[#78350F]",
-  danger: "bg-[#FEF2F2] border-[#FCA5A5] text-[#991B1B]",
+  info: "bg-[var(--status-info-bg)] border-[var(--status-info-border)] text-[var(--status-info-text)]",
+  success: "bg-[var(--status-success-bg)] border-[var(--status-success-border)] text-[var(--status-success-text)]",
+  warning: "bg-[var(--status-warning-bg)] border-[var(--status-warning-border)] text-[var(--status-warning-text)]",
+  danger: "bg-[var(--status-danger-bg)] border-[var(--status-danger-border)] text-[var(--status-danger-text)]",
 };
 
 function CalloutIcon({ tone }: { tone: CalloutTone }) {
@@ -36,7 +36,7 @@ export function Callout({ tone, title, children, className = "", role }: Callout
   return (
     <div
       role={computedRole}
-      className={`rounded-[12px] border p-4 flex items-start gap-3 ${STYLES[tone]} ${className}`.trim()}
+      className={`rounded-[14px] border p-4 flex items-start gap-3 ${STYLES[tone]} ${className}`.trim()}
     >
       <CalloutIcon tone={tone} />
       <div className="min-w-0 flex-1 space-y-1">

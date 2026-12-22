@@ -10,23 +10,23 @@ export interface StatusPillProps {
 }
 
 const TONE_STYLE: Record<StatusTone, string> = {
-  success: "bg-[#ECFDF3] text-[#14532D] border-[#86EFAC]",
-  warning: "bg-[#FFFBEB] text-[#78350F] border-[#FCD34D]",
-  danger: "bg-[#FEF2F2] text-[#991B1B] border-[#FCA5A5]",
-  info: "bg-[#EFF6FF] text-[#1E3A8A] border-[#93C5FD]",
-  neutral: "bg-[#F1F5F9] text-[#334155] border-[#CBD5E1]",
+  success: "bg-[var(--status-success-bg)] text-[var(--status-success-text)] border-[var(--status-success-border)]",
+  warning: "bg-[var(--status-warning-bg)] text-[var(--status-warning-text)] border-[var(--status-warning-border)]",
+  danger: "bg-[var(--status-danger-bg)] text-[var(--status-danger-text)] border-[var(--status-danger-border)]",
+  info: "bg-[var(--status-info-bg)] text-[var(--status-info-text)] border-[var(--status-info-border)]",
+  neutral: "bg-[var(--status-neutral-bg)] text-[var(--status-neutral-text)] border-[var(--status-neutral-border)]",
 };
 
 function ToneIcon({ tone }: { tone: StatusTone }) {
   switch (tone) {
     case "success":
-      return <CheckCircleIcon size={15} />;
+      return <CheckCircleIcon size={14} />;
     case "warning":
-      return <AlertTriangleIcon size={15} />;
+      return <AlertTriangleIcon size={14} />;
     case "danger":
-      return <XCircleIcon size={15} />;
+      return <XCircleIcon size={14} />;
     case "info":
-      return <InfoIcon size={15} />;
+      return <InfoIcon size={14} />;
     default:
       return <span className="inline-block w-2 h-2 rounded-full bg-current" aria-hidden="true" />;
   }
@@ -36,7 +36,7 @@ function ToneIcon({ tone }: { tone: StatusTone }) {
 export function StatusPill({ tone, children, className = "" }: StatusPillProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-sm font-medium leading-tight ${TONE_STYLE[tone]} ${className}`.trim()}
+      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs sm:text-sm font-medium leading-tight ${TONE_STYLE[tone]} ${className}`.trim()}
     >
       <ToneIcon tone={tone} />
       <span>{children}</span>
