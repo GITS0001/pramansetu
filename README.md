@@ -53,14 +53,6 @@ flowchart LR
 - **Interactive guide (`/how-it-works`) & log explorer (`/log`):** End-to-end interactive flowchart (Normal flow vs. Tamper detection), inline-SVG Merkle inclusion proof diagram, plain-language glossary, and paginated public register explorer with proof drawer.
 - **Refined Light & Dark UI:** Civic precision Light theme and Obsidian/Slate Dark theme, new **PramanSetu** civic navy & saffron bridge logo (`web/app/icon.svg`), mobile app preview, and Attack Mode demo (`/attack`) gated behind `DEMO_MODE=true` + `DEMO_TOKEN`.
 
-## Screenshots
-
-| Home (`/`) | Offline Verifier — Verified (`/verify`) | Offline Verifier — Caveat (`/verify`) |
-| --- | --- | --- |
-| ![Home page](docs/screenshots/after/home-1280.jpg) | ![Verified state](docs/screenshots/after/verify-verified-1280.jpg) | ![Caveat state](docs/screenshots/after/verify-caveat-1280.jpg) |
-| **Department QR (`/department`)** | **Auditor Monitor (`/monitor`)** | **Attack Mode (`/attack`)** |
-| ![Department QR](docs/screenshots/after/department-1280.jpg) | ![Monitor dashboard](docs/screenshots/after/monitor-1280.jpg) | ![Attack mode](docs/screenshots/after/attack-1280.jpg) |
-
 ## Quick start
 
 **Prerequisites:** Python 3.11+, Node.js 20+, and (optionally) Docker Compose.  
