@@ -26,16 +26,22 @@ Public record systems and appeals face heavy administrative strain—Satark Nagr
 
 ```mermaid
 flowchart LR
-    Dept["1. Sign<br/>Department (Revenue/Land/RTI)"] -- "Signed salted fingerprint" --> Log["2. Log<br/>Append-only Merkle Trust Log"]
-    Log -- "Snapshots & consistency proofs" --> Watch["3. Watch<br/>Independent Monitor + Witnesses w1, w2"]
-    Dept -- "Authenticated audit export" --> Watch
-    Log -. "QR / .proof.json" .-> Verify["4. Verify<br/>Citizen Browser (Offline TS Verifier)"]
+    Dept["01. Issuing Department<br/>Revenue · Land · RTI"] -- "Signed salted SHA-256" --> Log["02. Public Trust Log<br/>Append-only Merkle Tree"]
+    Log -- "Signed log head (STH)" --> Watch["03. Witnesses (w1, w2)<br/>& Independent Monitor"]
+    Dept -- "Authenticated /audit/export" --> Watch
+    Watch -- "Co-signed checkpoint" --> Citizen["04. Citizen / Auditor<br/>Offline Browser Verifier"]
+    Log -. "QR / .proof.json" .-> Citizen
+    Citizen --> Check{"Hashes & Ed25519<br/>signatures match?"}
+    Check -- "YES" --> OK["Verified Unchanged<br/>Exists in snapshot & intact"]
+    Check -- "NO" --> Alert["Tampering Flagged<br/>TAMPER · DELETE · SPLIT_VIEW"]
 ```
 
-1. **Sign:** The issuing department computes a salted SHA-256 commitment (`record fingerprint`) and signs the entry with its registered Ed25519 key.
-2. **Log:** The Trust Log appends the entry to an RFC 6962 Merkle tree (never storing raw records or salts) and signs a checkpoint (`log snapshot`).
-3. **Watch:** An independent monitor and co-signing witnesses (`w1`, `w2`) verify append-only consistency and cross-check department exports against the public log.
-4. **Verify:** Citizens check a QR code or `.proof.json` file locally in the browser with zero network calls, backed by a pinned trust bundle.
+1. **Issue & Hash (`01`):** The issuing department combines the record with a random 16-byte salt, computes its SHA-256 commitment (`record fingerprint`), and signs it with its registered Ed25519 key. Zero PII enters the public log.
+2. **Append & Seal (`02`):** The Trust Log appends the entry to an RFC 6962 / RFC 9162 Merkle tree and signs a checkpoint (`log snapshot` / STH).
+3. **Cross-check (`03`):** Independent witnesses (`w1`, `w2`) verify append-only consistency and co-sign checkpoints, while the monitor cross-checks department `/audit/export` data against the public log.
+4. **Verify Offline (`04`):** Citizens check a `PSP1:` QR code or `.proof.json` file locally in the browser with zero network calls, backed by a pinned trust bundle (`web/public/trust.json`).
+
+> See the interactive **Normal flow / If someone tampers** flowchart at **`/how-it-works`** in the web app.
 
 ## Features
 
@@ -43,8 +49,9 @@ flowchart LR
 - **Independent monitor:** Own database, pinned public keys, and 10 alert kinds (`RECORD_TAMPERED`, `RECORD_DELETED`, `BACKDATED`, `CONSISTENCY_FAIL`, `ROOT_MISMATCH`, `LOG_ENTRY_CHANGED`, `LOG_SHRANK`, `SPLIT_VIEW`, `BAD_CHECKPOINT_SIG`, `BAD_ISSUER_SIGNATURE`).
 - **Witnesses:** Two co-signing witnesses (`w1`, `w2`) storing equivocation evidence to defend against split-view attacks.
 - **Key lifecycle:** Registrar-signed `key_enroll` and `key_revoke` entries (with optional `compromised_from_index` suspect window) ordered strictly by log index.
-- **Citizen verifier (`/verify`):** Offline Service Worker + framework-free TypeScript verifier (`@noble/hashes`, `@noble/ed25519`), QR camera scan / file upload / paste, print stylesheet, three-state result hero, and English / Hindi / Marathi UI *(Hindi and Marathi translations are drafts needing native review)*.
-- **Attack Mode demo (`/attack`):** Gated behind `DEMO_MODE=true` + `DEMO_TOKEN`, comparing a naive database vs. Pramansetu side by side.
+- **Citizen verifier (`/verify`):** Offline Service Worker (`pramansetu-verify-v21`, network-first HTML with offline fallback) + framework-free TypeScript verifier (`@noble/hashes`, `@noble/ed25519`), QR camera scan / file upload / paste, print stylesheet, three-state result hero, and English / Hindi / Marathi UI *(Hindi and Marathi translations are drafts needing native review)*.
+- **Interactive guide (`/how-it-works`) & log explorer (`/log`):** End-to-end interactive flowchart (Normal flow vs. Tamper detection), inline-SVG Merkle inclusion proof diagram, plain-language glossary, and paginated public register explorer with proof drawer.
+- **Refined Light & Dark UI:** Civic precision Light theme and Obsidian/Slate Dark theme, new **PramanSetu** civic navy & saffron bridge logo (`web/app/icon.svg`), mobile app preview, and Attack Mode demo (`/attack`) gated behind `DEMO_MODE=true` + `DEMO_TOKEN`.
 
 ## Screenshots
 
@@ -73,17 +80,20 @@ make test                      # compose lint, docs links, pytest, vitest, typec
 
 To run the full stack locally, start `services.log.app` (`8001`), run `scripts/registrar.py bootstrap`, start `departments` (`8002`), `monitor` (`8003`), `w1` (`8005`), `w2` (`8006`), `attacks` (`8004`), and `cd web && npm run start` (`3000`), then run `python scripts/seed_data.py` and `python scripts/export_trust_bundle.py`. Run Playwright + `axe-core` browser tests with `cd web && npx playwright install chromium && npm run test:e2e`.
 
-### Docker Compose (PostgreSQL) — *Docker setup: not yet verified end to end by the authors*
+### Docker Compose (PostgreSQL) — *verified end to end on macOS arm64 (Docker 29.10 / Compose v5.8)*
 
 ```bash
 cp .env.example .env           # replace CHANGE_ME_* tokens
-make setup                     # init_setup.py + check_compose_isolation.py
-docker compose up --build -d   # or `make demo` to include demo-only attacks/
+python scripts/init_setup.py
+DEMO_MODE=true docker compose --profile demo up --build -d
 python scripts/healthcheck.py
 python scripts/seed_data.py
 python scripts/export_trust_bundle.py
+set -a && source .env && set +a && python scripts/demo_run.py
 make reset                     # resets demo DBs and verifies 0 open alerts
 ```
+
+To stop all containers cleanly: `docker compose --profile demo down`.
 
 ## Try the 4-minute demo
 
