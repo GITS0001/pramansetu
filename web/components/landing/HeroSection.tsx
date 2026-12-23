@@ -7,6 +7,7 @@ import type { HomeTranslations, Lang } from "@/lib/i18n";
 import { DEMO_VIDEO_URL } from "@/lib/site";
 import { ShieldCheckIcon } from "@/components/ui/Icons";
 import { EyeIcon, LayersIcon, PenToolIcon } from "@/components/ui/Illustrations";
+import { TiltCard } from "./TiltCard";
 
 export interface HeroSectionProps {
   copy: HomeTranslations;
@@ -125,10 +126,10 @@ export function HeroSection({ copy, demoVideoUrl = DEMO_VIDEO_URL }: HeroSection
       aria-labelledby="hero-heading"
       className="relative isolate scroll-mt-20 overflow-hidden border-b border-[var(--line)] bg-[var(--panel)] focus:outline-none"
     >
-      {/* Subtle radial glow & masked dot-grid */}
+      {/* Subtle breathing radial glow & masked dot-grid */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_85%_at_50%_0%,var(--hero-glow),transparent)]"
+        className="ps-glow-breathe pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_85%_at_50%_0%,var(--hero-glow),transparent)]"
       />
       <div
         aria-hidden="true"
@@ -138,7 +139,8 @@ export function HeroSection({ copy, demoVideoUrl = DEMO_VIDEO_URL }: HeroSection
       {/* Decorative side circuit traces */}
       <svg
         aria-hidden="true"
-        className="pointer-events-none absolute top-20 left-0 hidden h-auto w-[19vw] max-w-[260px] text-[var(--hero-trace)] opacity-25 lg:block"
+        className="pointer-events-none absolute top-20 left-0 hidden h-auto w-[19vw] max-w-[260px] text-[var(--hero-trace)] lg:block"
+        style={{ opacity: "var(--hero-trace-opacity, 0.22)" }}
         viewBox="0 0 260 250"
         fill="none"
       >
@@ -155,7 +157,8 @@ export function HeroSection({ copy, demoVideoUrl = DEMO_VIDEO_URL }: HeroSection
       </svg>
       <svg
         aria-hidden="true"
-        className="pointer-events-none absolute top-20 right-0 hidden h-auto w-[19vw] max-w-[260px] -scale-x-100 text-[var(--hero-trace)] opacity-25 lg:block"
+        className="pointer-events-none absolute top-20 right-0 hidden h-auto w-[19vw] max-w-[260px] -scale-x-100 text-[var(--hero-trace)] lg:block"
+        style={{ opacity: "var(--hero-trace-opacity, 0.22)" }}
         viewBox="0 0 260 250"
         fill="none"
       >
@@ -200,7 +203,7 @@ export function HeroSection({ copy, demoVideoUrl = DEMO_VIDEO_URL }: HeroSection
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/verify"
-                className="min-h-[48px] px-6 py-2.5 rounded-full bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm sm:text-base font-semibold inline-flex items-center gap-2 shadow-[0_2px_3px_rgba(23,66,169,0.2)] transition-colors"
+                className="min-h-[48px] px-6 py-2.5 rounded-full bg-[var(--brand-cta)] hover:bg-[var(--brand-cta-hover)] active:scale-[0.98] text-white text-sm sm:text-base font-semibold inline-flex items-center gap-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_2px_6px_rgba(37,99,235,0.28)] transition-all"
               >
                 <ShieldCheckIcon size={19} />
                 <span>{copy.verifyCta}</span>
@@ -239,34 +242,35 @@ export function HeroSection({ copy, demoVideoUrl = DEMO_VIDEO_URL }: HeroSection
             const Icon = meta.Icon;
             const stage = tf.items[idx];
             return (
-              <Link
-                key={meta.href}
-                href={meta.href}
-                className="group rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-4 flex flex-col justify-between gap-3 shadow-[var(--shadow-card)] hover:border-[#60a5fa] transition-all duration-150"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="grid size-9 place-items-center rounded-lg border border-[var(--line)] bg-[var(--wash)] text-[var(--brand)]">
-                    <Icon size={18} />
-                  </span>
-                  <span className="font-mono text-xs text-[var(--muted)] flex items-center gap-1.5">
-                    {meta.step}
-                    <span className="text-[var(--brand)] group-hover:translate-x-0.5 transition-transform">
-                      →
+              <TiltCard key={meta.href} maxTilt={5} className="rounded-2xl">
+                <Link
+                  href={meta.href}
+                  className="group h-full rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-4 flex flex-col justify-between gap-3 shadow-[var(--shadow-card)] hover:border-[var(--accent-border)] transition-all duration-150"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="grid size-9 place-items-center rounded-lg border border-[var(--line)] bg-[var(--wash)] text-[var(--brand)]">
+                      <Icon size={18} />
                     </span>
-                  </span>
-                </div>
-                <div className="space-y-1">
-                  <span className="block font-bold tracking-tight text-[var(--ink)]">
-                    {stage.title}
-                  </span>
-                  <span className="block text-sm font-medium text-[var(--muted)]">
-                    {stage.subtitle}
-                  </span>
-                  <span className="block text-xs sm:text-sm leading-5 text-[var(--muted)]">
-                    {stage.note}
-                  </span>
-                </div>
-              </Link>
+                    <span className="font-mono text-xs text-[var(--muted)] flex items-center gap-1.5">
+                      {meta.step}
+                      <span className="text-[var(--brand)] group-hover:translate-x-0.5 transition-transform">
+                        →
+                      </span>
+                    </span>
+                  </div>
+                  <div className="space-y-1">
+                    <span className="block font-bold tracking-tight text-[var(--ink)]">
+                      {stage.title}
+                    </span>
+                    <span className="block text-sm font-medium text-[var(--muted)]">
+                      {stage.subtitle}
+                    </span>
+                    <span className="block text-xs sm:text-sm leading-5 text-[var(--muted)]">
+                      {stage.note}
+                    </span>
+                  </div>
+                </Link>
+              </TiltCard>
             );
           })}
         </div>

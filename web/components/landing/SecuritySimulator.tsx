@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useLanguage } from "@/components/LanguageProvider";
 import {
   AlertTriangleIcon,
   FileTextIcon,
@@ -9,69 +10,289 @@ import {
   ShieldCheckIcon,
 } from "@/components/ui/Icons";
 import { EyeIcon, LayersIcon, LockIcon } from "@/components/ui/Illustrations";
+import type { Lang } from "@/lib/i18n";
 
-const SCENARIOS = [
+interface ScenarioItem {
+  id: string;
+  label: string;
+  icon: "lock" | "file" | "refresh" | "alert" | "eye" | "layers";
+  alert: string;
+  explanation: string;
+  original: string;
+  manipulatedPrefix: string;
+  manipulatedDiff: string;
+  evidence: string;
+}
+
+const SIM_COPY: Record<
+  Lang,
   {
-    id: "tamper",
-    label: "Record Tampering",
-    icon: "lock",
-    alert: "Fingerprint mismatch (RECORD_TAMPERED)",
-    explanation: "The stored record no longer matches the salted fingerprint recorded in the log.",
-    original: "Commitment: a80b…9d91",
-    manipulated: "Commitment: d91c…204b",
-    evidence: "Logged leaf #17 holds a80b…9d91",
+    header: string;
+    badge: string;
+    liveLink: string;
+    stepHint: string;
+    originalLabel: string;
+    manipulatedLabel: string;
+    placeholder: string;
+    readySuffix: string;
+    readyNote: string;
+    evidencePrefix: string;
+    simulateBtn: string;
+    resetBtn: string;
+    openLabBtn: string;
+    scenarios: ScenarioItem[];
+  }
+> = {
+  en: {
+    header: "Security simulator",
+    badge: "DEMO MODE · SYNTHETIC",
+    liveLink: "Run on live backend →",
+    stepHint: "1. Pick a scenario  →  2. Click Simulate attack",
+    originalLabel: "Original state",
+    manipulatedLabel: "Manipulated state",
+    placeholder: "Click 'Simulate attack' to compare",
+    readySuffix: "Ready to simulate",
+    readyNote: "This preview uses preset synthetic examples and does not alter any real records.",
+    evidencePrefix: "Evidence:",
+    simulateBtn: "Simulate attack",
+    resetBtn: "Reset preview",
+    openLabBtn: "Open live attack lab →",
+    scenarios: [
+      {
+        id: "tamper",
+        label: "Record Tampering",
+        icon: "lock",
+        alert: "Fingerprint mismatch (RECORD_TAMPERED)",
+        explanation: "The stored record no longer matches the salted fingerprint recorded in the log.",
+        original: "Commitment: a80b…9d91",
+        manipulatedPrefix: "Commitment: ",
+        manipulatedDiff: "d91c…204b (≠ a80b…9d91)",
+        evidence: "Logged leaf #17 holds a80b…9d91",
+      },
+      {
+        id: "delete",
+        label: "Record Deletion",
+        icon: "file",
+        alert: "Record missing (RECORD_DELETED)",
+        explanation: "The department database no longer returns a record that is present in the monitor's mirrored log.",
+        original: "Leaf #17 present in dept DB",
+        manipulatedPrefix: "Dept DB: ",
+        manipulatedDiff: "Row missing / deleted",
+        evidence: "Previously signed snapshot #18 includes leaf #17",
+      },
+      {
+        id: "backdate",
+        label: "Backdating",
+        icon: "refresh",
+        alert: "Date mismatch (BACKDATED)",
+        explanation: "The claimed date predates the first trusted log snapshot containing this record.",
+        original: "Snapshot time: 21 Dec 2026",
+        manipulatedPrefix: "Claimed date: ",
+        manipulatedDiff: "21 Nov 2026 (-30 days)",
+        evidence: "First observed inclusion: 21 Dec 2026",
+      },
+      {
+        id: "forge",
+        label: "Forged Issuer",
+        icon: "alert",
+        alert: "Key check failed (BAD_ISSUER_SIGNATURE)",
+        explanation: "The presented signature does not validate against the registered department key.",
+        original: "Registered key: rev-k1",
+        manipulatedPrefix: "Signer key: ",
+        manipulatedDiff: "rogue-99 (unenrolled)",
+        evidence: "Ed25519 signature verification rejected",
+      },
+      {
+        id: "silent",
+        label: "Silent Correction",
+        icon: "eye",
+        alert: "Version link missing",
+        explanation: "Changed content was overwritten in place instead of appending a linked correction entry.",
+        original: "v1 -> v2 signed correction link",
+        manipulatedPrefix: "Record v1: ",
+        manipulatedDiff: "overwritten in place",
+        evidence: "Committed v1 hash no longer matches local copy",
+      },
+      {
+        id: "split",
+        label: "Split-View Attack",
+        icon: "layers",
+        alert: "Conflicting snapshots (SPLIT_VIEW)",
+        explanation: "Two independent observers see different root hashes at the exact same log size.",
+        original: "Snapshot #18 · 9de3…eedeb",
+        manipulatedPrefix: "Snapshot #18 · ",
+        manipulatedDiff: "6e01…ab94 (FORK)",
+        evidence: "Same log size, two signed roots",
+      },
+    ],
   },
-  {
-    id: "delete",
-    label: "Record Deletion",
-    icon: "file",
-    alert: "Record missing (RECORD_DELETED)",
-    explanation: "The department database no longer returns a record that is present in the monitor's mirrored log.",
-    original: "Leaf #17 present in dept DB",
-    manipulated: "Row missing from dept DB",
-    evidence: "Previously signed snapshot #18 includes leaf #17",
+  hi: {
+    header: "सिक्योरिटी सिम्युलेटर",
+    badge: "डेमो मोड · सिंथेटिक",
+    liveLink: "लाइव बैकएंड पर चलाएँ →",
+    stepHint: "1. परिदृश्य चुनें  →  2. अटैक सिम्युलेट करें",
+    originalLabel: "मूल स्थिति",
+    manipulatedLabel: "छेड़छाड़ के बाद स्थिति",
+    placeholder: "तुलना देखने के लिए 'अटैक सिम्युलेट करें' दबाएँ",
+    readySuffix: "सिम्युलेट के लिए तैयार",
+    readyNote: "यह प्रीव्यू सिंथेटिक उदाहरण दिखाता है और किसी वास्तविक रिकॉर्ड को नहीं बदलता।",
+    evidencePrefix: "साक्ष्य:",
+    simulateBtn: "अटैक सिम्युलेट करें",
+    resetBtn: "रीसेट करें",
+    openLabBtn: "लाइव अटैक लैब खोलें →",
+    scenarios: [
+      {
+        id: "tamper",
+        label: "रिकॉर्ड छेड़छाड़",
+        icon: "lock",
+        alert: "फ़िंगरप्रिंट असमेल (RECORD_TAMPERED)",
+        explanation: "सहेजा गया रिकॉर्ड लॉग में दर्ज सॉल्टेड फ़िंगरप्रिंट से मेल नहीं खाता।",
+        original: "कमिटमेंट: a80b…9d91",
+        manipulatedPrefix: "कमिटमेंट: ",
+        manipulatedDiff: "d91c…204b (≠ a80b…9d91)",
+        evidence: "लॉग लीफ़ #17 में a80b…9d91 दर्ज है",
+      },
+      {
+        id: "delete",
+        label: "रिकॉर्ड विलोपन",
+        icon: "file",
+        alert: "रिकॉर्ड गायब (RECORD_DELETED)",
+        explanation: "विभाग के डेटाबेस में वह रिकॉर्ड नहीं है जो मॉनिटर के लॉग में दर्ज है।",
+        original: "लीफ़ #17 विभाग DB में मौजूद",
+        manipulatedPrefix: "विभाग DB: ",
+        manipulatedDiff: "पंक्ति हटाई गई / गायब",
+        evidence: "हस्ताक्षरित स्नैपशॉट #18 में लीफ़ #17 मौजूद है",
+      },
+      {
+        id: "backdate",
+        label: "बैकडेटिंग",
+        icon: "refresh",
+        alert: "तारीख़ असमेल (BACKDATED)",
+        explanation: "दावा की गई तारीख़ पहले लॉग स्नैपशॉट से बहुत पुरानी है।",
+        original: "स्नैपशॉट समय: 21 Dec 2026",
+        manipulatedPrefix: "दावा तारीख़: ",
+        manipulatedDiff: "21 Nov 2026 (-30 दिन)",
+        evidence: "पहला देखा गया समावेशन: 21 Dec 2026",
+      },
+      {
+        id: "forge",
+        label: "नकली हस्ताक्षर",
+        icon: "alert",
+        alert: "कुंजी जांच विफल (BAD_ISSUER_SIGNATURE)",
+        explanation: "प्रस्तुत हस्ताक्षर विभाग की पंजीकृत कुंजी से सत्यापित नहीं होता।",
+        original: "पंजीकृत कुंजी: rev-k1",
+        manipulatedPrefix: "हस्ताक्षर कुंजी: ",
+        manipulatedDiff: "rogue-99 (अपंजीकृत)",
+        evidence: "Ed25519 हस्ताक्षर सत्यापन अस्वीकृत",
+      },
+      {
+        id: "silent",
+        label: "चुपचाप बदलाव",
+        icon: "eye",
+        alert: "संस्करण लिंक गायब",
+        explanation: "नई जुड़ी हुई प्रविष्टि बनाने के बजाय पुराना रिकॉर्ड सीधे बदल दिया गया।",
+        original: "v1 -> v2 साइन सुधार लिंक",
+        manipulatedPrefix: "रिकॉर्ड v1: ",
+        manipulatedDiff: "सीधे ओवरराइट किया गया",
+        evidence: "दर्ज v1 हैश लोकल प्रति से मेल नहीं खाता",
+      },
+      {
+        id: "split",
+        label: "स्प्लिट-व्यू हमला",
+        icon: "layers",
+        alert: "विरोधी स्नैपशॉट (SPLIT_VIEW)",
+        explanation: "दो स्वतंत्र पर्यवेक्षकों को एक ही लॉग आकार पर अलग-अलग रूट हैश दिख रहे हैं।",
+        original: "स्नैपशॉट #18 · 9de3…eedeb",
+        manipulatedPrefix: "स्नैपशॉट #18 · ",
+        manipulatedDiff: "6e01…ab94 (फ़ॉर्क)",
+        evidence: "समान लॉग आकार, दो हस्ताक्षरित रूट",
+      },
+    ],
   },
-  {
-    id: "backdate",
-    label: "Backdating",
-    icon: "refresh",
-    alert: "Date mismatch (BACKDATED)",
-    explanation: "The claimed date predates the first trusted log snapshot containing this record.",
-    original: "Snapshot time: 21 Dec 2026",
-    manipulated: "Claimed date: 21 Nov 2026",
-    evidence: "First observed inclusion: 21 Dec 2026",
+  mr: {
+    header: "सिक्युरिटी सिम्युलेटर",
+    badge: "डेमो मोड · सिंथेटिक",
+    liveLink: "लाइव्ह बॅकएंडवर चालवा →",
+    stepHint: "1. परिस्थिती निवडा  →  2. अटॅक सिम्युलेट करा",
+    originalLabel: "मूळ स्थिती",
+    manipulatedLabel: "छेडछाडीनंतरची स्थिती",
+    placeholder: "तुलना पाहण्यासाठी 'अटॅक सिम्युलेट करा' दाबा",
+    readySuffix: "सिम्युलेटसाठी तयार",
+    readyNote: "हे प्रीव्ह्यू सिंथेटिक उदाहरणे दाखवते व कोणत्याही खऱ्या नोंदी बदलत नाही.",
+    evidencePrefix: "पुरावा:",
+    simulateBtn: "अटॅक सिम्युलेट करा",
+    resetBtn: "रीसेट करा",
+    openLabBtn: "लाइव्ह अटॅक लॅब उघडा →",
+    scenarios: [
+      {
+        id: "tamper",
+        label: "नोंदीत छेडछाड",
+        icon: "lock",
+        alert: "फिंगरप्रिंट विसंगती (RECORD_TAMPERED)",
+        explanation: "साठवलेली नोंद लॉगमधील सॉल्टेड फिंगरप्रिंटशी जुळत नाही.",
+        original: "कमिटमेंट: a80b…9d91",
+        manipulatedPrefix: "कमिटमेंट: ",
+        manipulatedDiff: "d91c…204b (≠ a80b…9d91)",
+        evidence: "लॉग लीफ #17 मध्ये a80b…9d91 आहे",
+      },
+      {
+        id: "delete",
+        label: "नोंद हटवणे",
+        icon: "file",
+        alert: "नोंद गहाळ (RECORD_DELETED)",
+        explanation: "विभागाच्या डेटाबेसमध्ये ती नोंद नाही जी मॉनिटरच्या लॉगमध्ये नोंदवलेली आहे.",
+        original: "लीफ #17 विभाग DB मध्ये आहे",
+        manipulatedPrefix: "विभाग DB: ",
+        manipulatedDiff: "ओळ हटवली / गहाळ",
+        evidence: "स्वाक्षरी केलेल्या स्नॅपशॉट #18 मध्ये लीफ #17 आहे",
+      },
+      {
+        id: "backdate",
+        label: "बॅकडेटिंग",
+        icon: "refresh",
+        alert: "तारीख विसंगती (BACKDATED)",
+        explanation: "दावा केलेली तारीख पहिल्या लॉग स्नॅपशॉटच्या आधीची आहे.",
+        original: "स्नॅपशॉट वेळ: 21 Dec 2026",
+        manipulatedPrefix: "दावा तारीख: ",
+        manipulatedDiff: "21 Nov 2026 (-30 दिवस)",
+        evidence: "प्रथम पाहिलेला समावेश: 21 Dec 2026",
+      },
+      {
+        id: "forge",
+        label: "बनावट स्वाक्षरी",
+        icon: "alert",
+        alert: "की तपासणी अयशस्वी (BAD_ISSUER_SIGNATURE)",
+        explanation: "दिलेली स्वाक्षरी विभागाच्या नोंदणीकृत कीने वैध ठरत नाही.",
+        original: "नोंदणीकृत की: rev-k1",
+        manipulatedPrefix: "स्वाक्षरी की: ",
+        manipulatedDiff: "rogue-99 (अनोंदणीकृत)",
+        evidence: "Ed25519 स्वाक्षरी पडताळणी नाकारली",
+      },
+      {
+        id: "silent",
+        label: "गुपचूप दुरुस्ती",
+        icon: "eye",
+        alert: "आवृत्ती लिंक गहाळ",
+        explanation: "नवीन जोडलेली नोंद तयार करण्याऐवजी जुनी नोंद थेट बदलली गेली.",
+        original: "v1 -> v2 साइन दुरुस्ती लिंक",
+        manipulatedPrefix: "नोंद v1: ",
+        manipulatedDiff: "थेट ओव्हरराइट केली",
+        evidence: "नोंदवलेला v1 हॅश लोकल प्रतीशी जुळत नाही",
+      },
+      {
+        id: "split",
+        label: "स्प्लिट-व्यू हल्ला",
+        icon: "layers",
+        alert: "विसंगत स्नॅपशॉट (SPLIT_VIEW)",
+        explanation: "दोन स्वतंत्र निरीक्षकांना एकाच लॉग आकारावर वेगळे रूट हॅश दिसतात.",
+        original: "स्नॅपशॉट #18 · 9de3…eedeb",
+        manipulatedPrefix: "स्नॅपशॉट #18 · ",
+        manipulatedDiff: "6e01…ab94 (फॉर्क)",
+        evidence: "समान लॉग आकार, दोन स्वाक्षरी केलेले रूट",
+      },
+    ],
   },
-  {
-    id: "forge",
-    label: "Forged Issuer",
-    icon: "alert",
-    alert: "Key check failed (BAD_ISSUER_SIGNATURE)",
-    explanation: "The presented signature does not validate against the registered department key.",
-    original: "Registered key: rev-k1",
-    manipulated: "Unrecognized key: rogue-99",
-    evidence: "Ed25519 signature verification rejected",
-  },
-  {
-    id: "silent",
-    label: "Silent Correction",
-    icon: "eye",
-    alert: "Version link missing",
-    explanation: "Changed content was overwritten in place instead of appending a linked correction entry.",
-    original: "v1 -> v2 signed correction link",
-    manipulated: "v1 overwritten in place",
-    evidence: "Committed v1 hash no longer matches local copy",
-  },
-  {
-    id: "split",
-    label: "Split-View Attack",
-    icon: "layers",
-    alert: "Conflicting snapshots (SPLIT_VIEW)",
-    explanation: "Two independent observers see different root hashes at the exact same log size.",
-    original: "Snapshot #18 · 9de3…eedeb",
-    manipulated: "Snapshot #18 · 6e01…ab94",
-    evidence: "Same log size, two signed roots",
-  },
-] as const;
+};
 
 function ScenarioIcon({ name, size = 16 }: { name: string; size?: number }) {
   if (name === "file") return <FileTextIcon size={size} />;
@@ -82,32 +303,35 @@ function ScenarioIcon({ name, size = 16 }: { name: string; size?: number }) {
   return <AlertTriangleIcon size={size} />;
 }
 
-/**
- * Interactive synthetic attack simulator inspired by Figma Make's Security Lab,
- * with a direct link to the live backend /attack lab.
- */
 export function SecuritySimulator() {
+  const { lang } = useLanguage();
+  const c = SIM_COPY[lang] ?? SIM_COPY.en;
   const [tab, setTab] = useState(0);
   const [simulated, setSimulated] = useState(-1);
   const active = simulated === tab;
-  const sc = SCENARIOS[tab];
+  const sc = c.scenarios[tab];
 
   return (
     <div className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] overflow-hidden shadow-[var(--shadow-offset)]">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] px-5 py-3.5">
-        <span className="flex items-center gap-2 font-semibold text-[var(--ink)]">
-          <AlertTriangleIcon size={18} className="text-[var(--brand)]" />
-          Security simulator
-        </span>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] bg-[var(--page)]/40 px-5 py-3.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="flex items-center gap-2 font-semibold text-[var(--ink)]">
+            <AlertTriangleIcon size={18} className="text-[var(--saffron)]" />
+            {c.header}
+          </span>
+          <span className="hidden sm:inline font-mono text-xs text-[var(--muted)]">
+            {c.stepHint}
+          </span>
+        </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-md bg-[var(--wash)] border border-[var(--accent-border)] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--brand)]">
-            DEMO MODE · SYNTHETIC
+          <span className="rounded-md bg-[var(--wash)] border border-[var(--accent-border)] px-2.5 py-0.5 font-mono text-xs font-semibold text-[var(--brand)]">
+            {c.badge}
           </span>
           <Link
             href="/attack"
             className="text-xs font-semibold text-[var(--brand)] underline underline-offset-4 hover:text-[var(--ink)]"
           >
-            Run on live backend →
+            {c.liveLink}
           </Link>
         </div>
       </div>
@@ -117,7 +341,7 @@ export function SecuritySimulator() {
         aria-label="Simulated attack scenarios"
         className="flex flex-wrap gap-2 border-b border-[var(--line)] p-4 sm:px-5 bg-[var(--page)]/60"
       >
-        {SCENARIOS.map((s, i) => (
+        {c.scenarios.map((s, i) => (
           <button
             key={s.id}
             type="button"
@@ -126,9 +350,9 @@ export function SecuritySimulator() {
               setTab(i);
               setSimulated(-1);
             }}
-            className={`inline-flex min-h-[42px] items-center gap-2 rounded-lg border px-3 text-sm font-semibold transition-colors cursor-pointer ${
+            className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-all cursor-pointer active:scale-[0.98] ${
               i === tab
-                ? "border-[#60a5fa] bg-[var(--wash)] text-[var(--brand)]"
+                ? "border-[var(--accent-border)] bg-[var(--wash)] text-[var(--brand)] shadow-sm"
                 : "border-[var(--line)] bg-[var(--panel)] text-[var(--muted)] hover:bg-[var(--soft)] hover:text-[var(--ink)]"
             }`}
           >
@@ -143,7 +367,7 @@ export function SecuritySimulator() {
           <div className="rounded-xl border border-[var(--line)] bg-[var(--page)] p-4">
             <p className="flex items-center gap-2 text-sm font-semibold text-[var(--ink)]">
               <ScenarioIcon name={sc.icon} size={16} />
-              Original state
+              {c.originalLabel}
             </p>
             <p className="mt-2.5 font-mono text-sm text-[var(--text-secondary)] break-words">
               {sc.original}
@@ -153,16 +377,25 @@ export function SecuritySimulator() {
           <div
             className={`rounded-xl border p-4 transition-colors ${
               active
-                ? "border-[var(--alert-border)] bg-[var(--alert)] text-[var(--danger)]"
+                ? "border-[var(--alert-border)] bg-[var(--page)] text-[var(--ink)]"
                 : "border-[var(--line)] bg-[var(--page)] text-[var(--ink)]"
             }`}
           >
-            <p className="flex items-center gap-2 text-sm font-semibold">
+            <p className={`flex items-center gap-2 text-sm font-semibold ${active ? "text-[var(--danger)]" : ""}`}>
               {active ? <AlertTriangleIcon size={16} /> : <ScenarioIcon name={sc.icon} size={16} />}
-              Manipulated state
+              {c.manipulatedLabel}
             </p>
             <p className="mt-2.5 font-mono text-sm break-words">
-              {active ? sc.manipulated : "Click 'Simulate attack' to compare"}
+              {active ? (
+                <>
+                  <span className="text-[var(--muted)]">{sc.manipulatedPrefix}</span>
+                  <mark className="rounded bg-[var(--alert)] px-1.5 py-0.5 font-semibold text-[var(--danger)] border border-[var(--alert-border)]">
+                    {sc.manipulatedDiff}
+                  </mark>
+                </>
+              ) : (
+                <span className="text-[var(--muted)]">{c.placeholder}</span>
+              )}
             </p>
           </div>
         </div>
@@ -178,16 +411,14 @@ export function SecuritySimulator() {
         >
           <p className="flex items-center gap-2 font-semibold">
             {active ? <AlertTriangleIcon size={18} /> : <ShieldCheckIcon size={18} className="text-[var(--good)]" />}
-            <span>{active ? sc.alert : `${sc.label} · Ready to simulate`}</span>
+            <span>{active ? sc.alert : `${sc.label} · ${c.readySuffix}`}</span>
           </p>
           <p className="mt-1.5 text-sm leading-6">
-            {active
-              ? sc.explanation
-              : "This preview uses preset synthetic examples and does not alter any real records."}
+            {active ? sc.explanation : c.readyNote}
           </p>
           {active ? (
             <p className="mt-2 font-mono text-xs sm:text-sm font-semibold">
-              Evidence: {sc.evidence}
+              {c.evidencePrefix} {sc.evidence}
             </p>
           ) : null}
         </div>
@@ -196,23 +427,23 @@ export function SecuritySimulator() {
           <button
             type="button"
             onClick={() => setSimulated(tab)}
-            className="min-h-[44px] px-4 py-2 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors"
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--brand-cta)] hover:bg-[var(--brand-cta-hover)] active:scale-[0.98] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]"
           >
             <AlertTriangleIcon size={16} />
-            <span>Simulate attack</span>
+            <span>{c.simulateBtn}</span>
           </button>
           <button
             type="button"
             onClick={() => setSimulated(-1)}
-            className="min-h-[44px] px-4 py-2 rounded-lg border border-[var(--line)] bg-[var(--panel)] hover:bg-[var(--soft)] text-[var(--ink)] text-sm font-semibold cursor-pointer transition-colors"
+            className="min-h-[44px] px-4 py-2 rounded-xl border border-[var(--line)] bg-[var(--panel)] hover:bg-[var(--soft)] active:scale-[0.98] text-[var(--ink)] text-sm font-semibold cursor-pointer transition-all"
           >
-            Reset preview
+            {c.resetBtn}
           </button>
           <Link
             href="/attack"
-            className="min-h-[44px] px-4 py-2 rounded-lg border border-[var(--line)] bg-[var(--soft)] hover:bg-[var(--hover)] text-[var(--ink)] text-sm font-semibold inline-flex items-center gap-2"
+            className="min-h-[44px] px-4 py-2 rounded-xl border border-[var(--line)] bg-[var(--soft)] hover:bg-[var(--hover)] text-[var(--ink)] text-sm font-semibold inline-flex items-center gap-2 transition-colors"
           >
-            Open live attack lab →
+            {c.openLabBtn}
           </Link>
         </div>
       </div>

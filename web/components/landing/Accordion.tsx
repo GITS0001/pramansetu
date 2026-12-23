@@ -35,7 +35,9 @@ export function Accordion({ items, defaultOpenId, className = "" }: AccordionPro
         return (
           <div
             key={item.id}
-            className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] overflow-hidden shadow-[var(--shadow-card)]"
+            className={`rounded-2xl border bg-[var(--panel)] overflow-hidden shadow-[var(--shadow-card)] transition-colors duration-150 ${
+              isOpen ? "border-[var(--accent-border)]" : "border-[var(--line)]"
+            }`}
           >
             <h3 className="m-0">
               <button
@@ -49,8 +51,8 @@ export function Accordion({ items, defaultOpenId, className = "" }: AccordionPro
                 <span>{item.question}</span>
                 <ChevronDownIcon
                   size={18}
-                  className={`text-[var(--muted)] transition-transform duration-150 ${
-                    isOpen ? "rotate-180 text-[var(--brand)]" : ""
+                  className={`shrink-0 transition-transform duration-200 ${
+                    isOpen ? "rotate-180 text-[var(--saffron)]" : "text-[var(--muted)]"
                   }`}
                 />
               </button>
@@ -59,10 +61,16 @@ export function Accordion({ items, defaultOpenId, className = "" }: AccordionPro
               id={panelId}
               role="region"
               aria-labelledby={btnId}
-              hidden={!isOpen}
-              className="px-5 sm:px-6 pb-5 pt-1 text-sm sm:text-base text-[var(--muted)] leading-[1.65] prose-measure"
+              aria-hidden={!isOpen}
+              className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+                isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+              }`}
             >
-              {isOpen ? <p>{item.answer}</p> : null}
+              <div className="overflow-hidden">
+                <div className="px-5 sm:px-6 pb-5 pt-1 text-sm sm:text-base text-[var(--muted)] leading-[1.65] prose-measure">
+                  <p>{item.answer}</p>
+                </div>
+              </div>
             </div>
           </div>
         );

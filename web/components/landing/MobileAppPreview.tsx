@@ -162,7 +162,7 @@ export function MobileAppPreview() {
         <div className="pt-1 flex flex-wrap gap-3">
           <Link
             href="/verify"
-            className="min-h-[46px] px-5 py-2.5 rounded-full bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm sm:text-base font-semibold inline-flex items-center gap-2 shadow-[0_2px_3px_rgba(23,66,169,0.2)] transition-colors"
+            className="min-h-[46px] px-5 py-2.5 rounded-full bg-[var(--brand-cta)] hover:bg-[var(--brand-cta-hover)] active:scale-[0.98] text-white text-sm sm:text-base font-semibold inline-flex items-center gap-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_2px_6px_rgba(37,99,235,0.25)] transition-all"
           >
             <ShieldCheckIcon size={18} />
             <span>Open full verifier →</span>
@@ -170,16 +170,20 @@ export function MobileAppPreview() {
         </div>
       </div>
 
-      {/* Right realistic phone frame */}
-      <div
-        className="mx-auto w-full max-w-[360px] rounded-[36px] border-[6px] border-[#172842] bg-[var(--page)] shadow-[0_24px_56px_-22px_rgba(11,22,40,0.45)]"
-        lang={lang === "English" ? "en" : lang === "हिन्दी" ? "hi" : "mr"}
-      >
-        <div className="flex h-[630px] flex-col overflow-hidden rounded-[29px] text-[var(--ink)]">
+      <div className="relative flex justify-center">
+        <div
+          aria-hidden="true"
+          className="ps-glow-breathe pointer-events-none absolute -inset-4 -z-10 rounded-[48px] bg-[var(--brand-cta)]/14 blur-3xl"
+        />
+        <div
+          className="ps-phone-3d mx-auto w-full max-w-[360px] rounded-[38px] border-[6px] border-[#1e293b] ring-1 ring-white/15 bg-[var(--page)] shadow-[0_32px_74px_-22px_rgba(0,0,0,0.68)]"
+          lang={lang === "English" ? "en" : lang === "हिन्दी" ? "hi" : "mr"}
+        >
+        <div className="flex h-[630px] flex-col overflow-hidden rounded-[31px] text-[var(--ink)]">
           {/* Status bar */}
-          <div className="flex h-8 shrink-0 items-center justify-between px-5 pt-1 text-[11px] font-bold bg-[var(--panel)]">
+          <div className="flex h-8 shrink-0 items-center justify-between px-5 pt-1 text-xs font-bold bg-[var(--panel)]">
             <span>9:41</span>
-            <span className="h-2.5 w-16 rounded-full bg-[#172842]" aria-hidden="true" />
+            <span className="h-2.5 w-16 rounded-full bg-[#1e293b]" aria-hidden="true" />
             <WifiOffIcon size={13} className="text-[var(--muted)]" />
           </div>
 
@@ -191,7 +195,7 @@ export function MobileAppPreview() {
                 Praman<span className="text-[var(--brand)]">Setu</span>
               </span>
             </span>
-            <span className="rounded bg-[var(--wash)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--brand)]">
+            <span className="rounded bg-[var(--wash)] px-2 py-0.5 font-mono text-xs font-bold text-[var(--brand)]">
               DEMO
             </span>
           </div>
@@ -203,7 +207,7 @@ export function MobileAppPreview() {
           >
             {screen === "home" ? (
               <>
-                <div className="rounded-2xl bg-[#102443] p-4 text-white space-y-2.5">
+                <div className="rounded-2xl border border-white/10 bg-linear-to-br from-[#13233d] to-[#0b1628] p-4 text-white space-y-2.5">
                   <ShieldCheckIcon size={26} className="text-[#93c5fd]" />
                   <h3 className="text-xl font-bold text-white">{labels[4]}</h3>
                   <p className="text-xs leading-5 text-[#c9daf3]">
@@ -425,7 +429,7 @@ export function MobileAppPreview() {
                     <FileTextIcon size={17} className="text-[var(--brand)] shrink-0" />
                     <div className="min-w-0 flex-1">
                       <p className="font-mono text-xs font-semibold truncate">{item.id}</p>
-                      <p className="text-[11px] text-[var(--muted)]">
+                      <p className="text-xs text-[var(--muted)]">
                         {RESULT_LABELS[item.result]} · {item.date}
                       </p>
                     </div>
@@ -486,7 +490,7 @@ export function MobileAppPreview() {
                   type="button"
                   aria-current={active ? "page" : undefined}
                   onClick={() => setScreen(id)}
-                  className={`flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-semibold cursor-pointer ${
+                  className={`flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-lg text-xs font-semibold cursor-pointer ${
                     active ? "bg-[var(--wash)] text-[var(--brand)]" : "text-[var(--muted)]"
                   }`}
                 >
@@ -496,6 +500,14 @@ export function MobileAppPreview() {
               );
             })}
           </nav>
+          <button
+            type="button"
+            onClick={() => setScreen("home")}
+            className="sr-only"
+          >
+            Reset phone
+          </button>
+        </div>
         </div>
       </div>
     </div>

@@ -1,15 +1,71 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useLanguage } from "@/components/LanguageProvider";
 import { CheckIcon, FileTextIcon, ShieldCheckIcon } from "@/components/ui/Icons";
 import { LayersIcon, LockIcon } from "@/components/ui/Illustrations";
+import type { Lang } from "@/lib/i18n";
+import { TiltCard } from "./TiltCard";
 
-const PIPELINE_STEPS = [
-  { title: "Record received", value: "demo-income-cert.json", icon: "file" },
-  { title: "Fingerprint computed", value: "SHA-256 · a80b…9d91", icon: "lock" },
-  { title: "Added to trust log", value: "Leaf #17 · Merkle proof", icon: "tree" },
-  { title: "Proof checked", value: "Integrity & inclusion match", icon: "shield" },
-] as const;
+const CONSOLE_COPY: Record<
+  Lang,
+  {
+    header: string;
+    badge: string;
+    stepOf: (n: number) => string;
+    treeLabel: string;
+    rootLabel: string;
+    footerOk: string;
+    footerChecks: string;
+    steps: Array<{ title: string; value: string; icon: "file" | "lock" | "tree" | "shield" }>;
+  }
+> = {
+  en: {
+    header: "Verification pipeline",
+    badge: "SYNTHETIC PREVIEW",
+    stepOf: (n) => `STEP ${n} / 4`,
+    treeLabel: "MERKLE TREE",
+    rootLabel: "Root: 9de3…deedeb",
+    footerOk: "Proof matches log snapshot",
+    footerChecks: "4 CHECKS PASSED",
+    steps: [
+      { title: "Record received", value: "demo-income-cert.json", icon: "file" },
+      { title: "Fingerprint computed", value: "SHA-256 · a80b…9d91", icon: "lock" },
+      { title: "Added to trust log", value: "Leaf #17 · Merkle proof", icon: "tree" },
+      { title: "Proof checked", value: "Integrity & inclusion match", icon: "shield" },
+    ],
+  },
+  hi: {
+    header: "सत्यापन पाइपलाइन",
+    badge: "सिंथेटिक प्रीव्यू",
+    stepOf: (n) => `चरण ${n} / 4`,
+    treeLabel: "मर्कल ट्री",
+    rootLabel: "रूट: 9de3…deedeb",
+    footerOk: "प्रमाण लॉग स्नैपशॉट से मेल खाता है",
+    footerChecks: "4 जांच सफल",
+    steps: [
+      { title: "रिकॉर्ड प्राप्त", value: "demo-income-cert.json", icon: "file" },
+      { title: "फ़िंगरप्रिंट गणना", value: "SHA-256 · a80b…9d91", icon: "lock" },
+      { title: "ट्रस्ट लॉग में जुड़ा", value: "लीफ़ #17 · मर्कल प्रमाण", icon: "tree" },
+      { title: "प्रमाण सत्यापित", value: "अखंडता और समावेशन सही", icon: "shield" },
+    ],
+  },
+  mr: {
+    header: "पडताळणी पाइपलाइन",
+    badge: "सिंथेटिक प्रीव्ह्यू",
+    stepOf: (n) => `टप्पा ${n} / 4`,
+    treeLabel: "मर्कल ट्री",
+    rootLabel: "रूट: 9de3…deedeb",
+    footerOk: "पुरावा लॉग स्नॅपशॉटशी जुळतो",
+    footerChecks: "4 तपासण्या यशस्वी",
+    steps: [
+      { title: "नोंद प्राप्त", value: "demo-income-cert.json", icon: "file" },
+      { title: "फिंगरप्रिंट गणना", value: "SHA-256 · a80b…9d91", icon: "lock" },
+      { title: "ट्रस्ट लॉगमध्ये नोंद", value: "लीफ #17 · मर्कल पुरावा", icon: "tree" },
+      { title: "पुरावा तपासला", value: "अखंडता व समावेश जुळला", icon: "shield" },
+    ],
+  },
+};
 
 export function MiniMerkleSvg({ leaf = 1 }: { leaf?: number }) {
   const nodes = [
@@ -56,7 +112,7 @@ export function MiniMerkleSvg({ leaf = 1 }: { leaf?: number }) {
             height="24"
             rx="6"
             fill={i === 0 ? "#2563eb" : active.includes(i) ? "var(--wash)" : "var(--panel)"}
-            stroke={active.includes(i) ? "#2563eb" : "var(--line)"}
+            stroke={i === 0 ? "#2563eb" : active.includes(i) ? "#2563eb" : "var(--line)"}
             strokeWidth="1.5"
           />
           <path
@@ -89,16 +145,18 @@ function StepIcon({ name }: { name: string }) {
 }
 
 /**
- * Interactive Verification Pipeline preview card inspired by the Figma Make design.
- * Cycles gently between the 4 steps unless prefers-reduced-motion is enabled.
+ * Interactive Verification Pipeline preview card.
+ * Keyboard-accessible buttons + subtle auto-cycling (paused when prefers-reduced-motion is set).
  */
 export function ProofConsole() {
+  const { lang } = useLanguage();
+  const c = CONSOLE_COPY[lang] ?? CONSOLE_COPY.en;
   const [step, setStep] = useState(0);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(() => setStep((s) => (s + 1) % 4), 2200);
+    const timer = window.setInterval(() => setStep((s) => (s + 1) % 4), 2400);
     return () => window.clearInterval(timer);
   }, []);
 
@@ -106,75 +164,89 @@ export function ProofConsole() {
     <div className="relative isolate">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-2 -inset-y-6 -z-10 rounded-[36px] bg-[#659bff]/15 blur-3xl"
+        className="ps-glow-breathe pointer-events-none absolute inset-x-2 -inset-y-6 -z-10 rounded-[36px] bg-[#659bff]/14 blur-3xl"
       />
+      <TiltCard maxTilt={3.2} className="rounded-2xl">
       <div className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] overflow-hidden shadow-[var(--shadow-offset)]">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] px-4 py-3.5 sm:px-5">
+        {/* Crisp civic console header (no generic macOS traffic-light dots) */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] bg-[var(--page)]/70 px-4 py-3 sm:px-5">
           <div className="flex items-center gap-2.5 text-sm font-semibold text-[var(--ink)]">
-            <span className="flex items-center gap-1.5" aria-hidden="true">
-              <i className="size-2.5 rounded-full bg-[#f29c9f] inline-block" />
-              <i className="size-2.5 rounded-full bg-[#edbd68] inline-block" />
-              <i className="size-2.5 rounded-full bg-[#79cdaa] inline-block" />
+            <span
+              className="grid size-6 place-items-center rounded-md bg-[var(--saffron-soft)] border border-[var(--saffron-border)] text-[var(--saffron)]"
+              aria-hidden="true"
+            >
+              <ShieldCheckIcon size={14} />
             </span>
-            <span className="h-4 w-px bg-[var(--line)]" />
-            <span>Verification pipeline</span>
+            <span>{c.header}</span>
+            <span className="font-mono text-xs font-semibold text-[var(--saffron)] bg-[var(--saffron-soft)] px-2 py-0.5 rounded-md">
+              {c.stepOf(step + 1)}
+            </span>
           </div>
-          <span className="rounded-md border border-[var(--line)] bg-[var(--page)] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--muted)]">
-            SYNTHETIC PREVIEW
+          <span className="rounded-md border border-[var(--line)] bg-[var(--panel)] px-2.5 py-0.5 font-mono text-xs font-semibold text-[var(--muted)]">
+            {c.badge}
           </span>
         </div>
 
         <div className="grid gap-4 p-4 sm:grid-cols-[1.15fr_1fr] sm:p-5">
-          <ol className="space-y-2.5">
-            {PIPELINE_STEPS.map((w, i) => (
-              <li
-                key={w.title}
-                onClick={() => setStep(i)}
-                className={`flex items-center gap-3 rounded-xl border p-2.5 cursor-pointer transition-colors duration-200 ${
-                  i === step
-                    ? "border-[#60a5fa] bg-[var(--wash)]"
-                    : "border-[var(--line)] bg-[var(--page)]"
-                }`}
-              >
-                <span
-                  className={`grid size-8 shrink-0 place-items-center rounded-lg ${
-                    i === 3
-                      ? "bg-[var(--safe)] text-[var(--good)]"
-                      : "bg-[var(--wash)] text-[var(--brand)]"
-                  }`}
-                >
-                  <StepIcon name={w.icon} />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold leading-tight text-[var(--ink)]">{w.title}</p>
-                  <p className="mt-0.5 text-xs text-[var(--muted)] truncate">{w.value}</p>
-                </div>
-                <CheckIcon size={15} className="text-[var(--good)]" />
-              </li>
-            ))}
+          <ol className="space-y-2">
+            {c.steps.map((w, i) => {
+              const active = i === step;
+              return (
+                <li key={w.title}>
+                  <button
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setStep(i)}
+                    className={`w-full text-left flex items-center gap-3 rounded-xl border p-2.5 cursor-pointer transition-all duration-200 ${
+                      active
+                        ? "border-[var(--accent-border)] bg-[var(--wash)] shadow-[0_2px_10px_-6px_rgba(37,99,235,0.45)]"
+                        : "border-[var(--line)] bg-[var(--page)] hover:bg-[var(--soft)]/60"
+                    }`}
+                  >
+                    <span
+                      className={`grid size-8 shrink-0 place-items-center rounded-lg transition-colors ${
+                        i === 3
+                          ? "bg-[var(--safe)] text-[var(--good)]"
+                          : active
+                            ? "bg-[var(--brand-cta)] text-white"
+                            : "bg-[var(--wash)] text-[var(--brand)]"
+                      }`}
+                    >
+                      <StepIcon name={w.icon} />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold leading-tight text-[var(--ink)]">{w.title}</p>
+                      <p className="mt-0.5 font-mono text-xs text-[var(--muted)] truncate">{w.value}</p>
+                    </div>
+                    <CheckIcon size={15} className="text-[var(--good)] shrink-0" />
+                  </button>
+                </li>
+              );
+            })}
           </ol>
 
           <div className="ps-dots flex min-h-[196px] flex-col justify-between rounded-xl border border-[var(--line)] bg-[var(--page)] p-3">
-            <span className="inline-flex w-fit items-center gap-1.5 rounded-md border border-[var(--line)] bg-[var(--panel)] px-2 py-1 font-mono text-[11px] font-semibold text-[var(--muted)]">
-              <LayersIcon size={13} /> MERKLE TREE
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-md border border-[var(--line)] bg-[var(--panel)] px-2 py-1 font-mono text-xs font-semibold text-[var(--muted)]">
+              <LayersIcon size={13} /> {c.treeLabel}
             </span>
             <MiniMerkleSvg leaf={step} />
             <span className="rounded-md border border-[var(--line)] bg-[var(--panel)] px-2 py-1 text-center font-mono text-xs text-[var(--muted)]">
-              Root: 9de3…deedeb
+              {c.rootLabel}
             </span>
           </div>
         </div>
 
         <div className="mx-4 mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--safe-border)] bg-[var(--safe)] px-3.5 py-2.5 text-sm text-[var(--good)] sm:mx-5 sm:mb-5">
           <span className="flex items-center gap-2 font-semibold">
-            <ShieldCheckIcon size={17} /> Proof matches log snapshot
+            <ShieldCheckIcon size={17} /> {c.footerOk}
           </span>
           <span className="flex items-center gap-1.5 font-mono text-xs font-semibold">
-            <span className="size-1.5 rounded-full bg-[#16a34a] motion-safe:animate-[proof-pulse_2s_infinite]" />
-            4 CHECKS PASSED
+            <span className="size-1.5 rounded-full bg-[var(--good-solid)] motion-safe:animate-[proof-pulse_2s_infinite]" />
+            {c.footerChecks}
           </span>
         </div>
       </div>
+      </TiltCard>
     </div>
   );
 }

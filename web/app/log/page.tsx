@@ -18,6 +18,7 @@ export default function LogExplorerPage() {
   const [head, setHead] = useState<LogHead | null>(null);
   const [entries, setEntries] = useState<RegisterEntry[]>(SAMPLE_REGISTER_ENTRIES);
   const [query, setQuery] = useState("");
+  const [deptFilter, setDeptFilter] = useState<"all" | "revenue" | "land" | "rti">("all");
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<RegisterEntry | null>(null);
   const [drawerProof, setDrawerProof] = useState<string[]>([]);
@@ -63,15 +64,21 @@ export default function LogExplorerPage() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return entries;
-    return entries.filter(
-      (e) =>
+    return entries.filter((e) => {
+      const matchesDept =
+        deptFilter === "all" ||
+        e.office.toLowerCase().includes(deptFilter) ||
+        e.title.toLowerCase().includes(deptFilter);
+      if (!matchesDept) return false;
+      if (!q) return true;
+      return (
         e.numberLabel.toLowerCase().includes(q) ||
         e.title.toLowerCase().includes(q) ||
         e.office.toLowerCase().includes(q) ||
-        e.hash.toLowerCase().includes(q),
-    );
-  }, [entries, query]);
+        e.hash.toLowerCase().includes(q)
+      );
+    });
+  }, [entries, query, deptFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -100,7 +107,7 @@ export default function LogExplorerPage() {
       {/* Current Log Head card */}
       <section
         aria-label="Current log head"
-        className="rounded-[2px] border border-[var(--line)] ps-accent-left ps-offset-shadow bg-[var(--card)] p-5 sm:p-6 space-y-4"
+        className="rounded-2xl border border-[var(--line)] shadow-[var(--shadow-card)] bg-[var(--panel)] p-5 sm:p-6 space-y-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] pb-3">
           <div>
@@ -153,10 +160,39 @@ export default function LogExplorerPage() {
 
       {/* Filter + Paginated Table */}
       <section aria-labelledby="entries-heading" className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 id="entries-heading" className="font-serif-heading text-2xl font-bold text-[var(--ink)]">
-            Logged entries ({filtered.length})
-          </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 id="entries-heading" className="text-2xl font-bold text-[var(--ink)] mr-2">
+              Logged entries ({filtered.length})
+            </h2>
+            <div role="group" aria-label="Filter by department" className="inline-flex flex-wrap gap-1.5">
+              {(
+                [
+                  ["all", "All"],
+                  ["revenue", "Revenue"],
+                  ["land", "Land"],
+                  ["rti", "RTI"],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={deptFilter === id}
+                  onClick={() => {
+                    setDeptFilter(id);
+                    setPage(1);
+                  }}
+                  className={`min-h-[34px] px-3 rounded-lg border text-xs font-semibold cursor-pointer transition-all active:scale-95 ${
+                    deptFilter === id
+                      ? "border-[var(--accent-border)] bg-[var(--wash)] text-[var(--brand)]"
+                      : "border-[var(--line)] bg-[var(--panel)] text-[var(--muted)] hover:bg-[var(--soft)] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="w-full sm:w-72">
             <label htmlFor="log-filter-input" className="sr-only">
               Filter entries by number, title, office, or hash
@@ -170,13 +206,13 @@ export default function LogExplorerPage() {
                 setPage(1);
               }}
               placeholder="Filter by office, #number, or hash…"
-              className="w-full min-h-[44px] rounded-[2px] border border-[var(--line-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--muted)]"
+              className="w-full min-h-[44px] rounded-xl border border-[var(--line-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--muted)]"
             />
           </div>
         </div>
 
         {/* Desktop table (>= 820px) */}
-        <div className="hidden min-[820px]:block rounded-[2px] border border-[var(--line)] bg-[var(--card)] overflow-x-auto">
+        <div className="hidden min-[820px]:block rounded-2xl border border-[var(--line)] bg-[var(--panel)] overflow-x-auto shadow-[var(--shadow-card)]">
           <table className="w-full text-left border-collapse text-sm">
             <caption className="sr-only">Paginated public transparency register entries</caption>
             <thead className="bg-[var(--subtle)] border-b border-[var(--line)] text-xs font-bold uppercase tracking-wider text-[var(--muted)]">

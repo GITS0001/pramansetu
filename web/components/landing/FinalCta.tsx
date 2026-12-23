@@ -39,14 +39,14 @@ export function FinalCta() {
 
   return (
     <section className="px-4 sm:px-6 py-12 sm:py-16 bg-[var(--panel)]">
-      <div className="relative mx-auto max-w-[1200px] overflow-hidden rounded-[26px] bg-[#0b1628] px-6 py-12 text-white shadow-[0_26px_54px_-28px_rgba(11,22,40,0.6)] sm:px-12 sm:py-14">
+      <div className="relative mx-auto max-w-[1200px] overflow-hidden rounded-[26px] border border-[var(--line-strong)] bg-linear-to-br from-[#0e1b33] via-[#0b1628] to-[#081120] px-6 py-12 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_26px_54px_-28px_rgba(0,0,0,0.75)] sm:px-12 sm:py-14">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle,#36507a_1px,transparent_1px)] bg-[size:22px_22px] opacity-35"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle,#36507a_1px,transparent_1px)] bg-[size:22px_22px] opacity-25"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-[#2563eb] opacity-30 blur-3xl"
+          className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-[var(--brand-cta)] opacity-20 blur-3xl"
         />
         <div className="relative flex flex-wrap items-center justify-between gap-8">
           <div className="max-w-xl space-y-4">

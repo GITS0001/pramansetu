@@ -21,6 +21,7 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [workspacesOpen, setWorkspacesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [activeAnchor, setActiveAnchor] = useState<string>("");
   const headerRef = useRef<HTMLElement | null>(null);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
@@ -66,6 +67,32 @@ export function Navbar() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    if (!isLanding || typeof IntersectionObserver === "undefined") {
+      setActiveAnchor("");
+      return;
+    }
+    const ids = ["hero", "security", "faq"];
+    const elements = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target?.id) {
+          setActiveAnchor(visible[0].target.id === "hero" ? "" : visible[0].target.id);
+        }
+      },
+      { rootMargin: "-25% 0px -55% 0px", threshold: [0.1, 0.35] },
+    );
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [isLanding]);
 
   useEffect(() => {
     if (!workspacesOpen) return;
@@ -124,7 +151,7 @@ export function Navbar() {
             <span className="block text-[19px] sm:text-[20px] font-bold tracking-[-.04em] text-[var(--ink)] truncate">
               Praman<span className="text-[var(--brand)]">Setu</span>
             </span>
-            <span className="hidden xl:block text-[11px] text-[var(--muted)] truncate">
+            <span className="hidden xl:block text-xs text-[var(--muted)] truncate">
               {t.subtitle}
             </span>
           </div>
@@ -133,7 +160,8 @@ export function Navbar() {
         {/* Desktop navigation */}
         <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-1">
           {primaryPageLinks.map((item) => {
-            const active = pathname === item.href;
+            const active =
+              pathname === item.href && (item.href !== "/" || activeAnchor === "");
             return (
               <Link
                 key={item.href}
@@ -153,7 +181,11 @@ export function Navbar() {
           <Link
             href="/#security"
             onClick={(e) => handleAnchorClick(e, "security")}
-            className="min-h-[44px] px-2.5 xl:px-3 py-2 rounded-lg inline-flex items-center text-sm font-medium text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--soft)] transition-colors duration-150"
+            className={`relative min-h-[44px] px-2.5 xl:px-3 py-2 rounded-lg inline-flex items-center text-sm font-medium transition-colors duration-150 ${
+              isLanding && activeAnchor === "security"
+                ? "text-[var(--brand)] font-semibold after:absolute after:inset-x-2.5 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-[var(--saffron)]"
+                : "text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--soft)]"
+            }`}
           >
             {t.navSecurity}
           </Link>
@@ -161,7 +193,11 @@ export function Navbar() {
           <Link
             href="/#faq"
             onClick={(e) => handleAnchorClick(e, "faq")}
-            className="min-h-[44px] px-2.5 xl:px-3 py-2 rounded-lg inline-flex items-center text-sm font-medium text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--soft)] transition-colors duration-150"
+            className={`relative min-h-[44px] px-2.5 xl:px-3 py-2 rounded-lg inline-flex items-center text-sm font-medium transition-colors duration-150 ${
+              isLanding && activeAnchor === "faq"
+                ? "text-[var(--brand)] font-semibold after:absolute after:inset-x-2.5 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-[var(--saffron)]"
+                : "text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--soft)]"
+            }`}
           >
             {t.navFaq}
           </Link>
@@ -206,7 +242,7 @@ export function Navbar() {
                     >
                       <span>{item.label}</span>
                       {item.demoBadge ? (
-                        <span className="text-[11px] px-2 py-0.5 rounded-md border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] text-[var(--status-warning-text)] font-bold">
+                        <span className="text-xs px-2 py-0.5 rounded-md border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] text-[var(--status-warning-text)] font-bold">
                           {t.navDemoBadge}
                         </span>
                       ) : null}
@@ -223,28 +259,39 @@ export function Navbar() {
           <Link
             href="/verify"
             aria-current={pathname === "/verify" ? "page" : undefined}
-            className="hidden lg:inline-flex min-h-[44px] px-4 py-2 rounded-full bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-semibold items-center gap-1.5 shadow-[0_2px_3px_rgba(23,66,169,0.2)] transition-colors duration-150"
+            className="hidden lg:inline-flex min-h-[44px] px-4 py-2 rounded-full bg-[var(--brand-cta)] hover:bg-[var(--brand-cta-hover)] active:scale-[0.98] text-white text-sm font-semibold items-center gap-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_2px_6px_rgba(37,99,235,0.25)] transition-all duration-150"
           >
             <ShieldCheckIcon size={17} />
             <span>{t.verifyCta}</span>
           </Link>
 
-          <label htmlFor="header-lang-select" className="sr-only">
-            Language
-          </label>
-          <select
-            id="header-lang-select"
-            value={lang}
-            onChange={(e) => setLang(e.target.value as Lang)}
+          <div
+            role="group"
             aria-label="Choose language"
-            className="min-h-[44px] max-w-[78px] sm:max-w-none rounded-lg border border-[var(--line)] bg-[var(--panel)] text-[var(--ink)] text-xs sm:text-sm px-1.5 sm:px-2.5 py-1.5 cursor-pointer hover:bg-[var(--soft)]"
+            className="inline-flex items-center rounded-xl border border-[var(--line)] bg-[var(--soft)] p-0.5 shrink-0"
           >
-            {LANG_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value} className="bg-[var(--panel)] text-[var(--ink)]">
-                {opt.label}
-              </option>
-            ))}
-          </select>
+            {LANG_OPTIONS.map((opt) => {
+              const active = lang === opt.value;
+              const short = opt.value === "en" ? "EN" : opt.value === "hi" ? "हि" : "म";
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  aria-pressed={active}
+                  aria-label={opt.label}
+                  title={opt.label}
+                  onClick={() => setLang(opt.value)}
+                  className={`min-w-[32px] h-[34px] px-2 rounded-lg text-xs font-bold transition-all cursor-pointer active:scale-95 ${
+                    active
+                      ? "bg-[var(--panel)] text-[var(--ink)] shadow-sm border border-[var(--line-strong)]"
+                      : "text-[var(--muted)] hover:text-[var(--ink)] border border-transparent"
+                  }`}
+                >
+                  {short}
+                </button>
+              );
+            })}
+          </div>
 
           <ThemeToggle />
 
@@ -272,7 +319,7 @@ export function Navbar() {
             href="/verify"
             aria-current={pathname === "/verify" ? "page" : undefined}
             onClick={() => setMobileOpen(false)}
-            className="w-full min-h-[46px] px-5 py-2.5 rounded-full bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-base font-semibold inline-flex items-center justify-center gap-2"
+            className="w-full min-h-[46px] px-5 py-2.5 rounded-full bg-[var(--brand-cta)] hover:bg-[var(--brand-cta-hover)] active:scale-[0.98] text-white text-base font-semibold inline-flex items-center justify-center gap-2 transition-all"
           >
             <ShieldCheckIcon size={18} />
             <span>{t.verifyCta}</span>

@@ -269,6 +269,7 @@ export function PramansetuFlowchart() {
   const { lang } = useLanguage();
   const c = FLOW_COPY[lang] ?? FLOW_COPY.en;
   const [mode, setMode] = useState<FlowMode>("normal");
+  const [activeStage, setActiveStage] = useState<string | null>(null);
   const isTamper = mode === "tamper";
 
   return (
@@ -346,8 +347,11 @@ export function PramansetuFlowchart() {
           </text>
 
           {/* Step 1 */}
-          <g>
-            <rect x="34" y="62" width="190" height="108" rx="12" fill="var(--panel)" stroke={isTamper ? "var(--danger)" : "var(--brand)"} strokeWidth={isTamper ? "2" : "1.75"} />
+          <g
+            onClick={() => setActiveStage(activeStage === "01" ? null : "01")}
+            className="cursor-pointer"
+          >
+            <rect x="34" y="62" width="190" height="108" rx="12" fill="var(--panel)" stroke={activeStage === "01" ? "#F97316" : isTamper ? "var(--danger)" : "var(--brand)"} strokeWidth={activeStage === "01" ? "3" : isTamper ? "2" : "1.75"} />
             <rect x="48" y="76" width="38" height="20" rx="6" fill={isTamper ? "var(--alert)" : "var(--wash)"} />
             <text x="67" y="90" textAnchor="middle" fill={isTamper ? "var(--danger)" : "var(--brand)"} fontSize="10.5" fontWeight="700" fontFamily="monospace">01</text>
             <text x="96" y="90" fill="var(--muted)" fontSize="11" fontWeight="600">{isTamper ? c.step1TagTamper : c.step1TagNormal}</text>
@@ -362,8 +366,11 @@ export function PramansetuFlowchart() {
           </text>
 
           {/* Step 2 */}
-          <g>
-            <rect x="268" y="62" width="202" height="108" rx="12" fill="var(--panel)" stroke="#F97316" strokeWidth="2" />
+          <g
+            onClick={() => setActiveStage(activeStage === "02" ? null : "02")}
+            className="cursor-pointer"
+          >
+            <rect x="268" y="62" width="202" height="108" rx="12" fill="var(--panel)" stroke="#F97316" strokeWidth={activeStage === "02" ? "3.2" : "2"} />
             <rect x="282" y="76" width="38" height="20" rx="6" fill="rgba(249,115,22,0.14)" />
             <text x="301" y="90" textAnchor="middle" fill="#EA580C" fontSize="10.5" fontWeight="700" fontFamily="monospace">02</text>
             <text x="330" y="90" fill="var(--muted)" fontSize="11" fontWeight="600">{c.step2Tag}</text>
@@ -376,8 +383,11 @@ export function PramansetuFlowchart() {
           <text x="490" y="106" textAnchor="middle" fill="var(--muted)" fontSize="9.5" fontWeight="600">STH</text>
 
           {/* Step 3 */}
-          <g>
-            <rect x="514" y="62" width="202" height="108" rx="12" fill="var(--panel)" stroke="var(--brand)" strokeWidth="1.75" />
+          <g
+            onClick={() => setActiveStage(activeStage === "03" ? null : "03")}
+            className="cursor-pointer"
+          >
+            <rect x="514" y="62" width="202" height="108" rx="12" fill="var(--panel)" stroke={activeStage === "03" ? "#F97316" : "var(--brand)"} strokeWidth={activeStage === "03" ? "3" : "1.75"} />
             <rect x="528" y="76" width="38" height="20" rx="6" fill="var(--wash)" />
             <text x="547" y="90" textAnchor="middle" fill="var(--brand)" fontSize="10.5" fontWeight="700" fontFamily="monospace">03</text>
             <text x="576" y="90" fill="var(--muted)" fontSize="11" fontWeight="600">{c.step3Tag}</text>
@@ -390,8 +400,11 @@ export function PramansetuFlowchart() {
           <text x="736" y="106" textAnchor="middle" fill="var(--muted)" fontSize="9.5" fontWeight="600">{c.arrow3}</text>
 
           {/* Step 4 */}
-          <g>
-            <rect x="760" y="62" width="186" height="108" rx="12" fill="var(--panel)" stroke="var(--brand)" strokeWidth="1.75" />
+          <g
+            onClick={() => setActiveStage(activeStage === "04" ? null : "04")}
+            className="cursor-pointer"
+          >
+            <rect x="760" y="62" width="186" height="108" rx="12" fill="var(--panel)" stroke={activeStage === "04" ? "#F97316" : "var(--brand)"} strokeWidth={activeStage === "04" ? "3" : "1.75"} />
             <rect x="774" y="76" width="38" height="20" rx="6" fill="var(--wash)" />
             <text x="793" y="90" textAnchor="middle" fill="var(--brand)" fontSize="10.5" fontWeight="700" fontFamily="monospace">04</text>
             <text x="822" y="90" fill="var(--muted)" fontSize="11" fontWeight="600">{c.step4Tag}</text>
@@ -439,23 +452,36 @@ export function PramansetuFlowchart() {
         </svg>
       </div>
 
-      {/* Stage breakdown cards */}
+      {/* Stage breakdown cards (click to highlight in SVG) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        {c.stages.map((stage) => (
-          <div key={stage.id} className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-4 flex flex-col gap-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[11px] font-bold text-[#EA580C] dark:text-[#FB923C]">
-                {stage.id}
-              </span>
-              <span className="text-[11px] font-semibold text-[var(--muted)]">{stage.actor}</span>
-            </div>
-            <h3 className="text-sm font-bold text-[var(--ink)]">{stage.action}</h3>
-            <p className="text-xs text-[var(--muted)] leading-relaxed flex-1">{stage.detail}</p>
-            <p className="pt-2 mt-1 border-t border-[var(--line)] font-mono text-[10.5px] text-[var(--brand)]">
-              {stage.output}
-            </p>
-          </div>
-        ))}
+        {c.stages.map((stage) => {
+          const isSelected = activeStage === stage.id;
+          return (
+            <button
+              key={stage.id}
+              type="button"
+              aria-pressed={isSelected}
+              onClick={() => setActiveStage(isSelected ? null : stage.id)}
+              className={`text-left rounded-2xl border p-4 flex flex-col gap-1.5 cursor-pointer transition-all active:scale-[0.99] ${
+                isSelected
+                  ? "border-[var(--saffron)] bg-[var(--saffron-soft)]/50 shadow-sm"
+                  : "border-[var(--line)] bg-[var(--panel)] hover:border-[var(--accent-border)]"
+              }`}
+            >
+              <div className="w-full flex items-center justify-between gap-2">
+                <span className="font-mono text-xs font-bold text-[var(--saffron)]">
+                  {stage.id}
+                </span>
+                <span className="text-xs font-semibold text-[var(--muted)]">{stage.actor}</span>
+              </div>
+              <h3 className="text-sm font-bold text-[var(--ink)]">{stage.action}</h3>
+              <p className="text-xs sm:text-[13px] text-[var(--muted)] leading-relaxed flex-1">{stage.detail}</p>
+              <p className="w-full pt-2 mt-1 border-t border-[var(--line)] font-mono text-xs text-[var(--brand)]">
+                {stage.output}
+              </p>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

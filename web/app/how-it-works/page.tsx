@@ -97,7 +97,7 @@ export default function HowItWorksPage() {
             tabIndex={0}
             role="region"
             aria-label="Merkle tree diagram showing a record, its sibling proof path, and the public log head"
-            className="w-full overflow-x-auto rounded-[2px] border border-[var(--line)] ps-offset-shadow bg-[var(--card)] p-4 sm:p-6"
+            className="w-full overflow-x-auto rounded-2xl border border-[var(--line)] ps-offset-shadow bg-[var(--panel)] p-4 sm:p-6"
           >
             <svg
               viewBox="0 0 740 310"
@@ -238,17 +238,17 @@ export default function HowItWorksPage() {
           {GLOSSARY.map((item) => (
             <div
               key={item.term}
-              className="rounded-[2px] border border-[var(--line)] ps-accent-left bg-[var(--card)] p-5 space-y-2"
+              className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-5 sm:p-6 space-y-2 shadow-[var(--shadow-card)]"
             >
-              <dt className="font-serif-heading text-xl font-bold text-[var(--ink)]">{item.term}</dt>
-              <dd className="text-base text-[var(--text-secondary)] leading-[1.6]">{item.plain}</dd>
+              <dt className="text-lg font-bold text-[var(--ink)]">{item.term}</dt>
+              <dd className="text-sm sm:text-base text-[var(--text-secondary)] leading-[1.6]">{item.plain}</dd>
             </div>
           ))}
         </dl>
       </section>
 
       {/* Honest boundary note + CTAs */}
-      <section className="rounded-[2px] border border-[var(--line)] ps-accent-left bg-[var(--card)] p-6 sm:p-8 flex flex-wrap items-center justify-between gap-6">
+      <section className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-6 sm:p-8 flex flex-wrap items-center justify-between gap-6 shadow-[var(--shadow-card)]">
         <div className="space-y-2 prose-measure">
           <h2 className="font-serif-heading text-2xl font-bold text-[var(--ink)]">
             Try verifying a record or exploring the register

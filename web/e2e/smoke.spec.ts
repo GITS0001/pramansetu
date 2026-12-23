@@ -579,7 +579,6 @@ test.describe("Pramansetu browser smoke & accessibility tests", () => {
       "#features",
       "#security",
       "#mobile",
-      "#see-it-work",
       "#faq",
     ]) {
       await expect(page.locator(sectionId)).toBeVisible();
