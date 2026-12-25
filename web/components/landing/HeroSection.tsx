@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useLanguage } from "@/components/LanguageProvider";
 import type { HomeTranslations, Lang } from "@/lib/i18n";
 import { DEMO_VIDEO_URL } from "@/lib/site";
-import { ShieldCheckIcon } from "@/components/ui/Icons";
+import { BridgeMarkIcon, ShieldCheckIcon } from "@/components/ui/Icons";
 import { EyeIcon, LayersIcon, PenToolIcon } from "@/components/ui/Illustrations";
 import { TiltCard } from "./TiltCard";
 
@@ -176,11 +176,12 @@ export function HeroSection({ copy, demoVideoUrl = DEMO_VIDEO_URL }: HeroSection
 
       <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 pt-14 pb-12 sm:pt-20 sm:pb-14">
         <div className="text-center max-w-4xl mx-auto space-y-6">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--panel)] px-3.5 py-1.5 font-mono text-xs font-semibold tracking-[0.08em] text-[var(--muted)] shadow-[var(--shadow-card)]">
-            <span className="size-2 rounded-full bg-[#0d9488]" aria-hidden="true" />
-            {tf.badgeLeft} <span aria-hidden="true">/</span>{" "}
-            <span className="text-[var(--brand)]">{tf.badgeRight}</span>
-          </span>
+          <div className="inline-flex items-center gap-2.5 rounded-full border border-[var(--saffron-border)] bg-[var(--saffron-soft)] pl-2 pr-4 py-1.5 shadow-[var(--shadow-card)]">
+            <BridgeMarkIcon size={24} />
+            <span className="font-display text-sm sm:text-[15px] font-extrabold tracking-[0.12em] text-[var(--ink)]">
+              PRAMAN<span className="text-[var(--saffron)]">SETU</span>
+            </span>
+          </div>
 
           <h1
             id="hero-heading"
@@ -251,7 +252,7 @@ export function HeroSection({ copy, demoVideoUrl = DEMO_VIDEO_URL }: HeroSection
                     <span className="grid size-9 place-items-center rounded-lg border border-[var(--line)] bg-[var(--wash)] text-[var(--brand)]">
                       <Icon size={18} />
                     </span>
-                    <span className="font-mono text-xs text-[var(--muted)] flex items-center gap-1.5">
+                    <span className="font-mono text-xs font-bold text-[var(--saffron)] flex items-center gap-1.5">
                       {meta.step}
                       <span className="text-[var(--brand)] group-hover:translate-x-0.5 transition-transform">
                         →

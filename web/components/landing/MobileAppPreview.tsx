@@ -2,6 +2,8 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useLanguage } from "@/components/LanguageProvider";
+import type { Lang } from "@/lib/i18n";
 import {
   AlertTriangleIcon,
   BridgeMarkIcon,
@@ -58,7 +60,63 @@ const CHECKS = [
  * Interactive Phone UI preview inspired by Figma Make (`code/src/App.tsx`),
  * adapted to Pramansetu's Light & Dark CSS variables and honesty copy rules.
  */
+const MOBILE_OUTER_COPY: Record<
+  Lang,
+  {
+    eyebrow: string;
+    title: string;
+    desc: string;
+    cta: string;
+    tabs: Record<"scan" | "success" | "failure" | "offline" | "history" | "home", string>;
+  }
+> = {
+  en: {
+    eyebrow: "Mobile app preview",
+    title: "Public proof. In your pocket.",
+    desc: "Scan a QR code, inspect each cryptographic check, revisit recent verifications, or test offline mode with a cached log snapshot — all right inside the phone preview.",
+    cta: "Open full verifier →",
+    tabs: {
+      scan: "Scanner",
+      success: "Verified",
+      failure: "Mismatch",
+      offline: "Offline",
+      history: "History",
+      home: "Home",
+    },
+  },
+  hi: {
+    eyebrow: "मोबाइल ऐप प्रीव्यू",
+    title: "सार्वजनिक प्रमाण। आपकी जेब में।",
+    desc: "QR कोड स्कैन करें, हर क्रिप्टोग्राफिक जांच देखें, हाल के सत्यापन देखें या कैश्ड लॉग स्नैपशॉट के साथ ऑफ़लाइन मोड आज़माएँ।",
+    cta: "पूरा वेरिफायर खोलें →",
+    tabs: {
+      scan: "स्कैनर",
+      success: "सत्यापित",
+      failure: "असमेल",
+      offline: "ऑफ़लाइन",
+      history: "इतिहास",
+      home: "होम",
+    },
+  },
+  mr: {
+    eyebrow: "मोबाईल अ‍ॅप प्रीव्ह्यू",
+    title: "सार्वजनिक पुरावा. तुमच्या खिशात.",
+    desc: "QR कोड स्कॅन करा, प्रत्येक क्रिप्टोग्राफिक तपासणी पहा, अलीकडील पडताळण्या पहा किंवा कॅश्ड स्नॅपशॉटसह ऑफलाइन मोड तपासा.",
+    cta: "पूर्ण वेरिफायर उघडा →",
+    tabs: {
+      scan: "स्कॅनर",
+      success: "सत्यापित",
+      failure: "विसंगती",
+      offline: "ऑफलाइन",
+      history: "इतिहास",
+      home: "मुख्य",
+    },
+  },
+};
+
 export function MobileAppPreview() {
+  const { lang: appLang } = useLanguage();
+  const mc = MOBILE_OUTER_COPY[appLang] ?? MOBILE_OUTER_COPY.en;
   const [screen, setScreen] = useState<PhoneScreen>("scan");
   const [lang, setLang] = useState<PhoneLang>("English");
   const [flashlight, setFlashlight] = useState(false);
@@ -110,30 +168,21 @@ export function MobileAppPreview() {
     <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
       {/* Left explanation & screen switcher */}
       <div className="space-y-5">
-        <span className="inline-flex items-center gap-2 rounded-full border border-[#93b7ff80] bg-[var(--wash)] px-3 py-1 text-xs font-bold uppercase tracking-[0.08em] text-[var(--brand)]">
-          <span className="size-1.5 rounded-full bg-[#2563eb]" aria-hidden="true" />
-          Mobile app preview
+        <span className="inline-flex items-center gap-2 rounded-full border border-[var(--saffron-border)] bg-[var(--saffron-soft)] px-3.5 py-1 text-[13px] font-bold uppercase tracking-[0.06em] text-[var(--saffron)]">
+          <span className="size-1.5 rounded-full bg-[var(--saffron)]" aria-hidden="true" />
+          {mc.eyebrow}
         </span>
 
         <h2 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold leading-[1.08] tracking-[-.04em] text-[var(--ink)]">
-          Public proof. In your pocket.
+          {mc.title}
         </h2>
 
         <p className="text-base sm:text-lg leading-7 text-[var(--muted)] prose-measure">
-          Scan a QR code, inspect each cryptographic check, revisit recent verifications, or test offline mode with a cached log snapshot — all right inside the phone preview.
+          {mc.desc}
         </p>
 
         <div className="flex flex-wrap gap-2" role="group" aria-label="Switch phone preview screen">
-          {(
-            [
-              ["scan", "Scanner"],
-              ["success", "Verified"],
-              ["failure", "Mismatch"],
-              ["offline", "Offline"],
-              ["history", "History"],
-              ["home", "Home"],
-            ] as const
-          ).map(([id, label]) => (
+          {(["scan", "success", "failure", "offline", "history", "home"] as const).map((id) => (
             <button
               key={id}
               type="button"
@@ -148,13 +197,13 @@ export function MobileAppPreview() {
                 }
                 setScreen(id);
               }}
-              className={`min-h-[42px] px-4 py-2 rounded-lg border text-sm font-semibold cursor-pointer transition-colors ${
+              className={`min-h-[42px] px-4 py-2 rounded-xl border text-sm font-semibold cursor-pointer transition-all active:scale-[0.98] ${
                 screen === id
-                  ? "border-[#60a5fa] bg-[var(--wash)] text-[var(--brand)]"
+                  ? "border-[var(--accent-border)] bg-[var(--wash)] text-[var(--brand)]"
                   : "border-[var(--line)] bg-[var(--panel)] text-[var(--ink)] hover:bg-[var(--soft)]"
               }`}
             >
-              {label}
+              {mc.tabs[id]}
             </button>
           ))}
         </div>
@@ -165,7 +214,7 @@ export function MobileAppPreview() {
             className="min-h-[46px] px-5 py-2.5 rounded-full bg-[var(--brand-cta)] hover:bg-[var(--brand-cta-hover)] active:scale-[0.98] text-white text-sm sm:text-base font-semibold inline-flex items-center gap-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_2px_6px_rgba(37,99,235,0.25)] transition-all"
           >
             <ShieldCheckIcon size={18} />
-            <span>Open full verifier →</span>
+            <span>{mc.cta}</span>
           </Link>
         </div>
       </div>

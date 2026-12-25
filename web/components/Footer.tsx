@@ -34,7 +34,7 @@ export function Footer() {
             <p className="text-sm text-[var(--muted)] leading-[1.6] prose-measure">
               {t.footerHonesty}
             </p>
-            <p className="text-xs font-semibold text-[var(--brand)]">
+            <p className="text-xs sm:text-[13px] font-semibold text-[var(--saffron)]">
               {lang === "hi"
                 ? "हैकथॉन प्रोटोटाइप, लाइव सरकारी सेवा नहीं।"
                 : lang === "mr"

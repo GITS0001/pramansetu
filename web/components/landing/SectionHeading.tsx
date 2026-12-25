@@ -25,15 +25,15 @@ export function SectionHeading({
     >
       {eyebrow ? (
         <span
-          className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-bold tracking-[0.08em] uppercase ${
+          className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-[13px] font-bold tracking-[0.06em] uppercase ${
             onNavy
               ? "border-white/20 bg-white/10 text-[#bfdbfe]"
-              : "border-[#93b7ff80] bg-[var(--wash)] text-[var(--brand)]"
+              : "border-[var(--saffron-border)] bg-[var(--saffron-soft)] text-[var(--saffron)]"
           }`}
         >
           <span
             aria-hidden="true"
-            className={`size-1.5 rounded-full ${onNavy ? "bg-[#93c5fd]" : "bg-[#2563eb]"}`}
+            className={`size-1.5 rounded-full ${onNavy ? "bg-[#fb923c]" : "bg-[var(--saffron)]"}`}
           />
           {eyebrow}
         </span>

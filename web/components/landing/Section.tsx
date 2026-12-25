@@ -40,8 +40,14 @@ export function Section({
       tabIndex={-1}
       aria-labelledby={ariaLabelledby}
       aria-label={!ariaLabelledby ? ariaLabel : undefined}
-      className={`scroll-mt-20 focus:outline-none ${VARIANT_CLASSES[variant]} ${spacing} ${className}`.trim()}
+      className={`relative scroll-mt-20 focus:outline-none ${VARIANT_CLASSES[variant]} ${spacing} ${className}`.trim()}
     >
+      {variant !== "navy" ? (
+        <div
+          aria-hidden="true"
+          className="ps-page-dots pointer-events-none select-none absolute inset-0 opacity-40"
+        />
+      ) : null}
       {variant === "navy" && merklePattern ? (
         <svg
           aria-hidden="true"

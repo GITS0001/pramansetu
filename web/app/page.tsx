@@ -18,6 +18,8 @@ import {
   SystemArchitectureDiagram,
 } from "@/components/landing";
 import { useLanguage } from "@/components/LanguageProvider";
+import { ShieldCheckIcon, WifiOffIcon } from "@/components/ui/Icons";
+import { LockIcon } from "@/components/ui/Illustrations";
 import { HOME_I18N, LANDING_I18N, type Lang } from "@/lib/i18n";
 import { DEMO_VIDEO_URL } from "@/lib/site";
 
@@ -43,6 +45,10 @@ const PAGE_COPY: Record<
     securityEyebrow: string;
     securityTitle: string;
     securityLead: string;
+    guaranteesEyebrow: string;
+    guaranteesTitle: string;
+    guaranteesLead: string;
+    guarantees: Array<{ title: string; spec: string; body: string; icon: "shield" | "lock" | "wifi" }>;
   }
 > = {
   en: {
@@ -69,6 +75,30 @@ const PAGE_COPY: Record<
     securityTitle: "See what happens when trust is broken.",
     securityLead:
       "Compare synthetic evidence side by side and see which check raises an alert — or launch the live backend attack lab.",
+    guaranteesEyebrow: "Technical design",
+    guaranteesTitle: "Open math. Clear boundaries.",
+    guaranteesLead:
+      "Built on standard public cryptography with zero blockchain overhead — designed so independent auditors can verify everything.",
+    guarantees: [
+      {
+        title: "Tamper-evident proofs",
+        spec: "RFC 9162 · Ed25519",
+        body: "Every record links into an append-only binary Merkle tree with signed checkpoints verified by independent witnesses (w1, w2).",
+        icon: "shield",
+      },
+      {
+        title: "Zero private data on log",
+        spec: "SHA-256 + 16-byte salt",
+        body: "Only salted cryptographic commitments are published. Citizen names, PDFs, and raw record fields never leave the issuing department.",
+        icon: "lock",
+      },
+      {
+        title: "Offline-first citizen check",
+        spec: "SW v21 · @noble/ed25519",
+        body: "After one online visit, citizens can scan QR codes or drop .proof.json files in airplane mode with zero network requests.",
+        icon: "wifi",
+      },
+    ],
   },
   hi: {
     previewEyebrow: "सत्यापन प्रीव्यू",
@@ -93,6 +123,30 @@ const PAGE_COPY: Record<
     securityTitle: "देखें क्या होता है जब छेड़छाड़ होती है।",
     securityLead:
       "सिंथेटिक साक्ष्य की तुलना करें और देखें कौन सी जांच अलर्ट उठाती है — या लाइव अटैक लैब चलाएँ।",
+    guaranteesEyebrow: "तकनीकी आधार",
+    guaranteesTitle: "खुला गणित। स्पष्ट सीमाएँ।",
+    guaranteesLead:
+      "बिना ब्लॉकचेन के मानक सार्वजनिक क्रिप्टोग्राफी पर निर्मित — ताकि स्वतंत्र ऑडिटर हर दावे को खुद जांच सकें।",
+    guarantees: [
+      {
+        title: "छेड़छाड़-पहचान प्रमाण",
+        spec: "RFC 9162 · Ed25519",
+        body: "हर रिकॉर्ड अपेंड-ओनली मर्कल ट्री में जुड़ता है और स्वतंत्र विटनेस (w1, w2) हस्ताक्षरित चेकपॉइंट की पुष्टि करते हैं।",
+        icon: "shield",
+      },
+      {
+        title: "लॉग पर कोई निजी डेटा नहीं",
+        spec: "SHA-256 + 16-byte salt",
+        body: "सार्वजनिक लॉग में केवल सॉल्टेड हैश जाते हैं। नाम, PDF या मूल रिकॉर्ड विवरण विभाग से बाहर नहीं जाते।",
+        icon: "lock",
+      },
+      {
+        title: "ऑफ़लाइन-प्रथम नागरिक जांच",
+        spec: "SW v21 · @noble/ed25519",
+        body: "एक बार खुलने के बाद नागरिक बिना इंटरनेट QR स्कैन या .proof.json फ़ाइल से लोकल जांच कर सकते हैं।",
+        icon: "wifi",
+      },
+    ],
   },
   mr: {
     previewEyebrow: "पडताळणी प्रीव्ह्यू",
@@ -117,6 +171,30 @@ const PAGE_COPY: Record<
     securityTitle: "छेडछाड झाल्यावर काय होते ते पहा.",
     securityLead:
       "सिंथेटिक पुराव्यांची तुलना करा आणि कोणती तपासणी अलर्ट देते ते पहा — किंवा लाइव्ह अटॅक लॅब चालवा.",
+    guaranteesEyebrow: "तांत्रिक आधार",
+    guaranteesTitle: "खुले गणित. स्पष्ट मर्यादा.",
+    guaranteesLead:
+      "ब्लॉकचेनशिवाय मानक सार्वजनिक क्रिप्टोग्राफीवर आधारित — जेणेकरून स्वतंत्र ऑडिटर सर्व काही स्वतः पडताळू शकतील.",
+    guarantees: [
+      {
+        title: "छेडछाड-ओळखणारे पुरावे",
+        spec: "RFC 9162 · Ed25519",
+        body: "प्रत्येक नोंद अपेंड-ओनली मर्कल ट्रीमध्ये जोडली जाते व स्वतंत्र विटनेस (w1, w2) चेकपॉइंट्स पडताळतात.",
+        icon: "shield",
+      },
+      {
+        title: "लॉगवर वैयक्तिक डेटा नाही",
+        spec: "SHA-256 + 16-byte salt",
+        body: "सार्वजनिक लॉगवर फक्त सॉल्टेड हॅश जातात. नावे, PDF किंवा मूळ नोंदी विभागाबाहेर जात नाहीत.",
+        icon: "lock",
+      },
+      {
+        title: "ऑफलाइन-प्रथम तपासणी",
+        spec: "SW v21 · @noble/ed25519",
+        body: "एकदा उघडल्यानंतर नागरिक इंटरनेटशिवाय QR स्कॅन किंवा .proof.json फाइलने लोकल पडताळणी करू शकतात.",
+        icon: "wifi",
+      },
+    ],
   },
 };
 
@@ -182,9 +260,13 @@ export default function LandingPage() {
       <section
         id="trust-strip"
         aria-label="Verified benchmark snapshot"
-        className="border-b border-[var(--line)] bg-[var(--panel)] py-7"
+        className="relative border-b border-[var(--line)] bg-[var(--panel)] py-8"
       >
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-4">
+        <div
+          aria-hidden="true"
+          className="ps-page-dots pointer-events-none select-none absolute inset-0 opacity-35"
+        />
+        <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 space-y-4">
           <p className="flex items-center justify-center gap-2 font-mono text-xs font-semibold tracking-[0.08em] text-[var(--muted)]">
             <span className="size-1.5 rounded-full bg-[var(--saffron)]" aria-hidden="true" />
             {p.benchLabel} <span className="text-[var(--brand)]">{p.benchSub}</span>
@@ -288,7 +370,47 @@ export default function LandingPage() {
         </Reveal>
       </Section>
 
-      {/* 9. FAQ */}
+      {/* 9. Technical Guarantees & Clear Boundaries */}
+      <Section id="guarantees" variant="pale" ariaLabelledby="guarantees-heading">
+        <Reveal className="space-y-8">
+          <SectionHeading
+            id="guarantees-heading"
+            eyebrow={p.guaranteesEyebrow}
+            title={p.guaranteesTitle}
+            lead={p.guaranteesLead}
+            centered
+          />
+          <div className="grid gap-5 md:grid-cols-3">
+            {p.guarantees.map((g) => {
+              const Icon =
+                g.icon === "shield"
+                  ? ShieldCheckIcon
+                  : g.icon === "lock"
+                    ? LockIcon
+                    : WifiOffIcon;
+              return (
+                <article
+                  key={g.title}
+                  className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-6 space-y-3 shadow-[var(--shadow-card)] hover:border-[var(--saffron-border)] transition-colors"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="grid size-10 place-items-center rounded-xl border border-[var(--saffron-border)] bg-[var(--saffron-soft)] text-[var(--saffron)]">
+                      <Icon size={20} />
+                    </span>
+                    <span className="font-mono text-xs font-semibold text-[var(--brand)] bg-[var(--wash)] px-2.5 py-1 rounded-md">
+                      {g.spec}
+                    </span>
+                  </div>
+                  <h3 className="text-lg font-bold text-[var(--ink)]">{g.title}</h3>
+                  <p className="text-sm sm:text-[15px] leading-6 text-[var(--muted)]">{g.body}</p>
+                </article>
+              );
+            })}
+          </div>
+        </Reveal>
+      </Section>
+
+      {/* 10. FAQ */}
       <Section id="faq" variant="white" ariaLabelledby="faq-heading">
         <Reveal className="space-y-8">
           <SectionHeading
