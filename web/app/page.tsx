@@ -223,7 +223,7 @@ export default function LandingPage() {
   }, []);
 
   return (
-    <div>
+    <div className="overflow-x-clip">
       {/* 1. Hero + 4-stage Trust Flow */}
       <HeroSection copy={t} demoVideoUrl={DEMO_VIDEO_URL} />
 

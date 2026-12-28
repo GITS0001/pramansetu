@@ -74,6 +74,7 @@ test.describe("Pramansetu browser smoke & accessibility tests", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     await page.getByRole("button", { name: "Switch to dark theme" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await page.waitForTimeout(250);
 
     // Scroll down to trigger translucent frosted-glass sticky header and run axe in scrolled state
     await page.evaluate(() => window.scrollTo(0, 420));
@@ -413,12 +414,15 @@ test.describe("Pramansetu browser smoke & accessibility tests", () => {
     await page.setViewportSize({ width: 360, height: 800 });
     for (const route of ["/", "/verify", "/department"]) {
       await page.goto(route, { waitUntil: "networkidle" });
-      for (const lang of ["hi", "mr"]) {
-        await page.getByLabel("Choose language").selectOption(lang);
+      for (const langLabel of ["हिन्दी", "मराठी"]) {
+        await page
+          .getByLabel("Choose language")
+          .getByRole("button", { name: new RegExp(langLabel) })
+          .click();
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
         );
-        expect(overflow, `Overflow on ${route} in ${lang} at 360px`).toBe(false);
+        expect(overflow, `Overflow on ${route} in ${langLabel} at 360px`).toBe(false);
       }
     }
   });
@@ -429,8 +433,15 @@ test.describe("Pramansetu browser smoke & accessibility tests", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/", { waitUntil: "networkidle" });
 
-    for (const lang of ["en", "hi", "mr"] as const) {
-      await page.getByLabel("Choose language").selectOption(lang);
+    for (const [lang, langLabel] of [
+      ["en", "English"],
+      ["hi", "हिन्दी"],
+      ["mr", "मराठी"],
+    ] as const) {
+      await page
+        .getByLabel("Choose language")
+        .getByRole("button", { name: new RegExp(langLabel) })
+        .click();
       await expectNoSevereAxeViolations(page, `/ (${lang})`);
 
       for (const width of [360, 768, 1280, 1920]) {

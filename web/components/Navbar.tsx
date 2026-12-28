@@ -141,7 +141,7 @@ export function Navbar() {
         style={{ transform: "scaleX(var(--p, 0))" }}
       />
 
-      <div className="max-w-[1200px] mx-auto px-3 sm:px-6 h-[70px] flex items-center justify-between gap-2">
+      <div className="max-w-[1200px] mx-auto px-2.5 sm:px-6 h-[70px] flex items-center justify-between gap-1.5 sm:gap-2">
         <Link
           href="/"
           className="flex items-center gap-2.5 min-w-0 min-h-[44px] rounded-lg pr-1 text-[var(--ink)] no-underline"
@@ -255,7 +255,7 @@ export function Navbar() {
         </nav>
 
         {/* Right controls */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           <Link
             href="/verify"
             aria-current={pathname === "/verify" ? "page" : undefined}
@@ -278,16 +278,16 @@ export function Navbar() {
                   key={opt.value}
                   type="button"
                   aria-pressed={active}
-                  aria-label={opt.label}
                   title={opt.label}
                   onClick={() => setLang(opt.value)}
-                  className={`min-w-[32px] h-[34px] px-2 rounded-lg text-xs font-bold transition-all cursor-pointer active:scale-95 ${
+                  className={`min-w-[28px] sm:min-w-[32px] h-[34px] px-1.5 sm:px-2 rounded-lg text-xs font-bold transition-all cursor-pointer active:scale-95 ${
                     active
                       ? "bg-[var(--panel)] text-[var(--ink)] shadow-sm border border-[var(--line-strong)]"
                       : "text-[var(--muted)] hover:text-[var(--ink)] border border-transparent"
                   }`}
                 >
                   {short}
+                  <span className="sr-only"> — {opt.label}</span>
                 </button>
               );
             })}

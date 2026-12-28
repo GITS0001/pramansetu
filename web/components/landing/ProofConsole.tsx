@@ -169,7 +169,7 @@ export function ProofConsole() {
       <TiltCard maxTilt={3.2} className="rounded-2xl">
       <div className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] overflow-hidden shadow-[var(--shadow-offset)]">
         {/* Crisp civic console header (no generic macOS traffic-light dots) */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] bg-[var(--page)]/70 px-4 py-3 sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] bg-[var(--page)] px-4 py-3 sm:px-5">
           <div className="flex items-center gap-2.5 text-sm font-semibold text-[var(--ink)]">
             <span
               className="grid size-6 place-items-center rounded-md bg-[var(--saffron-soft)] border border-[var(--saffron-border)] text-[var(--saffron)]"

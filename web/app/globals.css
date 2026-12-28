@@ -16,7 +16,7 @@
   --brand: #1d56cd;
   --brand-cta: #2563eb;
   --brand-cta-hover: #1d4ed8;
-  --saffron: #ea580c;
+  --saffron: #c2410c;
   --saffron-soft: #fff7ed;
   --saffron-border: #fdba74;
   --wash: #edf4ff;
@@ -137,8 +137,8 @@
     --line: rgba(255, 255, 255, 0.10);
     --line-strong: rgba(255, 255, 255, 0.20);
     --brand: #60a5fa;
-    --brand-cta: #3b82f6;
-    --brand-cta-hover: #2563eb;
+    --brand-cta: #2563eb;
+    --brand-cta-hover: #1d4ed8;
     --saffron: #fb923c;
     --saffron-soft: rgba(249, 115, 22, 0.14);
     --saffron-border: rgba(251, 146, 60, 0.36);
@@ -204,8 +204,8 @@
   --line: rgba(255, 255, 255, 0.10);
   --line-strong: rgba(255, 255, 255, 0.20);
   --brand: #60a5fa;
-  --brand-cta: #3b82f6;
-  --brand-cta-hover: #2563eb;
+  --brand-cta: #2563eb;
+  --brand-cta-hover: #1d4ed8;
   --saffron: #fb923c;
   --saffron-soft: rgba(249, 115, 22, 0.14);
   --saffron-border: rgba(251, 146, 60, 0.36);

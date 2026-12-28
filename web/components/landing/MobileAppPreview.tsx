@@ -219,7 +219,7 @@ export function MobileAppPreview() {
         </div>
       </div>
 
-      <div className="relative flex justify-center">
+      <div className="relative flex justify-center overflow-x-clip">
         <div
           aria-hidden="true"
           className="ps-glow-breathe pointer-events-none absolute -inset-4 -z-10 rounded-[48px] bg-[var(--brand-cta)]/14 blur-3xl"

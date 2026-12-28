@@ -313,7 +313,7 @@ export function SecuritySimulator() {
 
   return (
     <div className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] overflow-hidden shadow-[var(--shadow-offset)]">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] bg-[var(--page)]/40 px-5 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] bg-[var(--page)] px-5 py-3.5">
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="flex items-center gap-2 font-semibold text-[var(--ink)]">
             <AlertTriangleIcon size={18} className="text-[var(--saffron)]" />
@@ -339,7 +339,7 @@ export function SecuritySimulator() {
       <div
         role="group"
         aria-label="Simulated attack scenarios"
-        className="flex flex-wrap gap-2 border-b border-[var(--line)] p-4 sm:px-5 bg-[var(--page)]/60"
+        className="flex flex-wrap gap-2 border-b border-[var(--line)] p-4 sm:px-5 bg-[var(--page)]"
       >
         {c.scenarios.map((s, i) => (
           <button

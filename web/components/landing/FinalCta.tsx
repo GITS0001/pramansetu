@@ -109,7 +109,7 @@ export function FinalCta() {
           <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-stretch gap-3 lg:min-w-[240px]">
             <Link
               href="/verify"
-              className="min-h-[50px] px-6 py-3 rounded-full bg-[#f97316] hover:bg-[#ea580c] active:scale-[0.98] text-white text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 shadow-[0_8px_24px_-8px_rgba(249,115,22,0.55)] transition-all"
+              className="min-h-[50px] px-6 py-3 rounded-full bg-[#c2410c] hover:bg-[#9a3412] active:scale-[0.98] text-white text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 shadow-[0_8px_24px_-8px_rgba(194,65,12,0.55)] transition-all"
             >
               <ShieldCheckIcon size={18} />
               <span>{c.verify}</span>
