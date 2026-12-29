@@ -6,8 +6,8 @@
 
 [![CI](https://github.com/GITS0001/pramansetu/actions/workflows/ci.yml/badge.svg)](https://github.com/GITS0001/pramansetu/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Python 3.11+ | CI 3.11 | Tested 3.14.6](https://img.shields.io/badge/Python-3.11%2B%20%7C%20CI%203.11%20%7C%20Tested%203.14.6-131A2E.svg)](pyproject.toml)
-[![Node CI 22 | Tested 24.19.0](https://img.shields.io/badge/Node-CI%2022%20%7C%20Tested%2024.19.0-1F8A3B.svg)](web/package.json)
+[![Python 3.11+ | CI 3.11, 3.14 | Tested 3.14.6](https://img.shields.io/badge/Python-3.11%2B%20%7C%20CI%203.11%2C%203.14%20%7C%20Tested%203.14.6-131A2E.svg)](pyproject.toml)
+[![Node CI 22, 24 | Tested 24.19.0](https://img.shields.io/badge/Node-CI%2022%2C%2024%20%7C%20Tested%2024.19.0-1F8A3B.svg)](web/package.json)
 [![Synthetic Data Only](https://img.shields.io/badge/Data-Synthetic%20Only-C9A227.svg)](docs/THREAT_MODEL.md)
 
 ## What it is
@@ -97,7 +97,7 @@ make reset                           # wipe demo DB state and re-verify 0 open a
 
 ### Path B: No-Docker (Local Python venv + SQLite)
 
-**Prerequisites:** Python 3.11+ (tested on `3.14.6`), Node.js 20+ (tested on `v24.19.0`).
+**Prerequisites:** Python 3.11+ (tested on `3.14.6`), Node.js 22+ (tested on `v24.19.0`).
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
@@ -127,7 +127,7 @@ To run services locally on SQLite (run each service with its own isolated `KEYS_
 | Port `5432` or `3000` already in use | Local Postgres or dev server bound to port | `docker-compose.yml` maps Postgres to `5433:5432`; stop conflicting process on `3000`–`8006` |
 | Missing keys / signature mismatch | Skipped `init_setup.py` or passed parent `keys/` dir | Run `scripts/init_setup.py`; mount/point each service to its own `keys/<service>` subfolder |
 | `Cannot connect to the Docker daemon` | Docker Desktop is stopped | Start Docker Desktop (`open -a Docker` on macOS) or use Path B |
-| Wrong Node/Python version | Older system runtime | Use Python `3.11+` and Node `20+` (`22` matches CI) |
+| Wrong Node/Python version | Older system runtime | Use Python `3.11+` and Node `22+` (`22` & `24` match CI) |
 | Trust bundle missing on `/verify` | `web/public/trust.json` not exported | Run `python scripts/export_trust_bundle.py` with the log running |
 
 ## Run the demo
