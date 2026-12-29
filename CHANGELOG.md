@@ -19,4 +19,4 @@ Prototype built for **Incursion 2027 (Glass Wall track, GW-4: "Bharat Trust Log:
 - **Demo witness independence:** Demo witnesses `w1` and `w2` are operated by the same team in one Compose stack; production deployment requires independent operators.
 - **Pre-revocation key compromise & pre-observation tampering:** A stolen department key can issue validly signed records until a `key_revoke` entry is logged; tampering before any monitor/witness observes the log cannot be detected.
 - **Translations:** Hindi and Marathi UI strings are drafts requiring native-speaker review.
-- **Docker Compose end-to-end:** Not yet verified end-to-end by the authors on Docker (all Python/FastAPI integration tests and Next.js + Playwright/axe tests were verified locally on macOS).
+- **Docker Compose end-to-end:** See the single status line in [README.md](README.md#path-a-docker-compose-postgresql).

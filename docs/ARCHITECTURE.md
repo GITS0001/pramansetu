@@ -37,7 +37,7 @@ flowchart LR
 
 | Service | Host Port | Database & User | Private Key Mount | Public Key Source |
 | --- | --- | --- | --- | --- |
-| `postgres` | `5432` | `log_db`, `dept_db`, `monitor_db`, `w1_db`, `w2_db` | *(none)* | *(none)* |
+| `postgres` | `5433` -> `5432` | `log_db`, `dept_db`, `monitor_db`, `w1_db`, `w2_db` | *(none)* | *(none)* |
 | `log` | `8001` | `log_db` (`log_user`) | `./keys/log:/app/keys` | `./pubkeys:/app/pubkeys:ro` |
 | `registrar-init` | *(one-shot)* | *(none)* | `./registrar_keys:ro`, `./keys/departments` | `./pubkeys:/app/pubkeys` |
 | `departments` | `8002` | `dept_db` (`dept_user`) | `./keys/departments:/app/keys` | `./pubkeys:/app/pubkeys:ro` |
