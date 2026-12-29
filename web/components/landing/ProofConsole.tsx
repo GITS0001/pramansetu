@@ -152,13 +152,14 @@ export function ProofConsole() {
   const { lang } = useLanguage();
   const c = CONSOLE_COPY[lang] ?? CONSOLE_COPY.en;
   const [step, setStep] = useState(0);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (paused || typeof window === "undefined") return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => setStep((s) => (s + 1) % 4), 2400);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [paused]);
 
   return (
     <div className="relative isolate">
@@ -182,9 +183,20 @@ export function ProofConsole() {
               {c.stepOf(step + 1)}
             </span>
           </div>
-          <span className="rounded-md border border-[var(--line)] bg-[var(--panel)] px-2.5 py-0.5 font-mono text-xs font-semibold text-[var(--muted)]">
-            {c.badge}
-          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPaused((p) => !p)}
+              aria-pressed={paused}
+              aria-label={paused ? "Play pipeline preview" : "Pause pipeline preview"}
+              className="rounded-md border border-[var(--line)] bg-[var(--panel)] px-2.5 py-0.5 font-mono text-xs font-semibold text-[var(--ink)] hover:bg-[var(--soft)] cursor-pointer transition-colors"
+            >
+              {paused ? "Play" : "Pause"}
+            </button>
+            <span className="rounded-md border border-[var(--line)] bg-[var(--panel)] px-2.5 py-0.5 font-mono text-xs font-semibold text-[var(--muted)]">
+              {c.badge}
+            </span>
+          </div>
         </div>
 
         <div className="grid gap-4 p-4 sm:grid-cols-[1.15fr_1fr] sm:p-5">

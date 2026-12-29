@@ -114,10 +114,16 @@ export default function LogExplorerPage() {
             <h2 className="font-serif-heading text-xl font-bold text-[var(--ink)]">
               Current Signed Log Head
             </h2>
-            <p className="text-xs text-[var(--muted)]">
-              {head?.source === "live"
-                ? "Connected to running local Trust Log service"
-                : "Showing deterministic sample register snapshot (synthetic data)"}
+            <p className="text-xs sm:text-[13px] mt-1">
+              {head?.source === "live" ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--safe-border)] bg-[var(--safe)] px-2.5 py-0.5 font-semibold text-[var(--good)]">
+                  Connected to live Trust Log service
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--saffron-border)] bg-[var(--saffron-soft)] px-2.5 py-0.5 font-semibold text-[var(--saffron)]">
+                  Showing sample data (synthetic offline snapshot)
+                </span>
+              )}
             </p>
           </div>
           <Stamp label="LOGGED" />

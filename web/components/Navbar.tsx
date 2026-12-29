@@ -95,6 +95,15 @@ export function Navbar() {
   }, [isLanding]);
 
   useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
+
+  useEffect(() => {
     if (!workspacesOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setWorkspacesOpen(false);
@@ -286,7 +295,7 @@ export function Navbar() {
                       : "text-[var(--muted)] hover:text-[var(--ink)] border border-transparent"
                   }`}
                 >
-                  {short}
+                  <span lang={opt.value}>{short}</span>
                   <span className="sr-only"> — {opt.label}</span>
                 </button>
               );

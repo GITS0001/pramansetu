@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { LanguageProvider } from "@/components/LanguageProvider";
@@ -32,10 +32,23 @@ const jetbrainsMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "PramanSetu — Bharat Trust Log",
+  title: {
+    default: "Pramansetu — Bharat Trust Log",
+    template: "%s | Pramansetu",
+  },
   description:
-    "Every government record, provably unchanged. Public append-only transparency log and offline verifier.",
+    "Don't just trust government records. Verify them. Public append-only transparency log prototype and offline browser verifier.",
 };
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5f8fc" },
+    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+  ],
+};
+
+// Runs synchronously before first paint to prevent dark-theme and language flash (FOUC).
+const THEME_AND_LANG_INIT = `(function(){try{var t=localStorage.getItem("pramansetu-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;var l=localStorage.getItem("pramansetu_lang");if(l==="en"||l==="hi"||l==="mr"){document.documentElement.lang=l;}}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -45,6 +58,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
       className={`${plusJakartaSans.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_AND_LANG_INIT }} />
+      </head>
       <body className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--ink)] font-sans antialiased">
         <ThemeProvider>
           <LanguageProvider>
