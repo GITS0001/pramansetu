@@ -244,9 +244,11 @@ def main() -> int:
 
             res = _post_json(client, f"{atk_url}{path}", json=body, headers=demo_hdr)
             if expect_blocked:
-                if not res.get("blocked") and res.get("status") != "blocked" and "reject" not in str(res).lower() and "403" not in str(res) and "400" not in str(res):
+                sc = (res.get("affected") or {}).get("status_code", 0)
+                notes = str(res.get("notes", "")).lower()
+                if not (sc >= 400 or "blocked" in notes or "reject" in notes or res.get("blocked")):
                     _fail("5-attacks", f"{label} did not report rejection: {res}")
-                seen_summary.append(f"{label}=rejected")
+                seen_summary.append(f"{label}=blocked(HTTP {sc})")
                 continue
 
             poll = _post_json(client, f"{mon_url}/monitor/poll", headers=mon_hdr)

@@ -16,4 +16,4 @@ Manual steps to run before submitting **Pramansetu** (Incursion 2027 · GW-4).
 - [ ] Re-run `make submit-check` and confirm **`0 failure(s), 0 warning(s)`**
 - [ ] Open the repo URL, `docs/JUDGING_GUIDE.md`, and demo video link in a private/incognito window to confirm cold-open accessibility
 - [ ] *(Optional)* Once you run Docker Compose end-to-end yourself, update the single `<!-- DOCKER_STATUS -->` line in `README.md`
-- [ ] Review [PROTOTYPE_STATUS.md](PROTOTYPE_STATUS.md) — in particular, the note about `attacks/service.py:reset_demo()` not clearing witness DBs (`w1.db`, `w2.db`) when witnesses are running
+- [x] Witness reset fix (`cacc801`) and 7-stage `scripts/e2e_local.py` smoke test verified (2026-12-29)
