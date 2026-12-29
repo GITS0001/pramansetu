@@ -58,13 +58,13 @@ flowchart LR
 
 ## Screenshots
 
-> Screenshots below were captured prior to the latest UI refresh and are kept under `docs/screenshots/after/` for quick cold-open browsing (all under 300 KB).
+> Fresh screenshots captured directly from the latest build (`main`, light & obsidian dark themes, `1280×800`).
 
-| Home (`/`) | Offline Verifier — Verified (`/verify`) | Offline Verifier — Caveat (`/verify`) |
+| Home — Light Theme (`/`) | Home — Dark Theme (`/`) | Interactive Flowchart (`/how-it-works`) |
 | --- | --- | --- |
-| ![Home page](docs/screenshots/after/home-1280.jpg) | ![Verified state](docs/screenshots/after/verify-verified-1280.jpg) | ![Caveat state](docs/screenshots/after/verify-caveat-1280.jpg) |
-| **Department QR (`/department`)** | **Auditor Monitor (`/monitor`)** | **Attack Mode (`/attack`)** |
-| ![Department QR](docs/screenshots/after/department-1280.jpg) | ![Monitor dashboard](docs/screenshots/after/monitor-1280.jpg) | ![Attack mode](docs/screenshots/after/attack-1280.jpg) |
+| ![Home page light theme](docs/screenshots/after/home-1280.jpg) | ![Home page dark theme](docs/screenshots/after/home-dark-1280.jpg) | ![Interactive flowchart](docs/screenshots/after/how-it-works-1280.jpg) |
+| **Log Explorer (`/log`)** | **Offline Verifier (`/verify`)** | **Monitor Dashboard (`/monitor`)** |
+| ![Log explorer](docs/screenshots/after/log-1280.jpg) | ![Offline verifier](docs/screenshots/after/verify-1280.jpg) | ![Monitor dashboard](docs/screenshots/after/monitor-1280.jpg) |
 
 ## Quick start
 
@@ -188,7 +188,25 @@ See [TOOLS_USED.md](TOOLS_USED.md) for the disclosure of AI assistants and libra
 
 ## Documentation index
 
-See [docs/README.md](docs/README.md) — highlights: [JUDGING_GUIDE.md](docs/JUDGING_GUIDE.md) · [ARCHITECTURE.md](docs/ARCHITECTURE.md) · [FORMATS.md](docs/FORMATS.md) · [THREAT_MODEL.md](docs/THREAT_MODEL.md) · [EVALUATION.md](docs/EVALUATION.md) · [BENCHMARK.md](docs/BENCHMARK.md) · [DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) · [QA_CHECKLIST.md](docs/QA_CHECKLIST.md) · [UI_GUIDE.md](docs/UI_GUIDE.md).
+Full index: [docs/README.md](docs/README.md).
+
+| Document | Category | Summary |
+| --- | --- | --- |
+| [docs/SPEC.md](docs/SPEC.md) | **SRS / Spec** | Software Requirements & System Specification pointer covering normative formats, architecture, and threat boundaries |
+| [docs/JUDGING_GUIDE.md](docs/JUDGING_GUIDE.md) | **Judging** | Round 2 evaluation criteria mapped to exact files, cited numbers, 5-minute tour, and honest caveats |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | **Architecture** | Services, ports, isolated databases, key-custody table, Mermaid topology, and lifecycle flowchart |
+| [docs/FORMATS.md](docs/FORMATS.md) | **Protocol** | Frozen canonical JSON, salted SHA-256 commitments, RFC 6962 / 9162 Merkle proofs, `PSP1:` QR, and alert schemas |
+| [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) | **Security** | Attacker capabilities, trust assumptions, detected anomalies, key-lifecycle limits, and non-guarantees |
+| [docs/EVALUATION.md](docs/EVALUATION.md) | **Evaluation** | Attack-detection matrix (`15` rows, `20` fresh runs each, in-process ASGI + SQLite) |
+| [docs/BENCHMARK.md](docs/BENCHMARK.md) | **Scalability** | Measured `100,000`-entry Merkle, Python/TS verification, and live `POST /log/append` latency |
+| [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | **Demo** | 4-minute walkthrough across `/`, `/department`, `/verify`, `/attack`, `/monitor`, and `/tree` |
+| [docs/QA_CHECKLIST.md](docs/QA_CHECKLIST.md) | **QA** | Automated Playwright/`axe-core` commands plus manual offline, print, and responsive checks |
+| [docs/UI_GUIDE.md](docs/UI_GUIDE.md) | **Design & UX** | Design tokens, component library, plain-language honesty copy rules, and WCAG 2.2 AA standards |
+| [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) | **Release** | Manual checklist for tagging, checking GitHub Actions, demo video link, and public submission |
+| [TOOLS_USED.md](TOOLS_USED.md) | **Disclosure** | AI tools and verified Python/Web/testing libraries used across the project |
+| [SECURITY.md](SECURITY.md) | **Policy** | Synthetic-data/demo-key scope and private vulnerability reporting instructions |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | **Process** | Setup, `make test` pipeline, coding conventions, and commit guidelines |
+| [CHANGELOG.md](CHANGELOG.md) | **History** | Honest `v1.0-submission` release notes and known prototype limitations |
 
 ## Team and event
 

@@ -12,4 +12,4 @@
 | [QA_CHECKLIST.md](QA_CHECKLIST.md) | Automated Playwright/axe commands and manual browser, offline, print, responsive, and external-link checks. |
 | [UI_GUIDE.md](UI_GUIDE.md) | Design tokens, reusable component library, plain-language copy rules, and WCAG 2.2 AA accessibility rules. |
 | [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) | Short manual checklist for merging, tagging, verifying CI, publishing the release, and adding the demo video link. |
-| [SPEC.md](SPEC.md) | High-level specification overview linking to the frozen formats, architecture, and threat model. |
+| [SPEC.md](SPEC.md) | SRS / System Specification pointer linking to frozen formats, architecture, and threat model. |
