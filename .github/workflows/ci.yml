@@ -2,19 +2,23 @@ name: CI
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, submission-docs ]
   pull_request:
     branches: [ main, master ]
 
 jobs:
   python:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.14"]
     steps:
       - uses: actions/checkout@v4
-      - name: Set up Python
+      - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: ${{ matrix.python-version }}
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
@@ -23,20 +27,26 @@ jobs:
         run: python scripts/check_compose_isolation.py
       - name: Check docs relative links and exact case
         run: python scripts/check_docs_links.py
+      - name: Check submission readiness
+        run: python scripts/check_submission_ready.py
       - name: Run pytest
         run: pytest -q
 
   web:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ["22", "24"]
     defaults:
       run:
         working-directory: web
     steps:
       - uses: actions/checkout@v4
-      - name: Set up Node.js
+      - name: Set up Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: ${{ matrix.node-version }}
           cache: "npm"
           cache-dependency-path: web/package-lock.json
       - name: Install dependencies

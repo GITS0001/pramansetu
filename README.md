@@ -70,7 +70,8 @@ flowchart LR
 
 **Ports:** Web `3000` · Log `8001` · Departments `8002` · Monitor `8003` · Demo Attacks `8004` · Witnesses `8005`, `8006` · Docker Postgres host port `5433` → container `5432`.
 
-**Tested environments:** Authors tested locally on macOS (`Darwin 27.2.0`, arm64) with **Python `3.14.6`** and **Node.js `v24.19.0`**. `pyproject.toml` declares `>=3.11`; `.github/workflows/ci.yml` targets **Python `3.11`** and **Node.js `22`** (CI run not executed from this session).
+**Tested on:** macOS (`Darwin 27.2.0`, arm64) with **Python `3.14.6`** and **Node.js `v24.19.0`**.  
+**CI:** `.github/workflows/ci.yml` runs a matrix of **Python `3.11` & `3.14`** (`check_compose_isolation.py`, `check_docs_links.py`, `check_submission_ready.py`, `pytest`) and **Node.js `22` & `24`** (`npm ci`, `vitest`, `typecheck`, `lint`, `next build`). Playwright E2E is run locally rather than in CI because `/department` QR tests require a live backend. *(CI run itself has not been executed from this session.)*
 
 ### Path A: Docker Compose (PostgreSQL)
 
