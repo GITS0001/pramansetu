@@ -289,10 +289,10 @@ export function PramansetuFlowchart() {
             role="tab"
             aria-selected={!isTamper}
             onClick={() => setMode("normal")}
-            className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer ${
+            className={`h-9 px-3.5 text-xs sm:text-sm font-semibold rounded-lg transition-all duration-150 active:scale-[0.97] cursor-pointer ${
               !isTamper
-                ? "bg-[var(--panel)] text-[var(--ink)] shadow-sm border border-[var(--line)]"
-                : "text-[var(--muted)] hover:text-[var(--ink)]"
+                ? "bg-[var(--brand-cta)] text-white shadow-sm"
+                : "text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--panel)]/70"
             }`}
           >
             {c.normalTab}
@@ -302,10 +302,10 @@ export function PramansetuFlowchart() {
             role="tab"
             aria-selected={isTamper}
             onClick={() => setMode("tamper")}
-            className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer ${
+            className={`h-9 px-3.5 text-xs sm:text-sm font-semibold rounded-lg transition-all duration-150 active:scale-[0.97] cursor-pointer ${
               isTamper
-                ? "bg-[var(--alert)] text-[var(--danger)] shadow-sm border border-[var(--alert-border)]"
-                : "text-[var(--muted)] hover:text-[var(--ink)]"
+                ? "bg-[#b91c1c] text-white shadow-sm"
+                : "text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--panel)]/70"
             }`}
           >
             {c.tamperTab}
@@ -318,7 +318,7 @@ export function PramansetuFlowchart() {
         tabIndex={0}
         role="region"
         aria-label={`Pramansetu flowchart in ${isTamper ? "tamper detection" : "normal"} mode`}
-        className="w-full overflow-x-auto rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-4 sm:p-6 shadow-[var(--shadow-card)]"
+        className="w-full overflow-x-auto rounded-xl border border-[var(--line)] bg-[var(--panel)] p-4 sm:p-6 shadow-[var(--shadow-card)]"
       >
         <svg
           viewBox="0 0 980 390"
@@ -462,10 +462,10 @@ export function PramansetuFlowchart() {
               type="button"
               aria-pressed={isSelected}
               onClick={() => setActiveStage(isSelected ? null : stage.id)}
-              className={`text-left rounded-2xl border p-4 flex flex-col gap-1.5 cursor-pointer transition-all active:scale-[0.99] ${
+              className={`text-left rounded-xl border p-4 flex flex-col gap-1.5 cursor-pointer transition-all duration-150 active:scale-[0.98] ${
                 isSelected
-                  ? "border-[var(--saffron)] bg-[var(--saffron-soft)]/50 shadow-sm"
-                  : "border-[var(--line)] bg-[var(--panel)] hover:border-[var(--accent-border)]"
+                  ? "border-2 border-[var(--brand-cta)] bg-[var(--wash)] shadow-sm"
+                  : "border-[var(--line)] bg-[var(--panel)] hover:border-[var(--line-strong)]"
               }`}
             >
               <div className="w-full flex items-center justify-between gap-2">

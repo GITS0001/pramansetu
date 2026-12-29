@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import hmac
+import os
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -91,6 +92,17 @@ def create_witness_app(
     @app.get("/witness/evidence")
     def evidence() -> dict[str, Any]:
         return {"witness_id": cfg.witness_id, "evidence": svc.get_evidence()}
+
+    @app.post("/demo/reset")
+    def demo_reset(authorization: str | None = Header(default=None)) -> dict[str, Any]:
+        demo_mode = os.environ.get("DEMO_MODE", "").strip().lower() == "true"
+        demo_token = os.environ.get("DEMO_TOKEN", "").strip()
+        if not demo_mode or not demo_token or not authorization or not authorization.startswith("Bearer "):
+            raise HTTPException(status_code=403, detail="DEMO_MODE=true and valid DEMO_TOKEN required")
+        token = authorization[len("Bearer "):]
+        if not hmac.compare_digest(token, demo_token):
+            raise HTTPException(status_code=403, detail="Invalid demo token")
+        return svc.reset_state()
 
     return app
 

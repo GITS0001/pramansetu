@@ -88,8 +88,8 @@ export const STACK_CHIPS = [
 export const VERIFIED_FIGURES = {
   rtiBacklog2025: {
     id: "rtiBacklog2025",
-    exactMatchInDoc: "4.13 lakh pending appeals and complaints on 30 June 2025",
-    displayValue: "4.13 lakh pending appeals and complaints on 30 June 2025",
+    exactMatchInDoc: "4.13 lakh pending RTI appeals and complaints on 30 June 2025",
+    displayValue: "4.13 lakh pending RTI appeals and complaints on 30 June 2025",
     sourceFile: "README.md",
   },
   rtiBacklog2026: {

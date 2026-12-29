@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import httpx
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from pramansetu_core.checkpoint import create_cosignature, verify_checkpoint
@@ -237,3 +237,11 @@ class WitnessService:
                 }
                 for r in rows
             ]
+
+    def reset_state(self) -> dict[str, Any]:
+        """Demo-only: clear stored witness checkpoints and evidence while keeping the keypair."""
+        with self._lock, self.session_factory() as session:
+            session.execute(delete(WitnessCheckpointRow))
+            session.execute(delete(WitnessEvidenceRow))
+            session.commit()
+        return {"status": "reset", "witness_id": self.settings.witness_id}

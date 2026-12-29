@@ -7,7 +7,11 @@
 import { NextResponse } from "next/server";
 
 export const LOG_URL = (process.env.LOG_URL || "http://localhost:8001").replace(/\/$/, "");
-export const DEPT_URL = (process.env.DEPT_URL || "http://localhost:8002").replace(/\/$/, "");
+export const DEPT_URL = (
+  process.env.DEPT_URL ||
+  process.env.DEPARTMENTS_URL ||
+  "http://localhost:8002"
+).replace(/\/$/, "");
 export const MONITOR_URL = (process.env.MONITOR_URL || "http://localhost:8003").replace(/\/$/, "");
 export const ATTACKS_URL = (process.env.ATTACKS_URL || "http://localhost:8004").replace(/\/$/, "");
 

@@ -43,7 +43,7 @@ export function Navbar() {
     { id: "problem", label: t.navProblem },
     { id: "features", label: t.navFeatures },
     { id: "security", label: t.navSecurity },
-    { id: "results", label: t.navResults },
+    { id: "trust-strip", label: t.navResults },
     { id: "faq", label: t.navFaq },
   ];
 
@@ -176,7 +176,7 @@ export function Navbar() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`relative min-h-[44px] px-2.5 xl:px-3 py-2 rounded-lg inline-flex items-center text-sm font-medium transition-colors duration-150 ${
+                className={`relative min-h-[44px] px-2.5 xl:px-3 py-2 rounded-lg inline-flex items-center whitespace-nowrap text-sm font-medium transition-colors duration-150 ${
                   active
                     ? "text-[var(--brand)] font-semibold after:absolute after:inset-x-2.5 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-[#2563eb]"
                     : "text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--soft)]"
@@ -190,7 +190,7 @@ export function Navbar() {
           <Link
             href="/#security"
             onClick={(e) => handleAnchorClick(e, "security")}
-            className={`relative min-h-[44px] px-2.5 xl:px-3 py-2 rounded-lg inline-flex items-center text-sm font-medium transition-colors duration-150 ${
+            className={`relative min-h-[44px] px-2.5 xl:px-3 py-2 rounded-lg inline-flex items-center whitespace-nowrap text-sm font-medium transition-colors duration-150 ${
               isLanding && activeAnchor === "security"
                 ? "text-[var(--brand)] font-semibold after:absolute after:inset-x-2.5 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-[var(--saffron)]"
                 : "text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--soft)]"
@@ -202,7 +202,7 @@ export function Navbar() {
           <Link
             href="/#faq"
             onClick={(e) => handleAnchorClick(e, "faq")}
-            className={`relative min-h-[44px] px-2.5 xl:px-3 py-2 rounded-lg inline-flex items-center text-sm font-medium transition-colors duration-150 ${
+            className={`relative min-h-[44px] px-2.5 xl:px-3 py-2 rounded-lg inline-flex items-center whitespace-nowrap text-sm font-medium transition-colors duration-150 ${
               isLanding && activeAnchor === "faq"
                 ? "text-[var(--brand)] font-semibold after:absolute after:inset-x-2.5 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-[var(--saffron)]"
                 : "text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--soft)]"
@@ -217,7 +217,7 @@ export function Navbar() {
               aria-expanded={workspacesOpen}
               aria-controls="desktop-workspaces-menu"
               onClick={() => setWorkspacesOpen((v) => !v)}
-              className={`min-h-[44px] px-2.5 xl:px-3 py-2 rounded-lg inline-flex items-center gap-1.5 text-sm font-semibold transition-colors duration-150 cursor-pointer ${
+              className={`min-h-[44px] px-2.5 xl:px-3 py-2 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold transition-colors duration-150 cursor-pointer ${
                 isOnWorkspace
                   ? "bg-[var(--wash)] text-[var(--brand)]"
                   : "text-[var(--ink)] hover:bg-[var(--soft)]"
@@ -263,12 +263,12 @@ export function Navbar() {
           </div>
         </nav>
 
-        {/* Right controls */}
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+        {/* Right controls — aligned to uniform h-10 */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <Link
             href="/verify"
             aria-current={pathname === "/verify" ? "page" : undefined}
-            className="hidden lg:inline-flex min-h-[44px] px-4 py-2 rounded-full bg-[var(--brand-cta)] hover:bg-[var(--brand-cta-hover)] active:scale-[0.98] text-white text-sm font-semibold items-center gap-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_2px_6px_rgba(37,99,235,0.25)] transition-all duration-150"
+            className="hidden lg:inline-flex h-10 px-4 rounded-full bg-[var(--brand-cta)] hover:bg-[var(--brand-cta-hover)] active:scale-[0.97] text-white text-sm font-semibold items-center gap-1.5 whitespace-nowrap shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_2px_6px_rgba(37,99,235,0.25)] transition-all duration-150"
           >
             <ShieldCheckIcon size={17} />
             <span>{t.verifyCta}</span>
@@ -277,7 +277,7 @@ export function Navbar() {
           <div
             role="group"
             aria-label="Choose language"
-            className="inline-flex items-center rounded-xl border border-[var(--line)] bg-[var(--soft)] p-0.5 shrink-0"
+            className="inline-flex items-center h-10 rounded-xl border border-[var(--line-strong)] bg-[var(--soft)] p-1 gap-0.5 shrink-0"
           >
             {LANG_OPTIONS.map((opt) => {
               const active = lang === opt.value;
@@ -289,10 +289,10 @@ export function Navbar() {
                   aria-pressed={active}
                   title={opt.label}
                   onClick={() => setLang(opt.value)}
-                  className={`min-w-[28px] sm:min-w-[32px] h-[34px] px-1.5 sm:px-2 rounded-lg text-xs font-bold transition-all cursor-pointer active:scale-95 ${
+                  className={`min-w-[28px] sm:min-w-[30px] h-8 px-1.5 sm:px-2 rounded-lg text-xs transition-all duration-150 cursor-pointer active:scale-95 ${
                     active
-                      ? "bg-[var(--panel)] text-[var(--ink)] shadow-sm border border-[var(--line-strong)]"
-                      : "text-[var(--muted)] hover:text-[var(--ink)] border border-transparent"
+                      ? "bg-[var(--ink)] text-[var(--panel)] font-bold shadow-sm"
+                      : "text-[var(--muted)] hover:text-[var(--ink)] font-semibold"
                   }`}
                 >
                   <span lang={opt.value}>{short}</span>
@@ -310,7 +310,7 @@ export function Navbar() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-panel"
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="lg:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--panel)] text-[var(--ink)] hover:bg-[var(--soft)] cursor-pointer transition-colors duration-150"
+            className="lg:hidden h-10 w-10 inline-flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--panel)] text-[var(--ink)] hover:bg-[var(--soft)] active:scale-[0.96] cursor-pointer transition-all duration-150"
           >
             {mobileOpen ? <CloseIcon size={20} /> : <MenuIcon size={20} />}
           </button>

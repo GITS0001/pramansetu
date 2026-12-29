@@ -26,6 +26,8 @@ import {
 import { VERIFY_I18N } from "@/lib/i18n";
 import { decodePackage, verifyPackage, type IssuerKeyInfo, type VerifyResult } from "@/lib/verify";
 import { Stamp, VerifyForm } from "@/src/components";
+import SAMPLE_PROOF_PKG from "@/e2e/fixtures/proof_package.json";
+import SAMPLE_TRUST_BUNDLE from "@/e2e/fixtures/trust_bundle.json";
 
 const MAX_PROOF_BYTES = 20 * 1024;
 
@@ -56,6 +58,7 @@ export default function VerifyPage() {
   const [rawInput, setRawInput] = useState("");
   const [dragging, setDragging] = useState(false);
   const [trustBundle, setTrustBundle] = useState<TrustBundle | null>(null);
+  const [effectiveHasBundle, setEffectiveHasBundle] = useState(false);
   const [result, setResult] = useState<VerifyResult | null>(null);
   const [parsedPkg, setParsedPkg] = useState<Record<string, unknown> | null>(null);
   const [parseError, setParseError] = useState<string | null>(null);
@@ -78,7 +81,7 @@ export default function VerifyPage() {
       });
   }, []);
 
-  function runOfflineVerify(text: string) {
+  function runOfflineVerify(text: string, overrideBundle?: TrustBundle | null) {
     setParseError(null);
     setOnlineResult(null);
     setOnlineError(null);
@@ -94,30 +97,32 @@ export default function VerifyPage() {
       setResult(null);
       return;
     }
+    const activeBundle = overrideBundle !== undefined ? overrideBundle : trustBundle;
     try {
       const pkg = trimmed.startsWith("PSP1:")
         ? decodePackage(trimmed)
         : (JSON.parse(trimmed) as Record<string, unknown>);
       setParsedPkg(pkg);
+      setEffectiveHasBundle(Boolean(activeBundle));
       const res = verifyPackage(
         pkg,
-        trustBundle
+        activeBundle
           ? {
-              trustedLogPub: trustBundle.log_pub,
-              ...(trustBundle.issuer_keys
+              trustedLogPub: activeBundle.log_pub,
+              ...(activeBundle.issuer_keys
                 ? {
-                    trustedIssuerKeys: trustBundle.issuer_keys,
-                    bundleCheckpointSize: trustBundle.bundle_checkpoint_size,
+                    trustedIssuerKeys: activeBundle.issuer_keys,
+                    bundleCheckpointSize: activeBundle.bundle_checkpoint_size,
                   }
-                : trustBundle.issuer_pubs
-                  ? { trustedIssuerPubs: trustBundle.issuer_pubs }
+                : activeBundle.issuer_pubs
+                  ? { trustedIssuerPubs: activeBundle.issuer_pubs }
                   : {}),
-              ...(trustBundle.witness_pubs &&
+              ...(activeBundle.witness_pubs &&
               Array.isArray(pkg.witness_cosignatures) &&
               pkg.witness_cosignatures.length > 0
                 ? {
-                    trustedWitnessPubs: trustBundle.witness_pubs,
-                    witnessThreshold: trustBundle.witness_threshold,
+                    trustedWitnessPubs: activeBundle.witness_pubs,
+                    witnessThreshold: activeBundle.witness_threshold,
                   }
                 : {}),
             }
@@ -130,6 +135,21 @@ export default function VerifyPage() {
       setParseError(
         "We could not read that proof format. Check that you copied the complete PSP1: text or .proof.json file and try again.",
       );
+    }
+  }
+
+  function loadSampleProof(kind: "valid" | "tampered" | "no-bundle") {
+    const pkg = structuredClone(SAMPLE_PROOF_PKG) as Record<string, unknown>;
+    if (kind === "tampered") {
+      (pkg.record as Record<string, unknown>).holder = "Tampered Holder";
+    }
+    const serialized = JSON.stringify(pkg, null, 2);
+    setTab("paste");
+    setRawInput(serialized);
+    if (kind === "no-bundle") {
+      runOfflineVerify(serialized, null);
+    } else {
+      runOfflineVerify(serialized, SAMPLE_TRUST_BUNDLE as TrustBundle);
     }
   }
 
@@ -215,7 +235,7 @@ export default function VerifyPage() {
   // Summary contains NO record contents and NO salt
   const shareSummary = result
     ? (() => {
-        const outcome = classifyVerifyOutcome(result, Boolean(trustBundle));
+        const outcome = classifyVerifyOutcome(result, effectiveHasBundle);
         return [
           "Pramansetu Verification Summary",
           `Result: ${outcome.state.toUpperCase()} — ${outcome.reason}`,
@@ -373,7 +393,7 @@ export default function VerifyPage() {
               placeholder='Paste "PSP1:..." or { "record": ..., "salt": ... }'
               className="w-full rounded-[2px] border border-[var(--line-strong)] p-3.5 font-mono text-sm text-[var(--ink)] bg-[var(--bg-input)] placeholder:text-[var(--muted)]"
             />
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               <Button variant="primary" size="lg" onClick={() => runOfflineVerify(rawInput)}>
                 {t.verifyButton}
               </Button>
@@ -382,6 +402,32 @@ export default function VerifyPage() {
                   Clear
                 </Button>
               ) : null}
+            </div>
+            <div className="pt-3 border-t border-[var(--line)] flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mr-1">
+                Quick synthetic samples:
+              </span>
+              <button
+                type="button"
+                onClick={() => loadSampleProof("valid")}
+                className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--status-success-border)] bg-[var(--status-success-bg)] text-[var(--status-success-text)] text-xs font-semibold hover:opacity-90 active:scale-[0.97] transition-all cursor-pointer"
+              >
+                Load valid sample
+              </button>
+              <button
+                type="button"
+                onClick={() => loadSampleProof("tampered")}
+                className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] text-[var(--status-danger-text)] text-xs font-semibold hover:opacity-90 active:scale-[0.97] transition-all cursor-pointer"
+              >
+                Load tampered sample
+              </button>
+              <button
+                type="button"
+                onClick={() => loadSampleProof("no-bundle")}
+                className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] text-[var(--status-warning-text)] text-xs font-semibold hover:opacity-90 active:scale-[0.97] transition-all cursor-pointer"
+              >
+                Load without trust list
+              </button>
             </div>
           </div>
         ) : null}
@@ -394,7 +440,7 @@ export default function VerifyPage() {
         <section aria-live="polite" className="space-y-5">
           <VerifyResultHero
             result={result}
-            hasTrustBundle={Boolean(trustBundle)}
+            hasTrustBundle={effectiveHasBundle}
             snapshotSize={snapshotSize}
             snapshotTime={snapshotTime}
             lang={lang}

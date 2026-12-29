@@ -35,13 +35,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-      if (saved === "light" || saved === "dark") {
-        setThemeState(saved);
-        applyDocumentTheme(saved);
-        return;
-      }
-      const prefersDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches;
-      const initial: ThemeMode = prefersDark ? "dark" : "light";
+      const initial: ThemeMode = saved === "dark" ? "dark" : "light";
       setThemeState(initial);
       applyDocumentTheme(initial);
     } catch {
@@ -90,12 +84,14 @@ export function ThemeToggle({ showLabel = false }: { showLabel?: boolean }) {
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
       title={isDark ? "Switch to light theme" : "Switch to dark theme"}
       data-theme-toggle={theme}
-      className={`min-h-[44px] ${
-        showLabel ? "px-3.5 gap-2" : "min-w-[44px] px-2.5"
-      } inline-flex items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors duration-150 cursor-pointer text-sm font-medium`}
+      className={`h-10 ${
+        showLabel ? "px-3.5 gap-2" : "px-2.5 sm:px-3 gap-1.5"
+      } inline-flex items-center justify-center rounded-lg border border-[var(--line-strong)] bg-[var(--soft)] text-[var(--ink)] hover:bg-[var(--hover)] active:scale-[0.96] transition-all duration-150 cursor-pointer text-xs font-semibold shrink-0`}
     >
-      {isDark ? <SunIcon size={18} /> : <MoonIcon size={18} />}
-      {showLabel ? <span>{isDark ? "Light theme" : "Dark theme"}</span> : null}
+      {isDark ? <SunIcon size={16} /> : <MoonIcon size={16} />}
+      <span className={showLabel ? "" : "hidden xl:inline"}>
+        {isDark ? "Light" : "Dark"}
+      </span>
     </button>
   );
 }

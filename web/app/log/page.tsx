@@ -188,9 +188,9 @@ export default function LogExplorerPage() {
                     setDeptFilter(id);
                     setPage(1);
                   }}
-                  className={`min-h-[34px] px-3 rounded-lg border text-xs font-semibold cursor-pointer transition-all active:scale-95 ${
+                  className={`min-h-[36px] px-3.5 rounded-lg border text-xs font-semibold cursor-pointer transition-all duration-150 active:scale-[0.97] ${
                     deptFilter === id
-                      ? "border-[var(--accent-border)] bg-[var(--wash)] text-[var(--brand)]"
+                      ? "border-[var(--brand-cta)] bg-[var(--brand-cta)] text-white shadow-sm"
                       : "border-[var(--line)] bg-[var(--panel)] text-[var(--muted)] hover:bg-[var(--soft)] hover:text-[var(--ink)]"
                   }`}
                 >

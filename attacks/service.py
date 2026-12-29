@@ -238,6 +238,13 @@ class AttackService:
         reload_resp = self.log_client.post("/demo/reload", headers=self._demo_headers())
         reload_resp.raise_for_status()
 
+        # Reset demo witnesses so old pre-reset checkpoints do not trigger SPLIT_VIEW on next poll
+        witnesses_reset: list[str] = []
+        for wid, wclient in self.witness_clients.items():
+            w_reset = wclient.post("/demo/reset", headers=self._demo_headers())
+            w_reset.raise_for_status()
+            witnesses_reset.append(wid)
+
         # Issue one benign record so size grows and a fresh self-consistent checkpoint is signed
         benign_dept = "land" if entry.get("dept") == "revenue" else "revenue"
         benign_resp = self.dept_client.post(f"/departments/{benign_dept}/records", json=GENERATORS[benign_dept](88))
@@ -267,6 +274,13 @@ class AttackService:
 
         reload_resp = self.log_client.post("/demo/reload", headers=self._demo_headers())
         reload_resp.raise_for_status()
+
+        # Reset demo witnesses so old pre-reset checkpoints do not trigger SPLIT_VIEW on next poll
+        witnesses_reset: list[str] = []
+        for wid, wclient in self.witness_clients.items():
+            w_reset = wclient.post("/demo/reset", headers=self._demo_headers())
+            w_reset.raise_for_status()
+            witnesses_reset.append(wid)
         return {
             "attack": "log-shrink",
             "action_performed": f"Deleted last {count} log entries and checkpoints > size {new_size}",
@@ -625,6 +639,13 @@ class AttackService:
         reload_resp = self.log_client.post("/demo/reload", headers=self._demo_headers())
         reload_resp.raise_for_status()
 
+        # Reset demo witnesses so old pre-reset checkpoints do not trigger SPLIT_VIEW on next poll
+        witnesses_reset: list[str] = []
+        for wid, wclient in self.witness_clients.items():
+            w_reset = wclient.post("/demo/reset", headers=self._demo_headers())
+            w_reset.raise_for_status()
+            witnesses_reset.append(wid)
+
         # Re-enrol department keys via registrar-signed key_enroll entries (indices 0, 1, 2)
         from scripts.registrar import enroll_key, load_or_create_registrar_keypair
 
@@ -650,6 +671,13 @@ class AttackService:
                 r = self.dept_client.post(f"/departments/{dept}/records", json=gen(i))
                 r.raise_for_status()
                 seeded += 1
+
+        # Have witnesses co-sign the freshly seeded checkpoint before the monitor polls
+        if self.settings.witness_token:
+            w_headers = {"Authorization": f"Bearer {self.settings.witness_token}"}
+            for wclient in self.witness_clients.values():
+                wp = wclient.post("/witness/poll", headers=w_headers)
+                wp.raise_for_status()
 
         poll_resp = self.monitor_client.post(
             "/monitor/poll",
@@ -694,5 +722,6 @@ class AttackService:
         return {
             "reset": True,
             "seeded_records": seeded,
+            "witnesses_reset": witnesses_reset,
             "poll_alerts_raised": poll_data["alerts_raised"],
         }

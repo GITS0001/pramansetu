@@ -1,0 +1,26 @@
+# Standalone compose file for an independent external witness operator (e.g. VM-A / VM-B).
+# See docs/MULTI_OPERATOR_WITNESS.md for setup instructions.
+services:
+  witness:
+    build:
+      context: .
+      dockerfile: services/witness/Dockerfile
+    restart: unless-stopped
+    environment:
+      WITNESS_ID: ${WITNESS_ID:?Set WITNESS_ID (e.g. w1 or w2)}
+      DATABASE_URL: ${WITNESS_DATABASE_URL:-sqlite:////app/data/witness.db}
+      KEYS_DIR: /app/keys
+      LOG_URL: ${LOG_URL:?Set HTTPS LOG_URL (e.g. https://log.example.gov.in)}
+      LOG_PUBKEY_HEX: ${LOG_PUBKEY_HEX:?Pin the 64-char LOG_PUBKEY_HEX out-of-band}
+      WITNESS_TOKEN: ${WITNESS_TOKEN:?Set a strong operator-only WITNESS_TOKEN}
+      POLL_INTERVAL: ${POLL_INTERVAL:-10}
+    volumes:
+      - ./witness_keys:/app/keys
+      - ./witness_data:/app/data
+    ports:
+      - "127.0.0.1:${WITNESS_PORT:-8005}:8005"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8005/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5

@@ -259,8 +259,9 @@ export default function LandingPage() {
       {/* 3. Measured Benchmark Snapshot Strip */}
       <section
         id="trust-strip"
+        tabIndex={-1}
         aria-label="Verified benchmark snapshot"
-        className="relative border-b border-[var(--line)] bg-[var(--panel)] py-8"
+        className="relative scroll-mt-20 border-b border-[var(--line)] bg-[var(--panel)] py-8 focus:outline-none"
       >
         <div
           aria-hidden="true"

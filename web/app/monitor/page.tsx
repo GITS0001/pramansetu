@@ -104,32 +104,29 @@ export default function MonitorPage() {
         fetchWithRetry("/api/monitor/checkpoints"),
         fetchWithRetry("/api/monitor/status"),
       ]);
-      if (aResp.ok) {
-        const nextAlerts = (((await aResp.json()) as { alerts: AlertItem[] }).alerts || []);
-        setAlerts(nextAlerts);
-        if (!initializedRef.current) {
-          nextAlerts.forEach((a) => seenAlertIdsRef.current.add(a.id));
-          initializedRef.current = true;
-        } else {
-          const newlyAdded = nextAlerts.filter(
-            (a) => a.status === "open" && !seenAlertIdsRef.current.has(a.id),
+      if (!aResp.ok || !cResp.ok || !stResp.ok) {
+        throw new Error("Monitor unavailable");
+      }
+      const nextAlerts = (((await aResp.json()) as { alerts: AlertItem[] }).alerts || []);
+      setAlerts(nextAlerts);
+      if (!initializedRef.current) {
+        nextAlerts.forEach((a) => seenAlertIdsRef.current.add(a.id));
+        initializedRef.current = true;
+      } else {
+        const newlyAdded = nextAlerts.filter(
+          (a) => a.status === "open" && !seenAlertIdsRef.current.has(a.id),
+        );
+        if (newlyAdded.length > 0) {
+          newlyAdded.forEach((a) => seenAlertIdsRef.current.add(a.id));
+          setAnnouncement(
+            newlyAdded.length === 1
+              ? `New auditor alert: ${PLAIN_ALERT_TITLES[newlyAdded[0].kind] || newlyAdded[0].kind}.`
+              : `${newlyAdded.length} new auditor alerts raised.`,
           );
-          if (newlyAdded.length > 0) {
-            newlyAdded.forEach((a) => seenAlertIdsRef.current.add(a.id));
-            setAnnouncement(
-              newlyAdded.length === 1
-                ? `New auditor alert: ${PLAIN_ALERT_TITLES[newlyAdded[0].kind] || newlyAdded[0].kind}.`
-                : `${newlyAdded.length} new auditor alerts raised.`,
-            );
-          }
         }
       }
-      if (cResp.ok) {
-        setCheckpoints((((await cResp.json()) as { checkpoints: CheckpointItem[] }).checkpoints || []));
-      }
-      if (stResp.ok) {
-        setStatusData((await stResp.json()) as MonitorStatus);
-      }
+      setCheckpoints((((await cResp.json()) as { checkpoints: CheckpointItem[] }).checkpoints || []));
+      setStatusData((await stResp.json()) as MonitorStatus);
       setLastUpdated(new Date().toLocaleTimeString());
       setError(null);
     } catch {
@@ -258,12 +255,23 @@ export default function MonitorPage() {
           <div className="pt-1 sm:pt-0">
             <p className="text-xs uppercase tracking-wider font-semibold text-[var(--text-muted)]">Open alerts</p>
             <div className="mt-1.5 flex flex-wrap items-center gap-2">
-              <span className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
-                {openAlerts.length}
-              </span>
-              <StatusPill tone={openAlerts.length > 0 ? "danger" : "success"}>
-                {openAlerts.length > 0 ? `${highOpen} high · ${otherOpen} other` : "No open alerts"}
-              </StatusPill>
+              {error && statusData === null ? (
+                <>
+                  <span className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+                    —
+                  </span>
+                  <StatusPill tone="warning">Monitor offline</StatusPill>
+                </>
+              ) : (
+                <>
+                  <span className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+                    {openAlerts.length}
+                  </span>
+                  <StatusPill tone={openAlerts.length > 0 ? "danger" : "success"}>
+                    {openAlerts.length > 0 ? `${highOpen} high · ${otherOpen} other` : "No open alerts"}
+                  </StatusPill>
+                </>
+              )}
             </div>
           </div>
 
@@ -322,7 +330,7 @@ export default function MonitorPage() {
                 id="alert-status-filter"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as "all" | "open" | "acknowledged")}
-                className="min-h-[44px] rounded-[10px] border border-[var(--border-strong)] px-3 py-1.5 text-sm bg-[var(--bg-input)] text-[var(--text-primary)]"
+                className="min-h-[44px] rounded-[10px] border border-[var(--border-strong)] pl-3 pr-8 py-1.5 text-sm bg-[var(--bg-input)] text-[var(--text-primary)]"
               >
                 <option value="all">All statuses</option>
                 <option value="open">Open only</option>
@@ -336,7 +344,7 @@ export default function MonitorPage() {
                 id="alert-kind-filter"
                 value={kindFilter}
                 onChange={(e) => setKindFilter(e.target.value)}
-                className="min-h-[44px] rounded-[10px] border border-[var(--border-strong)] px-3 py-1.5 text-sm bg-[var(--bg-input)] text-[var(--text-primary)]"
+                className="min-h-[44px] rounded-[10px] border border-[var(--border-strong)] pl-3 pr-8 py-1.5 text-sm bg-[var(--bg-input)] text-[var(--text-primary)]"
               >
                 <option value="all">All alert types</option>
                 {uniqueKinds.map((k) => (
@@ -350,6 +358,11 @@ export default function MonitorPage() {
 
           {loading ? (
             <CardSkeleton lines={3} />
+          ) : error && statusData === null && alerts.length === 0 ? (
+            <EmptyState
+              title="Monitor service unavailable"
+              description="Start the independent Monitor service to load live audit alerts and stored evidence."
+            />
           ) : filteredAlerts.length === 0 ? (
             <EmptyState
               title="No matching alerts"

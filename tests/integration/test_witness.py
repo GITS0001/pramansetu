@@ -513,3 +513,30 @@ def test_witness_real_restart_resumes_and_still_refuses_forks(
     assert kinds == ["LOG_SHRANK", "SPLIT_VIEW"]
     # Still operational on the honest log
     assert w1b.post("/witness/poll", headers=hdr).json()["cosigned"] is True
+
+
+def test_witness_demo_reset_gated_and_clears_state(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _, dept_client, w1, _, _, _ = _make_witness_stack(tmp_path)
+    hdr = {"Authorization": "Bearer wit-secret"}
+    dept_client.post("/departments/revenue/records", json={"certificate_no": "R-1", "annual_income_inr": 100000})
+    assert w1.post("/witness/poll", headers=hdr).json()["cosigned"] is True
+    assert len(w1.get("/witness/history").json()["history"]) == 1
+
+    # Refused when DEMO_MODE is unset or token is wrong
+    monkeypatch.delenv("DEMO_MODE", raising=False)
+    monkeypatch.delenv("DEMO_TOKEN", raising=False)
+    assert w1.post("/demo/reset").status_code == 403
+
+    monkeypatch.setenv("DEMO_MODE", "true")
+    monkeypatch.setenv("DEMO_TOKEN", "demo-secret")
+    assert w1.post("/demo/reset", headers={"Authorization": "Bearer wrong"}).status_code == 403
+
+    # Succeeds with valid DEMO_MODE + DEMO_TOKEN and clears witness history cleanly
+    res = w1.post("/demo/reset", headers={"Authorization": "Bearer demo-secret"})
+    assert res.status_code == 200
+    assert res.json() == {"status": "reset", "witness_id": "w1"}
+    assert w1.get("/witness/history").json()["history"] == []
+    assert w1.get("/witness/evidence").json()["evidence"] == []
+    # Re-polling cleanly co-signs without raising SPLIT_VIEW
+    poll = w1.post("/witness/poll", headers=hdr).json()
+    assert poll["cosigned"] is True and poll["unchanged"] is False

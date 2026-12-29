@@ -1,4 +1,4 @@
-.PHONY: setup test demo reset lint-compose submit-check
+.PHONY: setup test demo reset lint-compose submit-check e2e-local
 
 PYTHON ?= .venv/bin/python
 PYTEST ?= .venv/bin/pytest
@@ -29,3 +29,6 @@ reset:
 
 submit-check:
 	$(PYTHON) scripts/check_submission_ready.py
+
+e2e-local:
+	$(PYTHON) scripts/e2e_local.py --with-playwright

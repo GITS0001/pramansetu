@@ -6,8 +6,10 @@ import {
   Button,
   Callout,
   Card,
+  CardSkeleton,
   CheckCircleIcon,
   Disclosure,
+  EmptyState,
   Modal,
   RefreshIcon,
   StatusPill,
@@ -55,6 +57,7 @@ export default function AttackModePage() {
   const [disabled, setDisabled] = useState(false);
   const [presenterMode, setPresenterMode] = useState(false);
   const [catalog, setCatalog] = useState<CatalogItem[]>([]);
+  const [loadingCatalog, setLoadingCatalog] = useState(true);
   const [dept, setDept] = useState<"revenue" | "land" | "rti">("revenue");
   const [ref, setRef] = useState("");
   const [step, setStep] = useState(0);
@@ -73,12 +76,15 @@ export default function AttackModePage() {
           setDisabled(true);
           return;
         }
-        if (r.ok) {
-          const d = (await r.json()) as { attacks: CatalogItem[] };
-          setCatalog(d.attacks || []);
+        if (!r.ok) {
+          setError("Could not reach the Demo Attack Simulator service. Check that the backend is running.");
+          return;
         }
+        const d = (await r.json()) as { attacks: CatalogItem[] };
+        setCatalog(d.attacks || []);
       })
-      .catch(() => setError("Could not reach the Demo Attack Simulator service."));
+      .catch(() => setError("Could not reach the Demo Attack Simulator service. Check that the backend is running."))
+      .finally(() => setLoadingCatalog(false));
   }, []);
 
   // Pre-fill a valid synthetic record reference for the chosen department
@@ -237,7 +243,7 @@ export default function AttackModePage() {
               id="atk-dept"
               value={dept}
               onChange={(e) => setDept(e.target.value as "revenue" | "land" | "rti")}
-              className="min-h-[44px] rounded-[10px] border border-[var(--border-strong)] px-3.5 py-2 text-base bg-[var(--bg-input)] text-[var(--text-primary)]"
+              className="min-h-[44px] rounded-[10px] border border-[var(--border-strong)] pl-3.5 pr-8 py-2 text-base bg-[var(--bg-input)] text-[var(--text-primary)]"
             >
               <option value="revenue">Revenue</option>
               <option value="land">Land</option>
@@ -262,44 +268,53 @@ export default function AttackModePage() {
       {error ? <Callout tone="danger">{error}</Callout> : null}
 
       {/* Attack scenario cards */}
-      <section aria-label="Attack scenarios" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {catalog.map((item) => {
-          const isActive = activeAttackId === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              disabled={busy}
-              onClick={() => void runAttack(item)}
-              className={`text-left rounded-[14px] border p-5 transition-all duration-150 cursor-pointer disabled:opacity-55 flex flex-col justify-between gap-3.5 shadow-[var(--shadow-card)] ${
-                isActive
-                  ? "border-2 border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] text-[var(--status-warning-text)]"
-                  : "border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-band)] text-[var(--text-primary)]"
-              }`}
-            >
-              <div className="space-y-1.5">
-                <div className="font-mono font-bold text-base tracking-tight">{item.id}</div>
-                <p className={`text-sm leading-relaxed ${isActive ? "opacity-95" : "text-[var(--text-secondary)]"}`}>
-                  {item.description}
-                </p>
-              </div>
-              <div
-                className={`text-xs font-semibold pt-2.5 border-t ${
+      {loadingCatalog ? (
+        <CardSkeleton lines={3} />
+      ) : catalog.length > 0 ? (
+        <section aria-label="Attack scenarios" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {catalog.map((item) => {
+            const isActive = activeAttackId === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                disabled={busy}
+                onClick={() => void runAttack(item)}
+                className={`text-left rounded-[14px] border p-5 transition-all duration-150 cursor-pointer disabled:opacity-55 flex flex-col justify-between gap-3.5 shadow-[var(--shadow-card)] ${
                   isActive
-                    ? "border-[var(--status-warning-border)] text-[var(--status-warning-text)]"
-                    : "border-[var(--border-subtle)] text-[var(--accent-text)]"
+                    ? "border-2 border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] text-[var(--status-warning-text)]"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-band)] text-[var(--text-primary)]"
                 }`}
               >
-                {item.id === "forge-issuer-blocked"
-                  ? "Expected: Prevented at the log (0 monitor alerts)"
-                  : item.expected_alert_kinds.length > 0
-                    ? `Expected alerts: ${item.expected_alert_kinds.join(", ")}`
-                    : "Expected: No monitor alerts"}
-              </div>
-            </button>
-          );
-        })}
-      </section>
+                <div className="space-y-1.5">
+                  <div className="font-mono font-bold text-base tracking-tight">{item.id}</div>
+                  <p className={`text-sm leading-relaxed ${isActive ? "opacity-95" : "text-[var(--text-secondary)]"}`}>
+                    {item.description}
+                  </p>
+                </div>
+                <div
+                  className={`text-xs font-semibold pt-2.5 border-t ${
+                    isActive
+                      ? "border-[var(--status-warning-border)] text-[var(--status-warning-text)]"
+                      : "border-[var(--border-subtle)] text-[var(--accent-text)]"
+                  }`}
+                >
+                  {item.id === "forge-issuer-blocked"
+                    ? "Expected: Prevented at the log (0 monitor alerts)"
+                    : item.expected_alert_kinds.length > 0
+                      ? `Expected alerts: ${item.expected_alert_kinds.join(", ")}`
+                      : "Expected: No monitor alerts"}
+                </div>
+              </button>
+            );
+          })}
+        </section>
+      ) : !error ? (
+        <EmptyState
+          title="No attack scenarios loaded"
+          description="Start the Demo Attack Simulator service with DEMO_MODE=true to run live scenarios."
+        />
+      ) : null}
 
       {/* Current attack outcome panel (honest, real data only) */}
       {lastAttack ? (
@@ -371,11 +386,11 @@ export default function AttackModePage() {
             </pre>
           </Disclosure>
         </Card>
-      ) : (
+      ) : !loadingCatalog && catalog.length > 0 ? (
         <Callout tone="info" title="Clean baseline — no alerts">
           Pick any attack scenario above to run it live against the running services.
         </Callout>
-      )}
+      ) : null}
 
       {/* Real Naive vs Pramansetu comparison panel */}
       {compare ? (

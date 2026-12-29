@@ -104,6 +104,8 @@ services:
       LOG_PUBKEY_HEX: ${LOG_PUBKEY_HEX:-}
       LOG_PUBKEY_FILE: ${LOG_PUBKEY_FILE:-/app/pubkeys/log_ed25519.pub}
       POLL_INTERVAL: ${POLL_INTERVAL:-10}
+      DEMO_MODE: ${DEMO_MODE:-false}
+      DEMO_TOKEN: ${DEMO_TOKEN:-}
     volumes:
       - ./keys/witness_w1:/app/keys
       - ./pubkeys:/app/pubkeys:ro
@@ -133,6 +135,8 @@ services:
       LOG_PUBKEY_HEX: ${LOG_PUBKEY_HEX:-}
       LOG_PUBKEY_FILE: ${LOG_PUBKEY_FILE:-/app/pubkeys/log_ed25519.pub}
       POLL_INTERVAL: ${POLL_INTERVAL:-10}
+      DEMO_MODE: ${DEMO_MODE:-false}
+      DEMO_TOKEN: ${DEMO_TOKEN:-}
     volumes:
       - ./keys/witness_w2:/app/keys
       - ./pubkeys:/app/pubkeys:ro

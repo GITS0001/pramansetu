@@ -281,7 +281,7 @@ export default function DepartmentPage() {
   }
 
   const historyVersions = useMemo(
-    () => (historyRef ? records.filter((r) => r.ref === historyRef).sort((a, b) => b.version - a.version) : []),
+    () => (historyRef ? records.filter((r) => r.ref === historyRef).sort((a, b) => a.version - b.version) : []),
     [historyRef, records],
   );
 
@@ -584,21 +584,49 @@ export default function DepartmentPage() {
         }
       >
         <p className="text-sm text-[var(--text-muted)]">
-          Every correction or revocation appends a new linked entry. Older versions stay in the history.
+          Append-only audit trail: every correction or revocation appends a new linked entry while preserving all prior versions.
         </p>
-        <ul className="divide-y divide-[var(--border-subtle)]">
-          {historyVersions.map((v) => (
-            <li key={`${v.ref}-${v.version}`} className="py-3 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p className="font-semibold text-[var(--text-primary)]">
-                  Version {v.version} · Log position #{v.log_index}
-                </p>
-                <p className="text-xs text-[var(--text-muted)]">Recorded {v.created_at}</p>
-              </div>
-              <StatusPill tone={statusTone(v.status)}>{statusLabel(v.status)}</StatusPill>
-            </li>
-          ))}
-        </ul>
+        <ol className="relative ml-3 border-l-2 border-[var(--border-strong)] space-y-4 pt-1 pb-1">
+          {historyVersions.map((v, idx) => {
+            const eventKind =
+              v.status === "revoked"
+                ? "Revoked"
+                : v.version === 1
+                  ? "Issued"
+                  : "Corrected";
+            const dotClass =
+              v.status === "revoked"
+                ? "bg-[var(--danger-solid)] ring-[var(--status-danger-bg)]"
+                : v.version === 1
+                  ? "bg-[var(--brand-cta)] ring-[var(--wash)]"
+                  : "bg-[var(--good-solid)] ring-[var(--status-success-bg)]";
+            return (
+              <li key={`${v.ref}-${v.version}`} className="pl-5 relative">
+                <span
+                  aria-hidden="true"
+                  className={`absolute -left-[9px] top-1.5 size-4 rounded-full ring-4 ${dotClass}`}
+                />
+                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-band)] p-3.5 space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[var(--panel)] border border-[var(--border-subtle)] text-[var(--text-primary)]">
+                        v{v.version}
+                      </span>
+                      <span className="font-semibold text-sm text-[var(--text-primary)]">
+                        {eventKind} · Log #{v.log_index}
+                      </span>
+                    </div>
+                    <StatusPill tone={statusTone(v.status)}>{statusLabel(v.status)}</StatusPill>
+                  </div>
+                  <p className="text-xs text-[var(--text-muted)]">
+                    Recorded {v.created_at}
+                    {idx > 0 ? ` · Linked from v${historyVersions[idx - 1].version}` : " · Initial entry"}
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
       </Modal>
 
       {/* Confirmation modal for Correct / Revoke */}

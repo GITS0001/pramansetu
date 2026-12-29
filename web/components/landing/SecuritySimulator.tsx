@@ -312,7 +312,7 @@ export function SecuritySimulator() {
   const sc = c.scenarios[tab];
 
   return (
-    <div className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] overflow-hidden shadow-[var(--shadow-offset)]">
+    <div className="rounded-xl border border-[var(--line)] bg-[var(--panel)] overflow-hidden shadow-[var(--shadow-card)]">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] bg-[var(--page)] px-5 py-3.5">
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="flex items-center gap-2 font-semibold text-[var(--ink)]">
@@ -350,10 +350,10 @@ export function SecuritySimulator() {
               setTab(i);
               setSimulated(-1);
             }}
-            className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-all cursor-pointer active:scale-[0.98] ${
+            className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3.5 text-sm font-semibold transition-all duration-150 cursor-pointer active:scale-[0.97] ${
               i === tab
-                ? "border-[var(--accent-border)] bg-[var(--wash)] text-[var(--brand)] shadow-sm"
-                : "border-[var(--line)] bg-[var(--panel)] text-[var(--muted)] hover:bg-[var(--soft)] hover:text-[var(--ink)]"
+                ? "border-[var(--brand-cta)] bg-[var(--brand-cta)] text-white shadow-sm"
+                : "border-[var(--line-strong)] bg-[var(--panel)] text-[var(--muted)] hover:bg-[var(--soft)] hover:text-[var(--ink)]"
             }`}
           >
             <ScenarioIcon name={s.icon} size={15} />
