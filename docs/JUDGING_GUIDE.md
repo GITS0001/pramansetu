@@ -1,6 +1,6 @@
 # Pramansetu — Judging Guide (Incursion 2027 · GW-4)
 
-This guide maps each Round 2 evaluation criterion directly to concrete files, tests, and measured numbers (all on **synthetic data**). For setup and the Docker status line, see [README.md](../README.md#quick-start).
+This guide maps each Round 2 evaluation criterion directly to concrete files, tests, and measured numbers (all on **synthetic data**). For setup and the Docker status line, see [README.md](../README.md#quick-start). For the latest audit and honest completion statement, see [PROTOTYPE_STATUS.md](PROTOTYPE_STATUS.md).
 
 ## Evaluation Criteria Map
 

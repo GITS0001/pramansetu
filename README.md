@@ -16,6 +16,8 @@
 
 **What you can try in 60 seconds:** Run `make test` to execute all checks and tests, or open `/verify` to validate a synthetic proof package offline with zero network calls.
 
+**Status:** Working prototype (`v1.0-submission`) on synthetic data — see [docs/PROTOTYPE_STATUS.md](docs/PROTOTYPE_STATUS.md) for the exact capability-by-capability audit, verified counts, and open items.
+
 > **Judges: start here**
 > - [Judging Guide (`docs/JUDGING_GUIDE.md`)](docs/JUDGING_GUIDE.md) — evaluation criteria mapped to exact files and numbers
 > - <!-- DEMO_VIDEO_URL -->Demo video: link added at submission<!-- /DEMO_VIDEO_URL -->

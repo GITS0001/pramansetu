@@ -19,6 +19,7 @@ REQUIRED_FILES = (
     "TOOLS_USED.md",
     "docs/JUDGING_GUIDE.md",
     "docs/EVALUATION.md",
+    "docs/PROTOTYPE_STATUS.md",
 )
 
 REQUIRED_README_HEADINGS = (
