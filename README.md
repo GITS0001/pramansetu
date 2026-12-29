@@ -148,13 +148,10 @@ See [TOOLS_USED.md](TOOLS_USED.md).
 | [docs/PROTOTYPE_STATUS.md](docs/PROTOTYPE_STATUS.md) | **Status** | Honest capability audit, verified counts, and open items |
 | [docs/JUDGING_GUIDE.md](docs/JUDGING_GUIDE.md) | **Judging** | Criteria mapped to files, numbers, 5-minute tour, and caveats |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | **Architecture** | Services, ports, DBs, key custody, and flowcharts |
-| [docs/FORMATS.md](docs/FORMATS.md) | **Protocol** | Canonical JSON, Merkle proofs, `PSP1:` QR, and alert schemas |
 | [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) | **Security** | Attacker model, assumptions, limits, and non-guarantees |
 | [docs/EVALUATION.md](docs/EVALUATION.md) | **Evaluation** | `15` scenario rows × `20` runs (in-process ASGI + SQLite) |
 | [docs/BENCHMARK.md](docs/BENCHMARK.md) | **Scalability** | `100,000`-entry Merkle, Python/TS verify, and live append latency |
-| [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | **Demo** | 4-minute walkthrough script |
-| [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) | **Release** | Manual release & submission checklist |
-| [docs/README.md](docs/README.md) | **Full Index** | Complete index including QA, UI guide, security, contributing, and changelog |
+| [docs/README.md](docs/README.md) | **Full Index** | Formats, demo script, QA, UI guide, release checklist, and more |
 
 ## Team and event
 
