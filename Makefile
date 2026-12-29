@@ -1,4 +1,4 @@
-.PHONY: setup test demo reset lint-compose
+.PHONY: setup test demo reset lint-compose submit-check
 
 PYTHON ?= .venv/bin/python
 PYTEST ?= .venv/bin/pytest
@@ -26,3 +26,6 @@ demo:
 
 reset:
 	bash scripts/reset_demo.sh
+
+submit-check:
+	$(PYTHON) scripts/check_submission_ready.py
