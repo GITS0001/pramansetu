@@ -2,20 +2,15 @@
 
 from __future__ import annotations
 
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
-from sqlalchemy.pool import StaticPool
 
+from pramansetu_core.db import create_service_engine
 from services.witness.models import WitnessBase
 
 
 def create_witness_engine(database_url: str) -> Engine:
-    kwargs: dict = {"future": True}
-    if database_url.startswith("sqlite"):
-        kwargs["connect_args"] = {"check_same_thread": False}
-        if ":memory:" in database_url:
-            kwargs["poolclass"] = StaticPool
-    return create_engine(database_url, **kwargs)
+    return create_service_engine(database_url)
 
 
 def init_witness_db(engine: Engine) -> sessionmaker[Session]:

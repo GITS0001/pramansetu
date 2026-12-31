@@ -36,3 +36,7 @@ pramansetu_core = "core"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.pyrefly]
+search-path = ["."]
+ignore-missing-imports = ["pramansetu_core", "pramansetu_core.*"]
