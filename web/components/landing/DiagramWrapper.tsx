@@ -22,13 +22,24 @@ export function DiagramWrapper({
 }: DiagramWrapperProps) {
   return (
     <figure className={`space-y-3 ${className}`.trim()}>
-      <div
-        role="region"
-        aria-label={ariaLabel}
-        tabIndex={0}
-        className="w-full overflow-x-auto rounded-[2px] border border-[var(--line)] ps-offset-shadow bg-[var(--card)] p-4 sm:p-6"
-      >
-        {children}
+      <div className="flex items-center justify-end md:hidden">
+        <span className="inline-flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--panel)] px-2.5 py-0.5 font-mono text-xs font-semibold text-[var(--muted)]">
+          Scroll →
+        </span>
+      </div>
+      <div className="relative">
+        <div
+          role="region"
+          aria-label={ariaLabel}
+          tabIndex={0}
+          className="w-full overflow-x-auto rounded-[2px] border border-[var(--line)] ps-offset-shadow bg-[var(--card)] p-4 sm:p-6"
+        >
+          {children}
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-px right-px w-8 bg-linear-to-l from-[var(--card)] to-transparent md:hidden"
+        />
       </div>
       {caption ? (
         <figcaption className="text-xs sm:text-sm text-[var(--muted)]">{caption}</figcaption>

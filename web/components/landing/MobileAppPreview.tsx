@@ -181,7 +181,7 @@ export function MobileAppPreview() {
           {mc.desc}
         </p>
 
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Switch phone preview screen">
+        <div className="grid grid-cols-3 gap-2" role="group" aria-label="Switch phone preview screen">
           {(["scan", "success", "failure", "offline", "history", "home"] as const).map((id) => (
             <button
               key={id}
@@ -197,7 +197,7 @@ export function MobileAppPreview() {
                 }
                 setScreen(id);
               }}
-              className={`min-h-[42px] px-4 py-2 rounded-xl border text-sm font-semibold cursor-pointer transition-all active:scale-[0.98] ${
+              className={`min-h-[42px] px-2 sm:px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold text-center cursor-pointer transition-all active:scale-[0.98] ${
                 screen === id
                   ? "border-[var(--accent-border)] bg-[var(--wash)] text-[var(--brand)]"
                   : "border-[var(--line)] bg-[var(--panel)] text-[var(--ink)] hover:bg-[var(--soft)]"

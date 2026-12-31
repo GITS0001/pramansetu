@@ -15,6 +15,7 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  htmlLimitedBots: /.*/,
   async headers() {
     return [
       {

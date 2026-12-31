@@ -150,17 +150,17 @@ export function Navbar() {
         style={{ transform: "scaleX(var(--p, 0))" }}
       />
 
-      <div className="max-w-[1200px] mx-auto px-2.5 sm:px-6 h-[70px] flex items-center justify-between gap-1.5 sm:gap-2">
+      <div className="max-w-[1200px] mx-auto px-2 sm:px-6 h-[70px] flex items-center justify-between gap-1 sm:gap-2">
         <Link
           href="/"
-          className="flex items-center gap-2.5 min-w-0 min-h-[44px] rounded-lg pr-1 text-[var(--ink)] no-underline"
+          className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 min-h-[44px] rounded-lg pr-1 text-[var(--ink)] no-underline"
         >
-          <BridgeMarkIcon size={32} />
-          <div className="leading-tight min-w-0">
-            <span className="block text-[19px] sm:text-[20px] font-bold tracking-[-.04em] text-[var(--ink)] truncate">
+          <BridgeMarkIcon size={30} className="sm:w-8 sm:h-8 shrink-0" />
+          <div className="leading-tight">
+            <span className="block text-[17px] sm:text-[20px] font-bold tracking-[-.04em] text-[var(--ink)] whitespace-nowrap">
               Praman<span className="text-[var(--brand)]">Setu</span>
             </span>
-            <span className="hidden xl:block text-xs text-[var(--muted)] truncate">
+            <span className="hidden 2xl:block text-xs text-[var(--muted)] whitespace-nowrap">
               {t.subtitle}
             </span>
           </div>
@@ -233,7 +233,7 @@ export function Navbar() {
             {workspacesOpen ? (
               <div
                 id="desktop-workspaces-menu"
-                className="absolute right-0 mt-2 w-60 rounded-xl border border-[var(--line)] bg-[var(--panel)] p-1.5 shadow-[var(--shadow-elevated)] z-50"
+                className="absolute right-0 mt-2 w-60 rounded-xl border border-[var(--line-strong)] bg-[var(--panel)]/95 backdrop-blur-md p-1.5 shadow-[var(--shadow-elevated)] z-50"
               >
                 {workspaceLinks.map((item) => {
                   const active = pathname === item.href;
@@ -263,8 +263,8 @@ export function Navbar() {
           </div>
         </nav>
 
-        {/* Right controls — aligned to uniform h-10 */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        {/* Right controls */}
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           <Link
             href="/verify"
             aria-current={pathname === "/verify" ? "page" : undefined}
@@ -277,7 +277,7 @@ export function Navbar() {
           <div
             role="group"
             aria-label="Choose language"
-            className="inline-flex items-center h-10 rounded-xl border border-[var(--line-strong)] bg-[var(--soft)] p-1 gap-0.5 shrink-0"
+            className="inline-flex items-center h-11 sm:h-10 rounded-xl border border-[var(--line-strong)] bg-[var(--soft)] p-0.5 sm:p-1 gap-0.5 shrink-0"
           >
             {LANG_OPTIONS.map((opt) => {
               const active = lang === opt.value;
@@ -289,7 +289,7 @@ export function Navbar() {
                   aria-pressed={active}
                   title={opt.label}
                   onClick={() => setLang(opt.value)}
-                  className={`min-w-[28px] sm:min-w-[30px] h-8 px-1.5 sm:px-2 rounded-lg text-xs transition-all duration-150 cursor-pointer active:scale-95 ${
+                  className={`min-w-[36px] min-[390px]:min-w-[40px] sm:min-w-[32px] h-9.5 sm:h-8 px-2 rounded-lg text-xs transition-all duration-150 cursor-pointer active:scale-95 ${
                     active
                       ? "bg-[var(--ink)] text-[var(--panel)] font-bold shadow-sm"
                       : "text-[var(--muted)] hover:text-[var(--ink)] font-semibold"
@@ -310,7 +310,7 @@ export function Navbar() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-panel"
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="lg:hidden h-10 w-10 inline-flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--panel)] text-[var(--ink)] hover:bg-[var(--soft)] active:scale-[0.96] cursor-pointer transition-all duration-150"
+            className="lg:hidden h-11 w-11 inline-flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--panel)] text-[var(--ink)] hover:bg-[var(--soft)] active:scale-[0.96] cursor-pointer transition-all duration-150"
           >
             {mobileOpen ? <CloseIcon size={20} /> : <MenuIcon size={20} />}
           </button>
@@ -335,12 +335,16 @@ export function Navbar() {
           </Link>
 
           <div className="grid grid-cols-2 gap-1.5">
-            {primaryPageLinks.map((item) => (
+            {primaryPageLinks.map((item, idx) => (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className="min-h-[44px] px-3 py-2 rounded-lg border border-[var(--line)] bg-[var(--page)] flex items-center text-sm font-semibold text-[var(--ink)]"
+                className={`min-h-[44px] px-3 py-2 rounded-lg border border-[var(--line)] bg-[var(--page)] flex items-center text-sm font-semibold text-[var(--ink)] ${
+                  idx === primaryPageLinks.length - 1 && primaryPageLinks.length % 2 === 1
+                    ? "col-span-2"
+                    : ""
+                }`}
               >
                 {item.label}
               </Link>
@@ -350,12 +354,16 @@ export function Navbar() {
           <div className="space-y-1 pt-2 border-t border-[var(--line)]">
             <p className="text-xs font-bold text-[var(--muted)] px-2">{t.navLandingGroup}</p>
             <div className="grid grid-cols-2 gap-1">
-              {sectionAnchorLinks.map((item) => (
+              {sectionAnchorLinks.map((item, idx) => (
                 <Link
                   key={item.id}
                   href={`/#${item.id}`}
                   onClick={(e) => handleAnchorClick(e, item.id)}
-                  className="min-h-[44px] px-3 py-2 rounded-lg flex items-center text-sm font-medium text-[var(--ink)] hover:bg-[var(--soft)]"
+                  className={`min-h-[44px] px-3 py-2 rounded-lg flex items-center text-sm font-medium text-[var(--ink)] hover:bg-[var(--soft)] ${
+                    idx === sectionAnchorLinks.length - 1 && sectionAnchorLinks.length % 2 === 1
+                      ? "col-span-2"
+                      : ""
+                  }`}
                 >
                   {item.label}
                 </Link>

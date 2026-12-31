@@ -174,8 +174,8 @@ export function HeroSection({ copy, demoVideoUrl = DEMO_VIDEO_URL }: HeroSection
         </g>
       </svg>
 
-      <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 pt-14 pb-12 sm:pt-20 sm:pb-14">
-        <div className="text-center max-w-4xl mx-auto space-y-6">
+      <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 pt-8 pb-8 sm:pt-10 sm:pb-10 lg:pt-11 lg:pb-10">
+        <div className="text-center max-w-4xl mx-auto space-y-4 sm:space-y-5">
           <div className="inline-flex items-center gap-2.5 rounded-full border border-[var(--saffron-border)] bg-[var(--saffron-soft)] pl-2 pr-4 py-1.5 shadow-[var(--shadow-card)]">
             <BridgeMarkIcon size={24} />
             <span className="font-display text-sm sm:text-[15px] font-extrabold tracking-[0.12em] text-[var(--ink)]">
@@ -237,7 +237,7 @@ export function HeroSection({ copy, demoVideoUrl = DEMO_VIDEO_URL }: HeroSection
         {/* Frosted 4-stage Trust Flow grid */}
         <div
           aria-label={tf.flowLabel}
-          className="mt-10 sm:mt-12 grid gap-3 rounded-[22px] border border-[var(--line)] bg-[var(--panel)]/65 p-3 sm:p-4 backdrop-blur-md shadow-[inset_0_1px_0_var(--panel),0_20px_36px_-30px_rgba(37,75,129,0.4)] sm:grid-cols-2 lg:grid-cols-4"
+          className="mt-6 sm:mt-8 grid gap-3 rounded-[22px] border border-[var(--line)] bg-[var(--panel)]/65 p-2.5 sm:p-3 backdrop-blur-md shadow-[inset_0_1px_0_var(--panel),0_20px_36px_-30px_rgba(37,75,129,0.4)] sm:grid-cols-2 lg:grid-cols-4"
         >
           {FLOW_META.map((meta, idx) => {
             const Icon = meta.Icon;
@@ -246,7 +246,7 @@ export function HeroSection({ copy, demoVideoUrl = DEMO_VIDEO_URL }: HeroSection
               <TiltCard key={meta.href} maxTilt={5} className="rounded-2xl">
                 <Link
                   href={meta.href}
-                  className="group h-full rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-4 flex flex-col justify-between gap-3 shadow-[var(--shadow-card)] hover:border-[var(--accent-border)] transition-all duration-150"
+                  className="group h-full rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-3.5 flex flex-col justify-between gap-2.5 shadow-[var(--shadow-card)] hover:border-[var(--accent-border)] transition-all duration-150"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="grid size-9 place-items-center rounded-lg border border-[var(--line)] bg-[var(--wash)] text-[var(--brand)]">

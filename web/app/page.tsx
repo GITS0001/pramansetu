@@ -268,9 +268,12 @@ export default function LandingPage() {
           className="ps-page-dots pointer-events-none select-none absolute inset-0 opacity-35"
         />
         <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 space-y-4">
-          <p className="flex items-center justify-center gap-2 font-mono text-xs font-semibold tracking-[0.08em] text-[var(--muted)]">
-            <span className="size-1.5 rounded-full bg-[var(--saffron)]" aria-hidden="true" />
-            {p.benchLabel} <span className="text-[var(--brand)]">{p.benchSub}</span>
+          <p className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-center font-mono text-xs font-semibold tracking-[0.08em] text-[var(--muted)]">
+            <span className="inline-flex items-center gap-2">
+              <span className="size-1.5 shrink-0 rounded-full bg-[var(--saffron)]" aria-hidden="true" />
+              <span>{p.benchLabel}</span>
+            </span>
+            <span className="text-[var(--brand)]">{p.benchSub}</span>
           </p>
           <dl className="grid grid-cols-2 gap-y-5 text-center sm:grid-cols-4">
             <div className="px-2">

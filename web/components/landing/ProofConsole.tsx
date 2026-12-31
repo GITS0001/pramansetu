@@ -131,7 +131,7 @@ export function MiniMerkleSvg({ leaf = 1 }: { leaf?: number }) {
         fontSize="11"
         fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
       >
-        LEAF #{14 + leaf}
+        LEAF #17
       </text>
     </svg>
   );

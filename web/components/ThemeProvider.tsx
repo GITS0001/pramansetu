@@ -84,12 +84,12 @@ export function ThemeToggle({ showLabel = false }: { showLabel?: boolean }) {
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
       title={isDark ? "Switch to light theme" : "Switch to dark theme"}
       data-theme-toggle={theme}
-      className={`h-10 ${
+      className={`h-11 sm:h-10 ${
         showLabel ? "px-3.5 gap-2" : "px-2.5 sm:px-3 gap-1.5"
       } inline-flex items-center justify-center rounded-lg border border-[var(--line-strong)] bg-[var(--soft)] text-[var(--ink)] hover:bg-[var(--hover)] active:scale-[0.96] transition-all duration-150 cursor-pointer text-xs font-semibold shrink-0`}
     >
       {isDark ? <SunIcon size={16} /> : <MoonIcon size={16} />}
-      <span className={showLabel ? "" : "hidden xl:inline"}>
+      <span className={showLabel ? "" : "hidden 2xl:inline"}>
         {isDark ? "Light" : "Dark"}
       </span>
     </button>

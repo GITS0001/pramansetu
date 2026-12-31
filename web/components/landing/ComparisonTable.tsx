@@ -121,7 +121,7 @@ export function ComparisonTable() {
             {question}
           </span>
           <span className="p-4 leading-6 text-[var(--muted)]">{traditional}</span>
-          <span className="bg-[var(--safe)]/55 p-4 leading-6 text-[var(--ink)] font-medium">
+          <span className="h-full bg-[var(--safe)]/55 border-l border-[var(--line)]/60 p-4 leading-6 text-[var(--ink)] font-medium block">
             {ours}
           </span>
         </div>
