@@ -261,7 +261,7 @@ export default function LandingPage() {
         id="trust-strip"
         tabIndex={-1}
         aria-label="Verified benchmark snapshot"
-        className="relative scroll-mt-20 border-b border-[var(--line)] bg-[var(--panel)] py-8 focus:outline-none"
+        className="relative scroll-mt-20 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--panel)_65%,transparent)] py-8 focus:outline-none"
       >
         <div
           aria-hidden="true"

@@ -13,8 +13,8 @@ export function MainShell({ children }: { children: React.ReactNode }) {
       tabIndex={-1}
       className={
         isLanding
-          ? "flex-1 w-full focus:outline-none"
-          : "flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 focus:outline-none"
+          ? "relative z-10 flex-1 w-full focus:outline-none"
+          : "relative z-10 flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 focus:outline-none"
       }
     >
       {children}

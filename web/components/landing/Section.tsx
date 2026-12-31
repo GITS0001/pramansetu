@@ -16,8 +16,8 @@ export interface SectionProps {
 }
 
 const VARIANT_CLASSES: Record<SectionVariant, string> = {
-  white: "bg-[var(--panel)] text-[var(--ink)]",
-  pale: "bg-[var(--page)] text-[var(--ink)] border-y border-[var(--line)]",
+  white: "bg-[color-mix(in_srgb,var(--panel)_65%,transparent)] text-[var(--ink)]",
+  pale: "bg-[color-mix(in_srgb,var(--page)_65%,transparent)] text-[var(--ink)] border-y border-[var(--line)]",
   navy: "bg-[var(--bg-contrast)] text-[var(--text-on-contrast)] border-y border-[var(--border-contrast)] relative overflow-hidden",
 };
 

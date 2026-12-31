@@ -124,7 +124,7 @@ export function HeroSection({ copy, demoVideoUrl = DEMO_VIDEO_URL }: HeroSection
       id="hero"
       tabIndex={-1}
       aria-labelledby="hero-heading"
-      className="relative isolate scroll-mt-20 overflow-hidden border-b border-[var(--line)] bg-[var(--panel)] focus:outline-none"
+      className="relative isolate scroll-mt-20 overflow-hidden border-b border-[var(--line)] bg-transparent focus:outline-none"
     >
       {/* Subtle breathing radial glow & masked dot-grid */}
       <div

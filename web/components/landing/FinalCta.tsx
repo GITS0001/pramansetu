@@ -56,7 +56,7 @@ export function FinalCta() {
   const c = COPY[lang] ?? COPY.en;
 
   return (
-    <section className="relative px-4 sm:px-6 py-14 sm:py-20 bg-[var(--page)] border-t border-[var(--line)]">
+    <section className="relative px-4 sm:px-6 py-14 sm:py-20 bg-[color-mix(in_srgb,var(--page)_65%,transparent)] border-t border-[var(--line)]">
       <div
         aria-hidden="true"
         className="ps-page-dots pointer-events-none select-none absolute inset-0 opacity-40"
