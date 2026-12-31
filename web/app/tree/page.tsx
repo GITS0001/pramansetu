@@ -1,17 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLanguage } from "@/components/LanguageProvider";
 import { MerkleTreeSvg } from "@/components/MerkleTreeSvg";
 import { Callout, Card, CardSkeleton, EmptyState, LayersIcon, StatusPill } from "@/components/ui";
 import { fetchWithRetry } from "@/lib/fetchRetry";
+import { TREE_I18N } from "@/lib/i18nCommon";
 
 export default function TreePage() {
+  const { lang } = useLanguage();
+  const c = TREE_I18N[lang];
   const [treeSize, setTreeSize] = useState(0);
   const [root, setRoot] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [proof, setProof] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [errorKey, setErrorKey] = useState<"load" | "proof" | null>(null);
 
   useEffect(() => {
     fetchWithRetry("/api/log/overview")
@@ -25,9 +29,9 @@ export default function TreePage() {
           setRoot(d.checkpoint.root);
           if (d.checkpoint.size > 3) setSelectedIndex(3);
         }
-        setError(null);
+        setErrorKey(null);
       })
-      .catch(() => setError("Could not reach the Trust Log to load the snapshot."))
+      .catch(() => setErrorKey("load"))
       .finally(() => setLoading(false));
   }, []);
 
@@ -41,25 +45,27 @@ export default function TreePage() {
       .then((d) => {
         if (Array.isArray(d.proof)) setProof(d.proof);
       })
-      .catch(() => setError("Could not load the inclusion proof path for this position."));
+      .catch(() => setErrorKey("proof"));
   }, [selectedIndex, treeSize]);
+
+  const errorText = errorKey === "load" ? c.loadErr : errorKey === "proof" ? c.proofErr : null;
 
   return (
     <div className="space-y-6 ps-animate-in">
       <div className="space-y-2.5">
         <div className="flex flex-wrap items-center gap-2">
-          <StatusPill tone="warning">Demo mode</StatusPill>
-          <StatusPill tone="info">Visual explainer</StatusPill>
+          <StatusPill tone="warning">{c.demoPill}</StatusPill>
+          <StatusPill tone="info">{c.visualPill}</StatusPill>
         </div>
         <h1 className="font-serif-heading text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
-          Proof Path Visualizer
+          {c.title}
         </h1>
         <p className="text-base sm:text-lg text-[var(--text-secondary)] max-w-2xl leading-[1.6]">
-          Pick any record position in the log to see the proof nodes that connect it to the signed log snapshot root.
+          {c.subtitle}
         </p>
       </div>
 
-      {error ? <Callout tone="warning">{error}</Callout> : null}
+      {errorText ? <Callout tone="warning">{errorText}</Callout> : null}
 
       {loading ? (
         <CardSkeleton lines={4} />
@@ -69,7 +75,7 @@ export default function TreePage() {
             <div className="flex flex-wrap items-center gap-3">
               <LayersIcon size={18} className="text-[var(--text-muted)]" />
               <label htmlFor="leaf-select" className="text-base font-semibold text-[var(--text-primary)]">
-                Record position (0 to {treeSize - 1}):
+                {c.recordPosLabel(treeSize - 1)}
               </label>
               <input
                 id="leaf-select"
@@ -84,7 +90,7 @@ export default function TreePage() {
               />
             </div>
             <span className="text-sm text-[var(--text-muted)]">
-              {proof.length} proof node{proof.length === 1 ? "" : "s"} required for snapshot #{treeSize}
+              {c.proofNodesRequired(proof.length, treeSize)}
             </span>
           </div>
 
@@ -92,8 +98,8 @@ export default function TreePage() {
         </Card>
       ) : (
         <EmptyState
-          title="No entries in the log yet"
-          description="Issue a record from the Departments page to inspect its proof path here."
+          title={c.emptyTitle}
+          description={c.emptyDesc}
         />
       )}
     </div>

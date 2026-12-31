@@ -1,6 +1,8 @@
 "use client";
 
 import React from "react";
+import { useLanguage } from "@/components/LanguageProvider";
+import { TREE_I18N } from "@/lib/i18nCommon";
 
 interface MerkleTreeSvgProps {
   treeSize: number;
@@ -10,6 +12,8 @@ interface MerkleTreeSvgProps {
 }
 
 export function MerkleTreeSvg({ treeSize, selectedIndex, proof, root }: MerkleTreeSvgProps) {
+  const { lang } = useLanguage();
+  const s = TREE_I18N[lang].svg;
   const leafCount = Math.max(1, Math.min(treeSize, 16));
   const width = 760;
   const height = 280;
@@ -18,27 +22,27 @@ export function MerkleTreeSvg({ treeSize, selectedIndex, proof, root }: MerkleTr
   return (
     <div className="space-y-4">
       {/* Legend */}
-      <div className="flex flex-wrap items-center gap-4 text-sm text-[var(--text-primary)]" aria-label="Diagram legend">
+      <div className="flex flex-wrap items-center gap-4 text-sm text-[var(--text-primary)]" aria-label={s.legendAria}>
         <span className="inline-flex items-center gap-2">
           <span
             className="inline-block w-4 h-4 rounded-full bg-[var(--btn-verify-bg)] border-2 border-[var(--diag-stroke)]"
             aria-hidden="true"
           />
-          <span className="font-medium">Your record</span>
+          <span className="font-medium">{s.yourRecord}</span>
         </span>
         <span className="inline-flex items-center gap-2">
           <span
             className="inline-block w-4 h-4 rounded bg-[var(--status-warning-bg)] border-2 border-[var(--diag-amber)]"
             aria-hidden="true"
           />
-          <span className="font-medium">Proof nodes</span>
+          <span className="font-medium">{s.proofNodes}</span>
         </span>
         <span className="inline-flex items-center gap-2">
           <span
             className="inline-block w-4 h-4 rounded bg-[var(--diag-node-bg)] border-2 border-[var(--diag-stroke)]"
             aria-hidden="true"
           />
-          <span className="font-medium">Signed root</span>
+          <span className="font-medium">{s.signedRoot}</span>
         </span>
       </div>
 
@@ -46,14 +50,14 @@ export function MerkleTreeSvg({ treeSize, selectedIndex, proof, root }: MerkleTr
       <div
         tabIndex={0}
         role="region"
-        aria-label="Scrollable Merkle proof path diagram"
+        aria-label={s.regionAria}
         className="w-full max-w-full overflow-x-auto border border-[var(--border-subtle)] rounded-[14px] bg-[var(--bg-band)] p-4"
       >
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className="min-w-[680px] w-full max-w-3xl mx-auto block"
           role="img"
-          aria-label={`Proof path connecting record position ${selectedIndex} through ${proof.length} proof nodes to signed root of snapshot size ${treeSize}`}
+          aria-label={s.svgAria(selectedIndex, proof.length, treeSize)}
         >
           {/* Signed Root */}
           <rect
@@ -67,7 +71,7 @@ export function MerkleTreeSvg({ treeSize, selectedIndex, proof, root }: MerkleTr
             strokeWidth={2}
           />
           <text x={width / 2} y={33} textAnchor="middle" fill="var(--text-primary)" fontSize={12} fontWeight="bold">
-            Signed Root (snapshot #{treeSize})
+            {s.signedRootLabel(treeSize)}
           </text>
           <text
             x={width / 2}
@@ -125,7 +129,7 @@ export function MerkleTreeSvg({ treeSize, selectedIndex, proof, root }: MerkleTr
                   fontSize={11}
                   fontWeight="bold"
                 >
-                  Proof node {i + 1}
+                  {s.proofNodeLabel(i + 1)}
                 </text>
                 <text
                   x={px}
@@ -171,7 +175,7 @@ export function MerkleTreeSvg({ treeSize, selectedIndex, proof, root }: MerkleTr
         </svg>
         {treeSize > 16 ? (
           <p className="text-xs text-[var(--text-muted)] text-center mt-2">
-            Showing first 16 positions of {treeSize}; all {proof.length} proof node(s) are shown above. Scroll horizontally on narrow screens.
+            {s.first16Note(treeSize, proof.length)}
           </p>
         ) : null}
       </div>
@@ -179,25 +183,27 @@ export function MerkleTreeSvg({ treeSize, selectedIndex, proof, root }: MerkleTr
       {/* Step-by-step accessible text alternative */}
       <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 sm:p-5 space-y-2.5">
         <h2 className="font-serif-heading text-lg font-bold text-[var(--text-primary)]">
-          Step-by-step path (text alternative)
+          {s.stepByStepTitle}
         </h2>
         <ol className="list-decimal list-inside space-y-1.5 text-sm text-[var(--text-secondary)]">
           <li>
-            Start with <strong>your record</strong> at log position{" "}
-            <code className="font-mono font-semibold text-[var(--text-primary)]">#{selectedIndex}</code>.
+            {s.stepStartPrefix}
+            <strong>{s.stepStartMid}</strong> (#{selectedIndex})
           </li>
           {proof.length === 0 ? (
-            <li>No sibling proof nodes needed (single-entry snapshot).</li>
+            <li>{s.stepSingle}</li>
           ) : (
             proof.map((hash, i) => (
               <li key={hash + i}>
-                Combine with <strong>proof node {i + 1}</strong>:{" "}
+                {s.stepCombinePrefix}
+                <strong>{s.stepCombineNode(i + 1)}</strong>:{" "}
                 <code className="font-mono text-xs break-all text-[var(--text-primary)]">{hash.slice(0, 20)}…</code>
               </li>
             ))
           )}
           <li>
-            Result matches the <strong>signed log snapshot root</strong> (size {treeSize}):{" "}
+            {s.stepResultPrefix}
+            <strong>{s.stepResultStrong}</strong> {s.stepResultSize(treeSize)}{" "}
             <code className="font-mono text-xs break-all text-[var(--text-primary)]">{root.slice(0, 24)}…</code>
           </li>
         </ol>

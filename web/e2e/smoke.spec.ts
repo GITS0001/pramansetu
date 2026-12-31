@@ -666,4 +666,39 @@ test.describe("Pramansetu browser smoke & accessibility tests", () => {
     await page.keyboard.press("Space");
     await expect(faqBtn).toHaveAttribute("aria-expanded", "false");
   });
+
+  test("language translator switches headings and persists across all routes in EN/HI/MR", async ({
+    page,
+  }) => {
+    test.setTimeout(60_000);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    for (const [lang, langLabel, expectedHiMr] of [
+      ["hi", "हिन्दी", true],
+      ["mr", "मराठी", true],
+      ["en", "English", false],
+    ] as const) {
+      await page
+        .getByLabel("Choose language")
+        .getByRole("button", { name: new RegExp(langLabel) })
+        .click();
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
+
+      for (const route of ALL_ROUTES) {
+        await page.goto(route, { waitUntil: "networkidle" });
+        await expect(page.locator("html")).toHaveAttribute("lang", lang);
+        const h1Text = (await page.locator("h1").first().innerText()).trim();
+        if (expectedHiMr) {
+          expect(h1Text, `Expected Devanagari h1 on ${route} in ${lang}, got "${h1Text}"`).toMatch(
+            /[\u0900-\u097F]/,
+          );
+        } else {
+          expect(h1Text, `Expected ASCII/English h1 on ${route} in en, got "${h1Text}"`).not.toMatch(
+            /[\u0900-\u097F]/,
+          );
+        }
+      }
+    }
+  });
 });

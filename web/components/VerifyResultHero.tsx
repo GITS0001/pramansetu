@@ -1,15 +1,21 @@
 import React from "react";
 import { VERIFY_I18N, type Lang } from "@/lib/i18n";
+import { VERIFY_EXTRA_I18N } from "@/lib/i18nCommon";
 import type { VerifyResult } from "@/lib/verify";
 import { AlertTriangleIcon, ShieldCheckIcon, StatusPill, XCircleIcon } from "./ui";
 
 export type VerifyHeroState = "verified" | "caveat" | "failed";
 
-export function classifyVerifyOutcome(result: VerifyResult, hasTrustBundle: boolean): {
+export function classifyVerifyOutcome(
+  result: VerifyResult,
+  hasTrustBundle: boolean,
+  lang: Lang = "en",
+): {
   state: VerifyHeroState;
   reason: string;
   nextStep?: string;
 } {
+  const h = VERIFY_EXTRA_I18N[lang].hero;
   const issuerMissingOnly =
     result.checks.keys_trusted === false &&
     result.key_status === "unknown" &&
@@ -29,56 +35,58 @@ export function classifyVerifyOutcome(result: VerifyResult, hasTrustBundle: bool
 
   if (!baseValid) {
     const failedChecks: string[] = [];
-    if (result.checks.commitment === false) failedChecks.push("the record fingerprint does not match");
-    if (result.checks.entry_structure === false) failedChecks.push("the log entry format is invalid");
-    if (result.checks.issuer_sig === false) failedChecks.push("the department signature did not verify");
-    if (result.checks.checkpoint_sig === false) failedChecks.push("the log snapshot signature did not verify");
-    if (result.checks.index_bounds === false) failedChecks.push("the record position is outside the snapshot");
-    if (result.checks.inclusion_proof === false) failedChecks.push("the proof that this record is in the log failed");
-    if (result.checks.keys_trusted === false) failedChecks.push("the keys do not match the trusted list");
-    if (result.key_status === "revoked_before_entry") failedChecks.push("the department key was already revoked");
-    if (result.key_status === "not_yet_enrolled") failedChecks.push("the department key was not enrolled yet");
+    if (result.checks.commitment === false) failedChecks.push(h.failedChecks.commitment);
+    if (result.checks.entry_structure === false) failedChecks.push(h.failedChecks.entry_structure);
+    if (result.checks.issuer_sig === false) failedChecks.push(h.failedChecks.issuer_sig);
+    if (result.checks.checkpoint_sig === false) failedChecks.push(h.failedChecks.checkpoint_sig);
+    if (result.checks.index_bounds === false) failedChecks.push(h.failedChecks.index_bounds);
+    if (result.checks.inclusion_proof === false) failedChecks.push(h.failedChecks.inclusion_proof);
+    if (result.checks.keys_trusted === false) failedChecks.push(h.failedChecks.keys_trusted);
+    if (result.key_status === "revoked_before_entry") failedChecks.push(h.failedChecks.revoked);
+    if (result.key_status === "not_yet_enrolled") failedChecks.push(h.failedChecks.not_enrolled);
 
+    const joiner = lang === "en" ? "; " : " · ";
+    const endPunct = lang === "en" ? "." : lang === "hi" ? "।" : ".";
     const reason =
       failedChecks.length > 0
-        ? `Check failed because ${failedChecks.join("; ")}.`
-        : "One or more cryptographic checks failed.";
+        ? `${h.failReasonPrefix}${failedChecks.join(joiner)}${endPunct}`
+        : h.failReasonFallback;
 
     return {
       state: "failed",
       reason,
-      nextStep: "Ask the issuing department for a fresh proof file or contact an auditor.",
+      nextStep: h.failNextStep,
     };
   }
 
   // Cryptographic checks passed — check whether key trust & freshness are fully confirmed
   const caveats: string[] = [];
   if (!hasTrustBundle || !result.keys_verified) {
-    caveats.push("The issuer's key was not checked against a trusted list.");
+    caveats.push(h.caveats.noBundle);
   }
   if (result.key_status === "suspect_window") {
-    caveats.push("This record was signed during a reported key-compromise window and requires review.");
+    caveats.push(h.caveats.suspectWindow);
   } else if (result.key_status === "unknown") {
-    caveats.push("The issuer's key was not checked against an indexed trusted list.");
+    caveats.push(h.caveats.unknownKey);
   }
   if (result.key_history_outdated) {
-    caveats.push("Your local trusted list is older than this proof; key history may be outdated.");
+    caveats.push(h.caveats.outdated);
   }
   if (result.checks.witness_quorum === false) {
-    caveats.push("Optional independent witness quorum was not met for this snapshot.");
+    caveats.push(h.caveats.witnessQuorum);
   }
 
   if (caveats.length > 0) {
     return {
       state: "caveat",
       reason: caveats.join(" "),
-      nextStep: "Refresh the trusted list when online, or ask the department to confirm the signing key.",
+      nextStep: h.caveatNextStep,
     };
   }
 
   return {
     state: "verified",
-    reason: "Every check passed against your local trusted list.",
+    reason: h.verifiedReason,
   };
 }
 
@@ -98,7 +106,8 @@ export function VerifyResultHero({
   lang,
 }: VerifyResultHeroProps) {
   const t = VERIFY_I18N[lang];
-  const { state, reason, nextStep } = classifyVerifyOutcome(result, hasTrustBundle);
+  const h = VERIFY_EXTRA_I18N[lang].hero;
+  const { state, reason, nextStep } = classifyVerifyOutcome(result, hasTrustBundle, lang);
 
   const styles =
     state === "verified"
@@ -137,7 +146,7 @@ export function VerifyResultHero({
               {headline}
             </h2>
             <p className="text-sm sm:text-base font-medium">
-              {typeof snapshotSize === "number" ? `Log snapshot #${snapshotSize}` : "Log snapshot unavailable"}
+              {typeof snapshotSize === "number" ? `${h.snapshotPrefix}${snapshotSize}` : h.snapshotUnavailable}
               {snapshotTime ? ` · ${snapshotTime}` : ""}
             </p>
           </div>
@@ -146,7 +155,12 @@ export function VerifyResultHero({
       </div>
 
       <p className="text-sm sm:text-base leading-relaxed">{reason}</p>
-      {nextStep ? <p className="text-sm font-medium">Next step: {nextStep}</p> : null}
+      {nextStep ? (
+        <p className="text-sm font-medium">
+          {h.nextStepPrefix}
+          {nextStep}
+        </p>
+      ) : null}
     </div>
   );
 }

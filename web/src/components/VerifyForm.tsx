@@ -2,7 +2,9 @@
 
 import React, { useId, useState } from "react";
 import Link from "next/link";
+import { useLanguage } from "@/components/LanguageProvider";
 import { CheckIcon, CopyIcon } from "@/components/ui/Icons";
+import { LOG_EXPLORER_I18N } from "@/lib/i18nCommon";
 import {
   SAMPLE_REGISTER_ENTRIES,
   verifyHash,
@@ -27,6 +29,9 @@ export function VerifyForm({
   allowLiveFallback = false,
   initialHash = "",
 }: VerifyFormProps) {
+  const { lang } = useLanguage();
+  const f = LOG_EXPLORER_I18N[lang].verifyForm;
+  const st = LOG_EXPLORER_I18N[lang].statusTags;
   const inputId = useId();
   const [hashInput, setHashInput] = useState(initialHash);
   const [outcome, setOutcome] = useState<HashVerifyOutcome | null>(null);
@@ -115,10 +120,11 @@ export function VerifyForm({
             htmlFor={inputId}
             className="block font-serif-heading text-lg font-bold text-[var(--ink)]"
           >
-            Enter a 64-character record hash{enableDrop ? " (or drop a hash file here)" : ""}
+            {f.labelBase}
+            {enableDrop ? f.labelDropSuffix : ""}
           </label>
           <p className="text-sm text-[var(--muted)]">
-            A hash is a fixed-length digital fingerprint of a record — it lets you check the public log without exposing private names or numbers.
+            {f.helper}
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3">
@@ -127,17 +133,17 @@ export function VerifyForm({
               type="text"
               value={hashInput}
               onChange={(e) => setHashInput(e.target.value)}
-              placeholder="e.g. a80bf5a9f19c949bd2d0f47f7b3cae3a9285b08dec5426297f8915c7cb959d91"
+              placeholder={f.placeholder}
               className="flex-1 min-h-[46px] rounded-[2px] border border-[var(--line-strong)] bg-[var(--bg-input)] px-3.5 py-2 font-mono text-sm text-[var(--ink)] placeholder:text-[var(--muted)]"
             />
             <RegisterButton type="submit" variant="primary" disabled={checking}>
-              {checking ? "Checking log…" : "Verify hash"}
+              {checking ? f.checking : f.submit}
             </RegisterButton>
           </div>
         </form>
 
         <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--muted)]">
-          <span className="font-semibold">Try an example:</span>
+          <span className="font-semibold">{f.tryExample}</span>
           <button
             type="button"
             onClick={() => {
@@ -146,7 +152,7 @@ export function VerifyForm({
             }}
             className="min-h-[34px] px-2.5 py-1 rounded-[2px] border border-[var(--line)] bg-[var(--subtle)] hover:bg-[var(--hover)] text-[var(--ink)] font-mono cursor-pointer"
           >
-            Sample logged hash (#0017)
+            {f.sampleLogged}
           </button>
           <button
             type="button"
@@ -156,7 +162,7 @@ export function VerifyForm({
             }}
             className="min-h-[34px] px-2.5 py-1 rounded-[2px] border border-[var(--line)] bg-[var(--subtle)] hover:bg-[var(--hover)] text-[var(--ink)] font-mono cursor-pointer"
           >
-            Unlogged hash (not found)
+            {f.sampleMissing}
           </button>
         </div>
       </div>
@@ -168,16 +174,16 @@ export function VerifyForm({
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <StatusTag status="verified" label="Verified in log" />
+                    <StatusTag status="verified" label={f.verifiedInLog} />
                     <span className="font-mono text-sm font-bold text-[var(--ink)]">
-                      Entry {outcome.entry.numberLabel}
+                      {f.entryPrefix} {outcome.entry.numberLabel}
                     </span>
                   </div>
                   <h3 className="font-serif-heading text-xl font-bold text-[var(--ink)]">
                     {outcome.entry.title}
                   </h3>
                   <p className="text-sm text-[var(--muted)]">
-                    {outcome.entry.office} · Added {outcome.entry.timestamp}
+                    {outcome.entry.office} · {f.addedPrefix} {outcome.entry.timestamp}
                   </p>
                 </div>
 
@@ -187,12 +193,15 @@ export function VerifyForm({
                   className="min-h-[44px] px-3.5 py-2 rounded-[2px] border border-[var(--line-strong)] bg-[var(--subtle)] hover:bg-[var(--hover)] text-[var(--ink)] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
                 >
                   {proofCopied ? <CheckIcon size={16} /> : <CopyIcon size={16} />}
-                  <span>{proofCopied ? "Copied proof" : "Copy proof"}</span>
+                  <span>{proofCopied ? f.copiedProof : f.copyProof}</span>
                 </button>
               </div>
 
               <p className="text-sm sm:text-base text-[var(--ink)]">
-                <strong>Inclusion proof matches log head #{outcome.logHead.size}.</strong> This hash was recorded in the append-only register and has remained unchanged since that snapshot. (This confirms log history, not whether the underlying statement is factually true.)
+                <strong>
+                  {f.matchPrefix} #{outcome.logHead.size}.
+                </strong>{" "}
+                {f.matchBody}
               </p>
 
               <ProofList
@@ -204,20 +213,20 @@ export function VerifyForm({
           ) : (
             <div className="ps-animate-in rounded-[2px] border border-[var(--status-warning-border)] ps-accent-left bg-[var(--card)] p-5 sm:p-6 space-y-3">
               <div className="flex flex-wrap items-center gap-2.5">
-                <StatusTag status="not-found" label="Not found" />
+                <StatusTag status="not-found" label={st.notFound} />
                 {outcome.normalizedHash ? (
                   <HashText value={outcome.normalizedHash} />
                 ) : null}
               </div>
               <h3 className="font-serif-heading text-xl font-bold text-[var(--ink)]">
-                This hash is not in the current register snapshot
+                {f.notFoundTitle}
               </h3>
               <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-[1.6] prose-measure">
-                <strong>What &ldquo;not found&rdquo; means:</strong> either the document was modified after issuance (changing even one character changes its hash), the issuing office has not published it to this log head yet, or the hash was mistyped. If you have a full <code className="font-mono">.proof.json</code> file or QR code, check it in the{" "}
+                <strong>{f.notFoundWhatMeans}</strong> {f.notFoundBodyBefore}
                 <Link href="/verify" className="font-semibold underline text-[var(--ink)]">
-                  full offline proof verifier
+                  {f.notFoundLinkText}
                 </Link>
-                .
+                {f.notFoundBodyAfter}
               </p>
             </div>
           )

@@ -24,6 +24,7 @@ import {
   useToast,
 } from "@/components/ui";
 import { VERIFY_I18N } from "@/lib/i18n";
+import { VERIFY_EXTRA_I18N } from "@/lib/i18nCommon";
 import { decodePackage, verifyPackage, type IssuerKeyInfo, type VerifyResult } from "@/lib/verify";
 import { Stamp, VerifyForm } from "@/src/components";
 import SAMPLE_PROOF_PKG from "@/e2e/fixtures/proof_package.json";
@@ -61,12 +62,13 @@ export default function VerifyPage() {
   const [effectiveHasBundle, setEffectiveHasBundle] = useState(false);
   const [result, setResult] = useState<VerifyResult | null>(null);
   const [parsedPkg, setParsedPkg] = useState<Record<string, unknown> | null>(null);
-  const [parseError, setParseError] = useState<string | null>(null);
+  const [parseErrorKey, setParseErrorKey] = useState<"empty" | "tooLarge" | "fileTooLarge" | "parse" | null>(null);
   const [onlineResult, setOnlineResult] = useState<OnlineCheckResult | null>(null);
-  const [onlineError, setOnlineError] = useState<string | null>(null);
+  const [onlineError, setOnlineError] = useState(false);
   const [onlineLoading, setOnlineLoading] = useState(false);
 
   const t = VERIFY_I18N[lang];
+  const v = VERIFY_EXTRA_I18N[lang];
 
   useEffect(() => {
     fetch("/trust.json")
@@ -82,17 +84,17 @@ export default function VerifyPage() {
   }, []);
 
   function runOfflineVerify(text: string, overrideBundle?: TrustBundle | null) {
-    setParseError(null);
+    setParseErrorKey(null);
     setOnlineResult(null);
-    setOnlineError(null);
+    setOnlineError(false);
     const trimmed = text.trim();
     if (!trimmed) {
-      setParseError("Paste a proof package (JSON or PSP1: text), upload a .proof.json file, or scan a QR code.");
+      setParseErrorKey("empty");
       setResult(null);
       return;
     }
     if (new TextEncoder().encode(trimmed).length > MAX_PROOF_BYTES) {
-      setParseError("This proof is larger than the 20 KB limit. Please upload a valid Pramansetu .proof.json file.");
+      setParseErrorKey("tooLarge");
       setParsedPkg(null);
       setResult(null);
       return;
@@ -132,9 +134,7 @@ export default function VerifyPage() {
     } catch {
       setParsedPkg(null);
       setResult(null);
-      setParseError(
-        "We could not read that proof format. Check that you copied the complete PSP1: text or .proof.json file and try again.",
-      );
+      setParseErrorKey("parse");
     }
   }
 
@@ -155,7 +155,7 @@ export default function VerifyPage() {
 
   async function processFile(file: File) {
     if (file.size > MAX_PROOF_BYTES) {
-      setParseError("That file is larger than 20 KB. Please choose a Pramansetu .proof.json file.");
+      setParseErrorKey("fileTooLarge");
       setParsedPkg(null);
       setResult(null);
       return;
@@ -182,9 +182,9 @@ export default function VerifyPage() {
     setRawInput("");
     setResult(null);
     setParsedPkg(null);
-    setParseError(null);
+    setParseErrorKey(null);
     setOnlineResult(null);
-    setOnlineError(null);
+    setOnlineError(false);
   }
 
   async function handleCheckOnline() {
@@ -197,7 +197,7 @@ export default function VerifyPage() {
     if (typeof ref !== "string" || typeof size !== "number" || typeof root !== "string") return;
 
     setOnlineLoading(true);
-    setOnlineError(null);
+    setOnlineError(false);
     try {
       const params = new URLSearchParams({
         ref,
@@ -209,13 +209,27 @@ export default function VerifyPage() {
         throw new Error("Could not reach the Trust Log for online status.");
       }
       setOnlineResult((await resp.json()) as OnlineCheckResult);
-      pushToast({ tone: "info", title: "Online log check complete" });
+      pushToast({
+        tone: "info",
+        title: lang === "hi" ? "ऑनलाइन लॉग जांच पूरी हुई" : lang === "mr" ? "ऑनलाइन लॉग तपासणी पूर्ण" : "Online log check complete",
+      });
     } catch {
-      setOnlineError("Could not reach the Trust Log right now. Your offline result above is still valid on this device.");
+      setOnlineError(true);
     } finally {
       setOnlineLoading(false);
     }
   }
+
+  const parseError =
+    parseErrorKey === "empty"
+      ? v.emptyInputErr
+      : parseErrorKey === "tooLarge"
+        ? v.inputTooLargeErr
+        : parseErrorKey === "fileTooLarge"
+          ? v.fileTooLarge
+          : parseErrorKey === "parse"
+            ? v.parseErr
+            : null;
 
   const cpObj = parsedPkg?.checkpoint as Record<string, unknown> | undefined;
   const entryObj = parsedPkg?.entry as Record<string, unknown> | undefined;
@@ -235,13 +249,13 @@ export default function VerifyPage() {
   // Summary contains NO record contents and NO salt
   const shareSummary = result
     ? (() => {
-        const outcome = classifyVerifyOutcome(result, effectiveHasBundle);
+        const outcome = classifyVerifyOutcome(result, effectiveHasBundle, lang);
         return [
-          "Pramansetu Verification Summary",
-          `Result: ${outcome.state.toUpperCase()} — ${outcome.reason}`,
-          `Log snapshot: #${snapshotSize ?? "?"} (${snapshotTime ?? "unknown"})`,
-          `Key status: ${result.key_status}`,
-          "Note: Proves logged and unchanged since snapshot; does not prove contents are factually true.",
+          v.summaryTitle,
+          `${v.summaryResultPrefix}: ${outcome.state.toUpperCase()} — ${outcome.reason}`,
+          `${v.summarySnapshotPrefix}: #${snapshotSize ?? "?"} (${snapshotTime ?? "unknown"})`,
+          `${v.summaryKeyStatusPrefix}: ${result.key_status}`,
+          v.summaryNote,
         ].join("\n");
       })()
     : "";
@@ -251,7 +265,7 @@ export default function VerifyPage() {
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--line)] pb-6">
         <div className="space-y-2">
           <p className="no-print text-sm font-semibold text-[var(--accent-ink)] border-l-2 border-[var(--accent)] pl-3">
-            Client-side offline cryptographic verifier · Zero record data leaves your browser
+            {v.eyebrow}
           </p>
           <h1 className="font-serif-heading text-3xl sm:text-4xl font-bold text-[var(--ink)]">
             {t.title}
@@ -261,13 +275,13 @@ export default function VerifyPage() {
           </p>
         </div>
         <div className="no-print">
-          <Stamp label="OFFLINE READY" />
+          <Stamp label={v.stamp} />
         </div>
       </div>
 
       {/* 3-step mini guide */}
       <ol
-        aria-label="Verification steps"
+        aria-label={v.stepsAria}
         className="no-print grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm"
       >
         {t.miniGuide.map((stepLabel) => (
@@ -288,19 +302,20 @@ export default function VerifyPage() {
         {trustBundle ? (
           <>
             <span>
-              <strong className="text-[var(--ink)]">Local trusted list loaded:</strong> log key{" "}
+              <strong className="text-[var(--ink)]">{v.bundleLoadedPrefix}</strong> {v.bundleLogKey}{" "}
               <code className="font-mono text-xs bg-[var(--card)] text-[var(--ink)] px-2 py-0.5 rounded-[2px] border border-[var(--line)]">
                 {trustBundle.log_pub_fingerprint || trustBundle.log_pub.slice(0, 16)}
               </code>
             </span>
             {trustBundle.generated_at ? (
-              <span className="text-xs text-[var(--muted)]">Updated {trustBundle.generated_at}</span>
+              <span className="text-xs text-[var(--muted)]">
+                {v.bundleUpdated} {trustBundle.generated_at}
+              </span>
             ) : null}
           </>
         ) : (
           <span>
-            <strong className="text-[var(--accent-ink)]">No local trusted list loaded.</strong> Offline checks will still run,
-            with a caveat that keys came from the proof itself.
+            <strong className="text-[var(--accent-ink)]">{v.noBundleStrong}</strong> {v.noBundleText}
           </span>
         )}
       </div>
@@ -309,15 +324,15 @@ export default function VerifyPage() {
       <Card as="section" className="no-print space-y-5 ps-offset-shadow">
         <div className="space-y-1">
           <h2 className="font-serif-heading text-xl font-bold text-[var(--ink)]">
-            Verify a full proof package (QR, .proof.json, or PSP1 text)
+            {v.cardTitle}
           </h2>
           <p className="text-sm text-[var(--muted)]">
-            Checks the salted record commitment, Ed25519 office signature, Merkle inclusion proof, and signed log head offline.
+            {v.cardDesc}
           </p>
         </div>
 
         <Tabs
-          ariaLabel="Choose how to provide a proof"
+          ariaLabel={v.tabAria}
           activeTab={tab}
           onChange={setTab}
           tabs={[
@@ -354,10 +369,10 @@ export default function VerifyPage() {
             <UploadIcon size={32} className="mx-auto text-[var(--ink)]" />
             <div className="space-y-1">
               <p className="text-base font-semibold text-[var(--ink)]">
-                Drop a .proof.json file here, or choose a file from your device
+                {v.dropTitle}
               </p>
               <p className="text-sm text-[var(--muted)]">
-                Maximum file size: 20 KB. Checked locally without uploading.
+                {v.dropSub}
               </p>
             </div>
             <input
@@ -365,7 +380,7 @@ export default function VerifyPage() {
               id="proof-file"
               type="file"
               accept=".json,application/json"
-              aria-label="Choose a .proof.json file"
+              aria-label={v.chooseFileAria}
               onChange={(e) => void handleFileUpload(e)}
               className="sr-only"
             />
@@ -375,7 +390,7 @@ export default function VerifyPage() {
               onClick={() => fileInputRef.current?.click()}
             >
               <UploadIcon size={18} />
-              <span>Choose .proof.json file</span>
+              <span>{v.chooseFile}</span>
             </Button>
           </div>
         ) : null}
@@ -383,14 +398,14 @@ export default function VerifyPage() {
         {tab === "paste" ? (
           <div className="space-y-3.5">
             <label htmlFor="proof-input" className="block text-sm sm:text-base font-semibold text-[var(--ink)]">
-              Proof text (PSP1: code or .proof.json)
+              {v.proofInputLabel}
             </label>
             <textarea
               id="proof-input"
               rows={6}
               value={rawInput}
               onChange={(e) => setRawInput(e.target.value)}
-              placeholder='Paste "PSP1:..." or { "record": ..., "salt": ... }'
+              placeholder={v.proofInputPlaceholder}
               className="w-full rounded-[2px] border border-[var(--line-strong)] p-3.5 font-mono text-sm text-[var(--ink)] bg-[var(--bg-input)] placeholder:text-[var(--muted)]"
             />
             <div className="flex flex-wrap items-center gap-2.5">
@@ -399,34 +414,34 @@ export default function VerifyPage() {
               </Button>
               {rawInput ? (
                 <Button variant="ghost" onClick={handleReset}>
-                  Clear
+                  {v.clearBtn}
                 </Button>
               ) : null}
             </div>
             <div className="pt-3 border-t border-[var(--line)] flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mr-1">
-                Quick synthetic samples:
+                {v.quickSamplesLabel}
               </span>
               <button
                 type="button"
                 onClick={() => loadSampleProof("valid")}
                 className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--status-success-border)] bg-[var(--status-success-bg)] text-[var(--status-success-text)] text-xs font-semibold hover:opacity-90 active:scale-[0.97] transition-all cursor-pointer"
               >
-                Load valid sample
+                {v.sampleValid}
               </button>
               <button
                 type="button"
                 onClick={() => loadSampleProof("tampered")}
                 className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] text-[var(--status-danger-text)] text-xs font-semibold hover:opacity-90 active:scale-[0.97] transition-all cursor-pointer"
               >
-                Load tampered sample
+                {v.sampleTampered}
               </button>
               <button
                 type="button"
                 onClick={() => loadSampleProof("no-bundle")}
                 className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] text-[var(--status-warning-text)] text-xs font-semibold hover:opacity-90 active:scale-[0.97] transition-all cursor-pointer"
               >
-                Load without trust list
+                {v.sampleNoBundle}
               </button>
             </div>
           </div>
@@ -464,7 +479,7 @@ export default function VerifyPage() {
 
           <Card className="space-y-4">
             <h3 className="font-serif-heading text-xl font-bold text-[var(--ink)]">
-              What was checked on your device
+              {v.whatCheckedTitle}
             </h3>
 
             <ul className="divide-y divide-[var(--line)]">
@@ -483,24 +498,24 @@ export default function VerifyPage() {
                         {key === "commitment" ? (
                           <span className="no-print">
                             <InfoPopover
-                              term="Record fingerprint"
-                              explanation="A unique digital fingerprint computed from your record and a secret random salt so private details stay off the public log."
-                              technicalTerm="SHA-256 salted commitment"
+                              term={v.commitmentTerm}
+                              explanation={v.commitmentExp}
+                              technicalTerm={v.commitmentTech}
                             />
                           </span>
                         ) : null}
                         {key === "inclusion_proof" ? (
                           <span className="no-print">
                             <InfoPopover
-                              term="Proof this record is in the log"
-                              explanation="A compact mathematical path linking your record fingerprint up to the signed log snapshot."
-                              technicalTerm="RFC 9162 Merkle inclusion proof"
+                              term={v.inclusionTerm}
+                              explanation={v.inclusionExp}
+                              technicalTerm={v.inclusionTech}
                             />
                           </span>
                         ) : null}
                       </span>
                     </span>
-                    <StatusPill tone={ok ? "success" : "danger"}>{ok ? "Passed" : "Failed"}</StatusPill>
+                    <StatusPill tone={ok ? "success" : "danger"}>{ok ? v.passed : v.failed}</StatusPill>
                   </li>
                 );
               })}
@@ -519,12 +534,12 @@ export default function VerifyPage() {
                   }
                 >
                   {result.key_status === "active_at_log_index"
-                    ? "Active key"
+                    ? v.keyPillActive
                     : result.key_status === "suspect_window"
-                      ? "Needs review"
+                      ? v.keyPillReview
                       : result.key_status === "unknown"
-                        ? "Not checked"
-                        : "Rejected key"}
+                        ? v.keyPillNotChecked
+                        : v.keyPillRejected}
                 </StatusPill>
               </div>
               <p className="text-[var(--text-secondary)]">{t.keyStatusMeanings[result.key_status]}</p>
@@ -536,12 +551,12 @@ export default function VerifyPage() {
             <div className="rounded-[2px] border border-[var(--line)] bg-[var(--subtle)] p-4 space-y-1 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold text-[var(--ink)]">
-                  Independent witnesses agree (optional)
+                  {v.witnessTitle}
                   <span className="no-print">
                     <InfoPopover
-                      term="Independent witnesses"
-                      explanation="Separate observers that co-sign log snapshots to prevent the log from showing different histories to different people."
-                      technicalTerm="witness_quorum"
+                      term={v.witnessTerm}
+                      explanation={v.witnessExp}
+                      technicalTerm={v.witnessTech}
                     />
                   </span>
                 </span>
@@ -555,14 +570,12 @@ export default function VerifyPage() {
                   }
                 >
                   {result.witness_quorum_detail
-                    ? `${result.witness_quorum_detail.valid} of ${result.witness_quorum_detail.threshold} agreed`
-                    : "Not included (optional)"}
+                    ? v.witnessAgreed(result.witness_quorum_detail.valid, result.witness_quorum_detail.threshold)
+                    : v.witnessNotIncluded}
                 </StatusPill>
               </div>
               <p className="text-[var(--muted)]">
-                {result.witness_quorum_detail
-                  ? "Optional witness co-signatures were checked against the local trusted list."
-                  : "Witness co-signatures are optional; their absence does not mean a check failed."}
+                {result.witness_quorum_detail ? v.witnessCheckedDesc : v.witnessOptionalDesc}
               </p>
             </div>
 
@@ -571,32 +584,32 @@ export default function VerifyPage() {
             </p>
 
             <div className="no-print">
-              <Disclosure label="Show technical details" hideLabel="Hide technical details">
+              <Disclosure label={v.techShow} hideLabel={v.techHide}>
                 <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-xs sm:text-sm">
                   <div>
-                    <dt className="font-semibold text-[var(--ink)]">Record reference</dt>
+                    <dt className="font-semibold text-[var(--ink)]">{v.techRef}</dt>
                     <dd className="font-mono break-all text-[var(--text-secondary)]">{String(entryObj?.ref ?? "—")}</dd>
                   </div>
                   <div>
-                    <dt className="font-semibold text-[var(--ink)]">Department &amp; key ID</dt>
+                    <dt className="font-semibold text-[var(--ink)]">{v.techDeptKey}</dt>
                     <dd className="font-mono break-all text-[var(--text-secondary)]">
                       {String(entryObj?.dept ?? "—")} / {String(entryObj?.key_id ?? "—")}
                     </dd>
                   </div>
                   <div>
-                    <dt className="font-semibold text-[var(--ink)]">Record fingerprint (SHA-256 commitment)</dt>
+                    <dt className="font-semibold text-[var(--ink)]">{v.techCommitment}</dt>
                     <dd className="font-mono break-all text-[var(--text-secondary)]">{String(entryObj?.commitment ?? "—")}</dd>
                   </div>
                   <div>
-                    <dt className="font-semibold text-[var(--ink)]">Log snapshot root</dt>
+                    <dt className="font-semibold text-[var(--ink)]">{v.techRoot}</dt>
                     <dd className="font-mono break-all text-[var(--text-secondary)]">{String(cpObj?.root ?? "—")}</dd>
                   </div>
                   <div>
-                    <dt className="font-semibold text-[var(--ink)]">Inclusion proof length</dt>
-                    <dd className="font-mono text-[var(--text-secondary)]">{proofArr.length} hash node(s)</dd>
+                    <dt className="font-semibold text-[var(--ink)]">{v.techProofLen}</dt>
+                    <dd className="font-mono text-[var(--text-secondary)]">{v.techHashNodes(proofArr.length)}</dd>
                   </div>
                   <div>
-                    <dt className="font-semibold text-[var(--ink)]">Key status code</dt>
+                    <dt className="font-semibold text-[var(--ink)]">{v.techKeyStatus}</dt>
                     <dd className="font-mono text-[var(--text-secondary)]">{result.key_status}</dd>
                   </div>
                 </dl>
@@ -608,29 +621,29 @@ export default function VerifyPage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="font-serif-heading text-lg font-bold text-[var(--ink)]">
-                  Check online for newer updates (optional)
+                  {v.onlineCardTitle}
                 </h3>
                 <p className="text-sm text-[var(--muted)]">
-                  Uses the network to check if a newer correction or revocation was logged after this snapshot, and asks for proof the log was only added to.
+                  {v.onlineCardDesc}
                 </p>
               </div>
               <Button
                 variant="secondary"
                 loading={onlineLoading}
-                loadingText="Checking log..."
+                loadingText={v.onlineLoadingText}
                 onClick={() => void handleCheckOnline()}
               >
                 {t.checkOnlineButton}
               </Button>
             </div>
 
-            {onlineError ? <Callout tone="warning">{onlineError}</Callout> : null}
+            {onlineError ? <Callout tone="warning">{v.onlineErr}</Callout> : null}
 
             {onlineResult ? (
               <div className="rounded-[2px] border border-[var(--line)] bg-[var(--card)] p-4 text-sm space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-semibold text-[var(--ink)]">
-                    Log history for <code className="font-mono">{onlineResult.ref}</code>
+                    {v.onlineHistoryFor} <code className="font-mono">{onlineResult.ref}</code>
                   </span>
                   <StatusPill
                     tone={
@@ -642,19 +655,19 @@ export default function VerifyPage() {
                     }
                   >
                     {onlineResult.entries.some((e) => e.kind === "revoke")
-                      ? "Revoked in log"
+                      ? v.onlineRevoked
                       : onlineResult.entries.some((e) => e.kind === "correct")
-                        ? `${onlineResult.entries.length} versions (correction exists)`
-                        : "Latest version in log"}
+                        ? v.onlineVersions(onlineResult.entries.length)
+                        : v.onlineLatest}
                   </StatusPill>
                 </div>
                 <p className="text-[var(--text-secondary)]">
-                  <strong>Proof the log was only added to:</strong>{" "}
+                  <strong>{v.onlineAppendProofLabel}</strong>{" "}
                   {onlineResult.consistent === true
-                    ? "Confirmed — the latest log snapshot extends this snapshot cleanly."
+                    ? v.onlineConsistentTrue
                     : onlineResult.consistent === false
-                      ? "Failed — the latest snapshot is not consistent with this snapshot."
-                      : "Already at the latest snapshot."}
+                      ? v.onlineConsistentFalse
+                      : v.onlineConsistentNull}
                 </p>
               </div>
             ) : null}
@@ -666,10 +679,10 @@ export default function VerifyPage() {
       <section aria-labelledby="hash-lookup-heading" className="no-print space-y-4 pt-4 border-t border-[var(--line)]">
         <div className="space-y-1">
           <h2 id="hash-lookup-heading" className="font-serif-heading text-2xl font-bold text-[var(--ink)]">
-            Quick lookup by record hash
+            {v.hashLookupTitle}
           </h2>
           <p className="text-sm sm:text-base text-[var(--text-secondary)] prose-measure">
-            Only have a 64-character record hash from the public register? Paste or drop it below to inspect its log entry and copy its Merkle inclusion proof.
+            {v.hashLookupLead}
           </p>
         </div>
         <VerifyForm enableDrop allowLiveFallback />

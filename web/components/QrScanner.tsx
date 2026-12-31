@@ -2,9 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import jsQR from "jsqr";
+import { useLanguage } from "@/components/LanguageProvider";
+import { VERIFY_EXTRA_I18N } from "@/lib/i18nCommon";
 import { Button, Callout, CameraIcon } from "./ui";
 
 export function QrScanner({ onDecoded }: { onDecoded: (text: string) => void }) {
+  const { lang } = useLanguage();
+  const q = VERIFY_EXTRA_I18N[lang].qrScanner;
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [active, setActive] = useState(false);
@@ -19,9 +23,7 @@ export function QrScanner({ onDecoded }: { onDecoded: (text: string) => void }) 
     async function start() {
       setError(null);
       if (!navigator.mediaDevices?.getUserMedia) {
-        setError(
-          "Your browser cannot open the camera here (camera scanning needs HTTPS or localhost). Use the Upload file or Paste text tab instead.",
-        );
+        setError(q.noCameraErr);
         setActive(false);
         return;
       }
@@ -60,9 +62,7 @@ export function QrScanner({ onDecoded }: { onDecoded: (text: string) => void }) 
         };
         rafId = requestAnimationFrame(tick);
       } catch {
-        setError(
-          "Camera permission was denied or no camera was found. Allow camera access in your browser, or switch to Upload file or Paste text.",
-        );
+        setError(q.deniedErr);
         setActive(false);
       }
     }
@@ -73,12 +73,12 @@ export function QrScanner({ onDecoded }: { onDecoded: (text: string) => void }) 
       if (rafId) cancelAnimationFrame(rafId);
       if (stream) stream.getTracks().forEach((t) => t.stop());
     };
-  }, [active, onDecoded]);
+  }, [active, onDecoded, q.deniedErr, q.noCameraErr]);
 
   return (
     <div className="space-y-4">
-      <Callout tone="info" title="Before turning on your camera">
-        Your camera feed stays on this device and is never uploaded. Point it at a Pramansetu QR code to check the record automatically.
+      <Callout tone="info" title={q.noticeTitle}>
+        {q.noticeBody}
       </Callout>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -87,9 +87,9 @@ export function QrScanner({ onDecoded }: { onDecoded: (text: string) => void }) 
           onClick={() => setActive((v) => !v)}
         >
           <CameraIcon size={18} />
-          <span>{active ? "Stop camera" : "Allow camera and scan QR"}</span>
+          <span>{active ? q.stopBtn : q.startBtn}</span>
         </Button>
-        <span className="text-sm text-[var(--text-muted)]">Works on HTTPS or localhost.</span>
+        <span className="text-sm text-[var(--text-muted)]">{q.httpsHint}</span>
       </div>
 
       {error ? <Callout tone="danger">{error}</Callout> : null}

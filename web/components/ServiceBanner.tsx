@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useLanguage } from "./LanguageProvider";
+import { COMMON_SHELL_I18N } from "@/lib/i18nCommon";
 import { WifiOffIcon } from "./ui/Icons";
 
 /**
@@ -9,6 +11,8 @@ import { WifiOffIcon } from "./ui/Icons";
  * Never makes network calls so /verify remains 100% offline-safe.
  */
 export function ServiceBanner() {
+  const { lang } = useLanguage();
+  const c = COMMON_SHELL_I18N[lang];
   const [offline, setOffline] = useState(false);
 
   useEffect(() => {
@@ -34,11 +38,11 @@ export function ServiceBanner() {
         <div className="flex items-center gap-2">
           <WifiOffIcon size={18} />
           <span>
-            <strong>You are offline.</strong> Live dashboards are paused, but{" "}
+            <strong>{c.offlineStrong}</strong> {c.offlineBeforeLink}
             <Link href="/verify" className="underline font-semibold">
-              Citizen Verification (/verify)
-            </Link>{" "}
-            still works on this device.
+              {c.offlineLinkText}
+            </Link>
+            {c.offlineAfterLink}
           </span>
         </div>
       </div>

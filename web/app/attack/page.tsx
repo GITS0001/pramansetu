@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useLanguage } from "@/components/LanguageProvider";
 import {
   AlertTriangleIcon,
   Button,
@@ -17,6 +18,7 @@ import {
   XCircleIcon,
   useToast,
 } from "@/components/ui";
+import { ATTACK_I18N } from "@/lib/i18nWorkspaces";
 
 interface CatalogItem {
   id: string;
@@ -44,15 +46,9 @@ interface CompareResult {
   pramansetu: { commitment_match: boolean; open_alerts: Array<{ kind: string }>; verdict: string };
 }
 
-const DEMO_STEPS = [
-  { label: "Issue", description: "Seeded record" },
-  { label: "Verify", description: "Baseline clean" },
-  { label: "Attack", description: "Insider tamper" },
-  { label: "Detect", description: "Monitor poll" },
-  { label: "Compare", description: "Naive vs log" },
-];
-
 export default function AttackModePage() {
+  const { lang } = useLanguage();
+  const c = ATTACK_I18N[lang];
   const { pushToast } = useToast();
   const [disabled, setDisabled] = useState(false);
   const [presenterMode, setPresenterMode] = useState(false);
@@ -67,7 +63,7 @@ export default function AttackModePage() {
   const [compare, setCompare] = useState<CompareResult | null>(null);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [errorKind, setErrorKind] = useState<"catalog" | "attack" | "reset" | null>(null);
 
   useEffect(() => {
     fetch("/api/attacks/catalog")
@@ -77,13 +73,13 @@ export default function AttackModePage() {
           return;
         }
         if (!r.ok) {
-          setError("Could not reach the Demo Attack Simulator service. Check that the backend is running.");
+          setErrorKind("catalog");
           return;
         }
         const d = (await r.json()) as { attacks: CatalogItem[] };
         setCatalog(d.attacks || []);
       })
-      .catch(() => setError("Could not reach the Demo Attack Simulator service. Check that the backend is running."))
+      .catch(() => setErrorKind("catalog"))
       .finally(() => setLoadingCatalog(false));
   }, []);
 
@@ -101,15 +97,17 @@ export default function AttackModePage() {
 
   if (disabled) {
     return (
-      <Callout tone="warning" title="Demo Attack Mode is disabled">
-        Attack Mode is only available when <code className="font-mono">DEMO_MODE=true</code> is enabled on the server.
+      <Callout tone="warning" title={c.disabledTitle}>
+        {c.disabledBeforeCode}
+        <code className="font-mono">DEMO_MODE=true</code>
+        {c.disabledAfterCode}
       </Callout>
     );
   }
 
   async function runAttack(item: CatalogItem) {
     setBusy(true);
-    setError(null);
+    setErrorKind(null);
     setActiveAttackId(item.id);
     setCompare(null);
     setLastPoll(null);
@@ -136,7 +134,7 @@ export default function AttackModePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ attack, payload }),
       });
-      if (!r.ok) throw new Error("The attack request could not be completed. Check that a valid record reference is selected.");
+      if (!r.ok) throw new Error("attack");
       const atkData = (await r.json()) as AttackResponse;
       setLastAttack(atkData);
 
@@ -152,9 +150,9 @@ export default function AttackModePage() {
       } else {
         setStep(4);
       }
-      pushToast({ tone: "info", title: `Completed scenario: ${item.id}` });
-    } catch (err) {
-      setError((err as Error).message);
+      pushToast({ tone: "info", title: c.toastCompleted(item.id) });
+    } catch {
+      setErrorKind("attack");
     } finally {
       setBusy(false);
     }
@@ -162,10 +160,10 @@ export default function AttackModePage() {
 
   async function executeReset() {
     setBusy(true);
-    setError(null);
+    setErrorKind(null);
     try {
       const r = await fetch("/api/attacks/reset", { method: "POST" });
-      if (!r.ok) throw new Error("Reset failed. Check that the demo attack service is running.");
+      if (!r.ok) throw new Error("reset");
       setLastAttack(null);
       setLastPoll(null);
       setCompare(null);
@@ -181,11 +179,11 @@ export default function AttackModePage() {
       }
       pushToast({
         tone: "success",
-        title: "Demo reset complete",
-        description: "Databases wiped, 15 synthetic records reseeded, 0 open alerts.",
+        title: c.toastResetTitle,
+        description: c.toastResetDesc,
       });
-    } catch (err) {
-      setError((err as Error).message);
+    } catch {
+      setErrorKind("reset");
     } finally {
       setBusy(false);
     }
@@ -196,6 +194,14 @@ export default function AttackModePage() {
   const isBlockedForgery = activeAttackId === "forge-issuer-blocked";
   const isCompromisedKey = activeAttackId === "compromised-key";
   const affected = lastAttack?.affected || {};
+  const errorText =
+    errorKind === "catalog"
+      ? c.errCatalog
+      : errorKind === "attack"
+        ? c.errAttack
+        : errorKind === "reset"
+          ? c.errReset
+          : null;
 
   return (
     <div className={`space-y-6 ps-animate-in ${presenterMode ? "presenter-mode" : ""}`}>
@@ -203,14 +209,14 @@ export default function AttackModePage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <StatusPill tone="warning">Demo mode</StatusPill>
-            <StatusPill tone="neutral">Synthetic data only</StatusPill>
+            <StatusPill tone="warning">{c.demoPill}</StatusPill>
+            <StatusPill tone="neutral">{c.syntheticPill}</StatusPill>
           </div>
           <h1 className="font-serif-heading text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
-            Live Attack &amp; Detection Demo
+            {c.title}
           </h1>
           <p className="text-base sm:text-lg text-[var(--text-secondary)] presenter-hide max-w-2xl leading-[1.6]">
-            Run real insider and log-operator tampering scenarios against the running stack, trigger an independent monitor poll, and compare a naive database with Pramansetu.
+            {c.subtitle}
           </p>
         </div>
 
@@ -220,24 +226,24 @@ export default function AttackModePage() {
             aria-pressed={presenterMode}
             onClick={() => setPresenterMode((v) => !v)}
           >
-            {presenterMode ? "Exit presenter mode" : "Presenter mode"}
+            {presenterMode ? c.presenterExit : c.presenterEnter}
           </Button>
           <Button variant="danger" disabled={busy} onClick={() => setResetConfirmOpen(true)}>
             <RefreshIcon size={16} />
-            <span>Reset demo</span>
+            <span>{c.resetDemo}</span>
           </Button>
         </div>
       </div>
 
-      {/* 5-step stepper (always visible, including presenter mode) */}
-      <Stepper steps={DEMO_STEPS} currentIndex={step} />
+      {/* 5-step stepper */}
+      <Stepper steps={c.steps} currentIndex={step} />
 
-      {/* Target selector (hidden in presenter mode to keep projector view clean) */}
+      {/* Target selector */}
       <Card className="presenter-hide bg-[var(--bg-band)]">
         <div className="flex flex-wrap gap-4 items-end">
           <div>
             <label htmlFor="atk-dept" className="block text-sm font-semibold text-[var(--text-primary)] mb-1.5">
-              Target department
+              {c.targetDeptLabel}
             </label>
             <select
               id="atk-dept"
@@ -245,35 +251,36 @@ export default function AttackModePage() {
               onChange={(e) => setDept(e.target.value as "revenue" | "land" | "rti")}
               className="min-h-[44px] rounded-[10px] border border-[var(--border-strong)] pl-3.5 pr-8 py-2 text-base bg-[var(--bg-input)] text-[var(--text-primary)]"
             >
-              <option value="revenue">Revenue</option>
-              <option value="land">Land</option>
-              <option value="rti">RTI</option>
+              <option value="revenue">{c.depts.revenue}</option>
+              <option value="land">{c.depts.land}</option>
+              <option value="rti">{c.depts.rti}</option>
             </select>
           </div>
           <div className="flex-1 min-w-[220px]">
             <label htmlFor="atk-ref" className="block text-sm font-semibold text-[var(--text-primary)] mb-1.5">
-              Target record reference (for tamper / delete / rollback / compare)
+              {c.targetRefLabel}
             </label>
             <input
               id="atk-ref"
               value={ref}
               onChange={(e) => setRef(e.target.value)}
-              placeholder="e.g. revenue-a1b2c3d4e5f6"
+              placeholder={c.targetRefPlaceholder}
               className="w-full min-h-[44px] rounded-[10px] border border-[var(--border-strong)] px-3.5 py-2 font-mono text-sm bg-[var(--bg-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
             />
           </div>
         </div>
       </Card>
 
-      {error ? <Callout tone="danger">{error}</Callout> : null}
+      {errorText ? <Callout tone="danger">{errorText}</Callout> : null}
 
       {/* Attack scenario cards */}
       {loadingCatalog ? (
         <CardSkeleton lines={3} />
       ) : catalog.length > 0 ? (
-        <section aria-label="Attack scenarios" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <section aria-label={c.scenariosAria} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {catalog.map((item) => {
             const isActive = activeAttackId === item.id;
+            const desc = c.catalogDescriptions[item.id] || item.description;
             return (
               <button
                 key={item.id}
@@ -289,7 +296,7 @@ export default function AttackModePage() {
                 <div className="space-y-1.5">
                   <div className="font-mono font-bold text-base tracking-tight">{item.id}</div>
                   <p className={`text-sm leading-relaxed ${isActive ? "opacity-95" : "text-[var(--text-secondary)]"}`}>
-                    {item.description}
+                    {desc}
                   </p>
                 </div>
                 <div
@@ -300,37 +307,37 @@ export default function AttackModePage() {
                   }`}
                 >
                   {item.id === "forge-issuer-blocked"
-                    ? "Expected: Prevented at the log (0 monitor alerts)"
+                    ? c.expectedBlocked
                     : item.expected_alert_kinds.length > 0
-                      ? `Expected alerts: ${item.expected_alert_kinds.join(", ")}`
-                      : "Expected: No monitor alerts"}
+                      ? `${c.expectedAlertsPrefix}${item.expected_alert_kinds.join(", ")}`
+                      : c.expectedNone}
                 </div>
               </button>
             );
           })}
         </section>
-      ) : !error ? (
+      ) : !errorText ? (
         <EmptyState
-          title="No attack scenarios loaded"
-          description="Start the Demo Attack Simulator service with DEMO_MODE=true to run live scenarios."
+          title={c.noScenariosTitle}
+          description={c.noScenariosDesc}
         />
       ) : null}
 
-      {/* Current attack outcome panel (honest, real data only) */}
+      {/* Current attack outcome panel */}
       {lastAttack ? (
         <Card as="section" className="space-y-4 ps-animate-in">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-serif-heading text-2xl font-bold text-[var(--text-primary)]">
-              Outcome: {activeAttackId || lastAttack.attack}
+              {c.outcomePrefix} {activeAttackId || lastAttack.attack}
             </h2>
             {isBlockedForgery ? (
-              <StatusPill tone="info">Prevented at the log</StatusPill>
+              <StatusPill tone="info">{c.preventedPill}</StatusPill>
             ) : actualKinds.length > 0 ? (
               <StatusPill tone="danger">
-                {actualKinds.length} alert type{actualKinds.length === 1 ? "" : "s"} raised
+                {c.alertsRaisedPill(actualKinds.length)}
               </StatusPill>
             ) : (
-              <StatusPill tone="neutral">No alerts raised</StatusPill>
+              <StatusPill tone="neutral">{c.noAlertsPill}</StatusPill>
             )}
           </div>
 
@@ -338,24 +345,28 @@ export default function AttackModePage() {
             <p className="text-base text-[var(--text-secondary)]">{lastAttack.action_performed}</p>
           ) : null}
 
-          {/* Special honest breakdown for compromised-key */}
           {isCompromisedKey ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Callout tone="warning" title="1. Before revocation — documented limitation">
-                Forged record with stolen key was <strong>accepted</strong> (
-                {String(affected.accepted_before_revocation ?? true)}). A stolen key produces valid signatures until revoked — this is NOT a detection.
+              <Callout tone="warning" title={c.compromised1Title}>
+                {c.compromised1BodyBefore}
+                <strong>{c.compromised1Accepted}</strong> (
+                {String(affected.accepted_before_revocation ?? true)}).{c.compromised1BodyAfter}
               </Callout>
-              <Callout tone="info" title="2. Suspect window flagged">
-                Records signed in the compromise window flagged as <code className="font-mono">suspect_window</code>:{" "}
+              <Callout tone="info" title={c.compromised2Title}>
+                {c.compromised2BodyBefore}
+                <code className="font-mono">suspect_window</code>
+                {c.compromised2BodyAfter}
                 <strong>{String(affected.suspect_window_flagged ?? "—")}</strong>
               </Callout>
-              <Callout tone="success" title="3. Post-revocation forgery prevented">
-                Rejected at the Trust Log after <code className="font-mono">key_revoke</code>:{" "}
+              <Callout tone="success" title={c.compromised3Title}>
+                {c.compromised3BodyBefore}
+                <code className="font-mono">key_revoke</code>
+                {c.compromised3BodyAfter}
                 <strong>{String(affected.post_revocation_rejected ?? "—")}</strong>
               </Callout>
-              <Callout tone="danger" title="4. Colluding-log forgery alerted">
-                Forced post-revocation entry raised:{" "}
-                <strong>{actualKinds.join(", ") || "No alerts"}</strong>
+              <Callout tone="danger" title={c.compromised4Title}>
+                {c.compromised4Body}
+                <strong>{actualKinds.join(", ") || c.noAlertsText}</strong>
               </Callout>
             </div>
           ) : null}
@@ -363,42 +374,46 @@ export default function AttackModePage() {
           {/* Expected vs Actually Raised side-by-side */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-band)] p-4">
             <div>
-              <p className="text-xs uppercase tracking-wider font-semibold text-[var(--text-muted)]">Expected alerts</p>
+              <p className="text-xs uppercase tracking-wider font-semibold text-[var(--text-muted)]">
+                {c.expectedAlertsLabel}
+              </p>
               <p className="text-base font-semibold text-[var(--text-primary)] mt-1">
                 {isBlockedForgery
-                  ? "None (prevented at the log)"
+                  ? c.nonePrevented
                   : expectedKinds.length > 0
                     ? expectedKinds.join(", ")
-                    : "No alerts"}
+                    : c.noAlertsText}
               </p>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-wider font-semibold text-[var(--text-muted)]">Alerts actually raised</p>
+              <p className="text-xs uppercase tracking-wider font-semibold text-[var(--text-muted)]">
+                {c.actualAlertsLabel}
+              </p>
               <p className="text-base font-semibold text-[var(--text-primary)] mt-1">
-                {actualKinds.length > 0 ? actualKinds.join(", ") : "No alerts"}
+                {actualKinds.length > 0 ? actualKinds.join(", ") : c.noAlertsText}
               </p>
             </div>
           </div>
 
-          <Disclosure label="Show raw scenario output" hideLabel="Hide raw scenario output" className="presenter-hide">
+          <Disclosure label={c.showRaw} hideLabel={c.hideRaw} className="presenter-hide">
             <pre className="bg-[var(--bg-input)] border border-[var(--border-subtle)] rounded-[10px] p-3 text-xs font-mono overflow-x-auto text-[var(--text-primary)]">
               {JSON.stringify(lastAttack, null, 2)}
             </pre>
           </Disclosure>
         </Card>
       ) : !loadingCatalog && catalog.length > 0 ? (
-        <Callout tone="info" title="Clean baseline — no alerts">
-          Pick any attack scenario above to run it live against the running services.
+        <Callout tone="info" title={c.cleanTitle}>
+          {c.cleanDesc}
         </Callout>
       ) : null}
 
       {/* Real Naive vs Pramansetu comparison panel */}
       {compare ? (
-        <section aria-label="Naive system versus Pramansetu comparison" className="grid grid-cols-1 md:grid-cols-2 gap-4 ps-animate-in">
+        <section aria-label={c.compareAria} className="grid grid-cols-1 md:grid-cols-2 gap-4 ps-animate-in">
           <div className="rounded-[14px] border-2 border-[var(--border-strong)] bg-[var(--bg-band)] p-6 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-serif-heading text-2xl font-bold text-[var(--text-primary)]">Naive System</h2>
-              <StatusPill tone="neutral">Trusts local DB</StatusPill>
+              <h2 className="font-serif-heading text-2xl font-bold text-[var(--text-primary)]">{c.naiveTitle}</h2>
+              <StatusPill tone="neutral">{c.trustsLocalDb}</StatusPill>
             </div>
             <div className="flex items-center gap-2 text-xl font-bold text-[var(--text-primary)]">
               {compare.naive_system.status.toLowerCase() === "valid" ? (
@@ -406,10 +421,13 @@ export default function AttackModePage() {
               ) : (
                 <AlertTriangleIcon size={24} className="text-[var(--amber-text)]" />
               )}
-              <span>Naive system says {compare.naive_system.status.toUpperCase()}</span>
+              <span>
+                {c.naiveSaysPrefix}
+                {compare.naive_system.status.toUpperCase()}
+              </span>
             </div>
             <p className="text-sm text-[var(--text-muted)]">
-              Reads only the department database with no independent log snapshot or audit trail.
+              {c.naiveDesc}
             </p>
           </div>
 
@@ -421,9 +439,9 @@ export default function AttackModePage() {
             }`}
           >
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-serif-heading text-2xl font-bold text-current">Pramansetu</h2>
+              <h2 className="font-serif-heading text-2xl font-bold text-current">{c.pramansetuTitle}</h2>
               <StatusPill tone={compare.pramansetu.verdict === "verified" ? "success" : "danger"}>
-                {compare.pramansetu.verdict === "verified" ? "Matches log" : "Tampering flagged"}
+                {compare.pramansetu.verdict === "verified" ? c.matchesLogPill : c.tamperingFlaggedPill}
               </StatusPill>
             </div>
             <div className="flex items-center gap-2 text-xl font-bold">
@@ -434,13 +452,14 @@ export default function AttackModePage() {
               )}
               <span>
                 {compare.pramansetu.verdict === "verified"
-                  ? "Pramansetu says MATCHES LOG"
-                  : "Pramansetu says MISMATCH"}
+                  ? c.pramansetuMatches
+                  : c.pramansetuMismatch}
               </span>
             </div>
             <p className="text-sm">
-              Record fingerprint match: <strong>{String(compare.pramansetu.commitment_match)}</strong> · Open alerts:{" "}
-              <strong>{compare.pramansetu.open_alerts.map((a) => a.kind).join(", ") || "no alerts"}</strong>
+              {c.fingerprintMatchLabel} <strong>{String(compare.pramansetu.commitment_match)}</strong> ·{" "}
+              {c.openAlertsLabel}{" "}
+              <strong>{compare.pramansetu.open_alerts.map((a) => a.kind).join(", ") || c.noAlertsText}</strong>
             </p>
           </div>
         </section>
@@ -449,21 +468,23 @@ export default function AttackModePage() {
       {/* Confirmation modal for Reset demo */}
       <Modal
         open={resetConfirmOpen}
-        title="Reset demo databases?"
+        title={c.resetModalTitle}
         onClose={() => setResetConfirmOpen(false)}
         footer={
           <>
             <Button variant="secondary" onClick={() => setResetConfirmOpen(false)}>
-              Cancel
+              {c.cancel}
             </Button>
-            <Button variant="danger" loading={busy} loadingText="Resetting..." onClick={() => void executeReset()}>
-              Confirm reset
+            <Button variant="danger" loading={busy} loadingText={c.resetting} onClick={() => void executeReset()}>
+              {c.confirmReset}
             </Button>
           </>
         }
       >
         <p>
-          This wipes the demo Trust Log, Department, and Monitor databases, re-enrols the three department keys, reseeds 15 synthetic records, and refreshes <code className="font-mono text-[var(--text-primary)]">trust.json</code> so the monitor returns to 0 open alerts.
+          {c.resetModalBodyBefore}
+          <code className="font-mono text-[var(--text-primary)]">trust.json</code>
+          {c.resetModalBodyAfter}
         </p>
       </Modal>
     </div>

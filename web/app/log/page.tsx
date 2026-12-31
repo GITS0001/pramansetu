@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { useLanguage } from "@/components/LanguageProvider";
 import { CloseIcon } from "@/components/ui/Icons";
+import { LOG_EXPLORER_I18N } from "@/lib/i18nCommon";
 import {
   SAMPLE_REGISTER_ENTRIES,
   getLogHead,
@@ -15,6 +17,8 @@ import { HashText, ProofList, RegisterButton, Stamp, StatusTag } from "@/src/com
 const PAGE_SIZE = 5;
 
 export default function LogExplorerPage() {
+  const { lang } = useLanguage();
+  const c = LOG_EXPLORER_I18N[lang];
   const [head, setHead] = useState<LogHead | null>(null);
   const [entries, setEntries] = useState<RegisterEntry[]>(SAMPLE_REGISTER_ENTRIES);
   const [query, setQuery] = useState("");
@@ -90,57 +94,57 @@ export default function LogExplorerPage() {
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--line)] pb-6">
         <div className="space-y-2">
           <p className="text-sm font-semibold text-[var(--accent-ink)] border-l-2 border-[var(--accent)] pl-3">
-            Public transparency register · Privacy-safe hashes only
+            {c.eyebrow}
           </p>
           <h1 className="font-serif-heading text-3xl sm:text-4xl font-bold text-[var(--ink)]">
-            Log Explorer
+            {c.title}
           </h1>
           <p className="text-base text-[var(--text-secondary)] prose-measure">
-            Inspect the current signed log head and browse committed record hashes. Select any row to open its Merkle inclusion proof path.
+            {c.lead}
           </p>
         </div>
         <RegisterButton href="/verify" variant="primary">
-          Verify a record
+          {c.verifyCta}
         </RegisterButton>
       </header>
 
       {/* Current Log Head card */}
       <section
-        aria-label="Current log head"
+        aria-label={c.logHeadAria}
         className="rounded-2xl border border-[var(--line)] shadow-[var(--shadow-card)] bg-[var(--panel)] p-5 sm:p-6 space-y-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] pb-3">
           <div>
             <h2 className="font-serif-heading text-xl font-bold text-[var(--ink)]">
-              Current Signed Log Head
+              {c.logHeadTitle}
             </h2>
             <p className="text-xs sm:text-[13px] mt-1">
               {head?.source === "live" ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--safe-border)] bg-[var(--safe)] px-2.5 py-0.5 font-semibold text-[var(--good)]">
-                  Connected to live Trust Log service
+                  {c.connectedLive}
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--saffron-border)] bg-[var(--saffron-soft)] px-2.5 py-0.5 font-semibold text-[var(--saffron)]">
-                  Showing sample data (synthetic offline snapshot)
+                  {c.sampleSnapshot}
                 </span>
               )}
             </p>
           </div>
-          <Stamp label="LOGGED" />
+          <Stamp label={c.stampLogged} />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">
-              Register size
+              {c.registerSize}
             </p>
             <p className="font-serif-heading text-2xl sm:text-3xl font-bold text-[var(--ink)] mt-1">
-              {head ? `${head.size} entries` : "18 entries"}
+              {head ? `${head.size} ${c.entriesWord}` : `18 ${c.entriesWord}`}
             </p>
           </div>
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">
-              Root hash
+              {c.rootHash}
             </p>
             <div className="mt-1.5">
               <HashText
@@ -155,7 +159,7 @@ export default function LogExplorerPage() {
           </div>
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">
-              Last updated
+              {c.lastUpdated}
             </p>
             <p className="font-mono text-sm text-[var(--ink)] mt-2">
               {head?.lastUpdated ?? "2026-12-21T10:15:00Z"}
@@ -169,15 +173,15 @@ export default function LogExplorerPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <h2 id="entries-heading" className="text-2xl font-bold text-[var(--ink)] mr-2">
-              Logged entries ({filtered.length})
+              {c.loggedEntriesPrefix} ({filtered.length})
             </h2>
-            <div role="group" aria-label="Filter by department" className="inline-flex flex-wrap gap-1.5">
+            <div role="group" aria-label={c.filterDeptAria} className="inline-flex flex-wrap gap-1.5">
               {(
                 [
-                  ["all", "All"],
-                  ["revenue", "Revenue"],
-                  ["land", "Land"],
-                  ["rti", "RTI"],
+                  ["all", c.depts.all],
+                  ["revenue", c.depts.revenue],
+                  ["land", c.depts.land],
+                  ["rti", c.depts.rti],
                 ] as const
               ).map(([id, label]) => (
                 <button
@@ -201,7 +205,7 @@ export default function LogExplorerPage() {
           </div>
           <div className="w-full sm:w-72">
             <label htmlFor="log-filter-input" className="sr-only">
-              Filter entries by number, title, office, or hash
+              {c.searchLabel}
             </label>
             <input
               id="log-filter-input"
@@ -211,7 +215,7 @@ export default function LogExplorerPage() {
                 setQuery(e.target.value);
                 setPage(1);
               }}
-              placeholder="Filter by office, #number, or hash…"
+              placeholder={c.searchPlaceholder}
               className="w-full min-h-[44px] rounded-xl border border-[var(--line-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--muted)]"
             />
           </div>
@@ -220,16 +224,16 @@ export default function LogExplorerPage() {
         {/* Desktop table (>= 820px) */}
         <div className="hidden min-[820px]:block rounded-2xl border border-[var(--line)] bg-[var(--panel)] overflow-x-auto shadow-[var(--shadow-card)]">
           <table className="w-full text-left border-collapse text-sm">
-            <caption className="sr-only">Paginated public transparency register entries</caption>
+            <caption className="sr-only">{c.tableCaption}</caption>
             <thead className="bg-[var(--subtle)] border-b border-[var(--line)] text-xs font-bold uppercase tracking-wider text-[var(--muted)]">
               <tr>
-                <th scope="col" className="px-4 py-3">Number</th>
-                <th scope="col" className="px-4 py-3">Title</th>
-                <th scope="col" className="px-4 py-3">Office</th>
-                <th scope="col" className="px-4 py-3">Timestamp</th>
-                <th scope="col" className="px-4 py-3">Hash</th>
-                <th scope="col" className="px-4 py-3">Status</th>
-                <th scope="col" className="px-4 py-3">Proof</th>
+                <th scope="col" className="px-4 py-3">{c.cols.number}</th>
+                <th scope="col" className="px-4 py-3">{c.cols.title}</th>
+                <th scope="col" className="px-4 py-3">{c.cols.office}</th>
+                <th scope="col" className="px-4 py-3">{c.cols.timestamp}</th>
+                <th scope="col" className="px-4 py-3">{c.cols.hash}</th>
+                <th scope="col" className="px-4 py-3">{c.cols.status}</th>
+                <th scope="col" className="px-4 py-3">{c.cols.proof}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--line)]">
@@ -264,7 +268,7 @@ export default function LogExplorerPage() {
                       }}
                       className="min-h-[34px] px-2.5 py-1 rounded-[2px] border border-[var(--line-strong)] bg-[var(--card)] hover:bg-[var(--hover)] text-xs font-semibold text-[var(--ink)] cursor-pointer"
                     >
-                      Inspect
+                      {c.inspect}
                     </button>
                   </td>
                 </tr>
@@ -301,7 +305,7 @@ export default function LogExplorerPage() {
                   }}
                   className="min-h-[36px] px-2.5 py-1 rounded-[2px] border border-[var(--line-strong)] bg-[var(--subtle)] text-xs font-semibold text-[var(--ink)] cursor-pointer"
                 >
-                  Inspect proof →
+                  {c.inspectProofArrow}
                 </button>
               </div>
             </article>
@@ -311,7 +315,7 @@ export default function LogExplorerPage() {
         {/* Pagination controls */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-sm">
           <p className="text-[var(--muted)]">
-            Page <strong>{safePage}</strong> of <strong>{totalPages}</strong> ({filtered.length} entries)
+            {c.pageWord} <strong>{safePage}</strong> {c.ofWord} <strong>{totalPages}</strong> ({filtered.length} {c.entriesWord})
           </p>
           <div className="flex items-center gap-2">
             <button
@@ -320,7 +324,7 @@ export default function LogExplorerPage() {
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               className="min-h-[44px] px-4 py-2 rounded-[2px] border border-[var(--line-strong)] bg-[var(--card)] hover:bg-[var(--subtle)] text-[var(--ink)] font-semibold disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed"
             >
-              Previous
+              {c.previous}
             </button>
             <button
               type="button"
@@ -328,7 +332,7 @@ export default function LogExplorerPage() {
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               className="min-h-[44px] px-4 py-2 rounded-[2px] border border-[var(--line-strong)] bg-[var(--card)] hover:bg-[var(--subtle)] text-[var(--ink)] font-semibold disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed"
             >
-              Next
+              {c.next}
             </button>
           </div>
         </div>
@@ -345,7 +349,7 @@ export default function LogExplorerPage() {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label={`Inclusion proof details for ${selected.numberLabel}`}
+            aria-label={`${c.drawerAriaPrefix} ${selected.numberLabel}`}
             className="w-full max-w-lg h-full overflow-y-auto border-l-4 border-l-[var(--accent)] bg-[var(--card)] p-6 space-y-5"
           >
             <div className="flex items-start justify-between gap-3 border-b border-[var(--line)] pb-4">
@@ -366,7 +370,7 @@ export default function LogExplorerPage() {
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                aria-label="Close proof drawer"
+                aria-label={c.closeDrawerAria}
                 className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-[2px] border border-[var(--line)] bg-[var(--subtle)] text-[var(--ink)] cursor-pointer"
               >
                 <CloseIcon size={18} />
@@ -374,12 +378,15 @@ export default function LogExplorerPage() {
             </div>
 
             <p className="text-sm text-[var(--text-secondary)] leading-[1.6]">
-              These sibling hashes connect entry <strong>{selected.numberLabel}</strong> directly to signed log head{" "}
-              <strong>#{head?.size ?? 18}</strong>. Altering this record would break every hash step below.
+              {c.drawerDescriptionBefore}
+              <strong>{selected.numberLabel}</strong>
+              {c.drawerDescriptionMid}
+              <strong>#{head?.size ?? 18}</strong>
+              {c.drawerDescriptionAfter}
             </p>
 
             {loadingProof ? (
-              <p className="text-sm font-mono text-[var(--muted)]">Loading inclusion proof…</p>
+              <p className="text-sm font-mono text-[var(--muted)]">{c.loadingProof}</p>
             ) : (
               <ProofList
                 leafHash={selected.hash}
@@ -393,10 +400,10 @@ export default function LogExplorerPage() {
 
             <div className="pt-2 flex flex-wrap gap-3">
               <RegisterButton href="/verify" variant="primary">
-                Open full verifier
+                {c.openFullVerifier}
               </RegisterButton>
               <RegisterButton variant="ghost" onClick={() => setSelected(null)}>
-                Close drawer
+                {c.closeDrawer}
               </RegisterButton>
             </div>
           </div>
