@@ -102,30 +102,57 @@ export function ComparisonTable() {
   const c = COPY[lang] ?? COPY.en;
 
   return (
-    <div className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] overflow-hidden shadow-[var(--shadow-offset)]">
-      <div className="grid grid-cols-2 sm:grid-cols-[0.85fr_1fr_1fr] border-b border-[var(--line)] bg-[var(--page)] text-sm font-bold">
-        <span className="hidden sm:block p-4 text-[var(--muted)]">{c.qHeader}</span>
-        <span className="flex items-center gap-2 p-4 text-[var(--danger)]">
-          <CloseIcon size={16} /> {c.tradHeader}
-        </span>
-        <span className="flex items-center gap-2 p-4 text-[var(--good)]">
-          <CheckIcon size={16} /> {c.oursHeader}
-        </span>
-      </div>
-      {c.rows.map(([question, traditional, ours]) => (
-        <div
-          key={question}
-          className="grid grid-cols-2 sm:grid-cols-[0.85fr_1fr_1fr] border-b last:border-b-0 border-[var(--line)] text-sm"
-        >
-          <span className="col-span-2 sm:col-span-1 px-4 pt-4 pb-1 sm:py-4 font-semibold text-[var(--ink)]">
-            {question}
+    <>
+      {/* Desktop / Tablet table (>= 640px) */}
+      <div className="hidden sm:block rounded-2xl border border-[var(--line)] bg-[var(--panel)] overflow-hidden shadow-[var(--shadow-offset)]">
+        <div className="grid grid-cols-[0.85fr_1fr_1fr] border-b border-[var(--line)] bg-[var(--page)] text-sm font-bold">
+          <span className="p-4 text-[var(--muted)]">{c.qHeader}</span>
+          <span className="flex items-center gap-2 p-4 text-[var(--danger)]">
+            <CloseIcon size={16} /> {c.tradHeader}
           </span>
-          <span className="p-4 leading-6 text-[var(--muted)]">{traditional}</span>
-          <span className="h-full bg-[var(--safe)]/55 border-l border-[var(--line)]/60 p-4 leading-6 text-[var(--ink)] font-medium block">
-            {ours}
+          <span className="flex items-center gap-2 p-4 text-[var(--good)]">
+            <CheckIcon size={16} /> {c.oursHeader}
           </span>
         </div>
-      ))}
-    </div>
+        {c.rows.map(([question, traditional, ours]) => (
+          <div
+            key={question}
+            className="grid grid-cols-[0.85fr_1fr_1fr] border-b last:border-b-0 border-[var(--line)] text-sm"
+          >
+            <span className="p-4 font-semibold text-[var(--ink)]">{question}</span>
+            <span className="p-4 leading-6 text-[var(--muted)]">{traditional}</span>
+            <span className="h-full bg-[var(--safe)]/55 border-l border-[var(--line)]/60 p-4 leading-6 text-[var(--ink)] font-medium block">
+              {ours}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {/* Mobile stacked comparison cards (< 640px) */}
+      <div className="sm:hidden space-y-3">
+        {c.rows.map(([question, traditional, ours]) => (
+          <article
+            key={question}
+            className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] overflow-hidden shadow-[var(--shadow-card)] text-sm"
+          >
+            <h3 className="px-4 py-3 font-bold text-[var(--ink)] border-b border-[var(--line)] bg-[var(--page)]">
+              {question}
+            </h3>
+            <div className="p-4 space-y-1 border-b border-[var(--line)]">
+              <p className="flex items-center gap-1.5 text-xs font-bold text-[var(--danger)]">
+                <CloseIcon size={14} /> {c.tradHeader}
+              </p>
+              <p className="leading-6 text-[var(--muted)]">{traditional}</p>
+            </div>
+            <div className="p-4 space-y-1 bg-[var(--safe)]/55">
+              <p className="flex items-center gap-1.5 text-xs font-bold text-[var(--good)]">
+                <CheckIcon size={14} /> {c.oursHeader}
+              </p>
+              <p className="leading-6 font-medium text-[var(--ink)]">{ours}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </>
   );
 }

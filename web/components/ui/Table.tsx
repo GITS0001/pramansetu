@@ -70,8 +70,8 @@ export function ResponsiveTable<T>({
           >
             {columns.map((col) => (
               <div key={col.key} className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
-                <span className="font-semibold text-[var(--muted)]">{col.header}</span>
-                <div className="text-[var(--ink)] break-all">{col.render(row)}</div>
+                <span className="font-semibold text-[var(--muted)] shrink-0">{col.header}</span>
+                <div className="text-[var(--ink)] break-words min-w-0">{col.render(row)}</div>
               </div>
             ))}
           </div>

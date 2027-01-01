@@ -120,11 +120,11 @@ export default function LogExplorerPage() {
             </h2>
             <p className="text-xs sm:text-[13px] mt-1">
               {head?.source === "live" ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--safe-border)] bg-[var(--safe)] px-2.5 py-0.5 font-semibold text-[var(--good)]">
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--safe-border)] bg-[var(--safe)] px-2.5 py-1 font-semibold text-[var(--good)]">
                   {c.connectedLive}
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--saffron-border)] bg-[var(--saffron-soft)] px-2.5 py-0.5 font-semibold text-[var(--saffron)]">
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--saffron-border)] bg-[var(--saffron-soft)] px-2.5 py-1 font-semibold text-[var(--saffron)] leading-snug">
                   {c.sampleSnapshot}
                 </span>
               )}
