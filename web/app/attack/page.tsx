@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { useLanguage } from "@/components/LanguageProvider";
 import {
   AlertTriangleIcon,
@@ -83,8 +84,9 @@ export default function AttackModePage() {
       .finally(() => setLoadingCatalog(false));
   }, []);
 
-  // Pre-fill a valid synthetic record reference for the chosen department
+  // Pre-fill a valid synthetic record reference only once the live attack catalog is available
   useEffect(() => {
+    if (disabled || loadingCatalog || catalog.length === 0) return;
     fetch(`/api/departments/${dept}/records`)
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
@@ -93,15 +95,40 @@ export default function AttackModePage() {
         if (active?.ref) setRef(active.ref);
       })
       .catch(() => undefined);
-  }, [dept]);
+  }, [dept, disabled, loadingCatalog, catalog.length]);
 
   if (disabled) {
     return (
-      <Callout tone="warning" title={c.disabledTitle}>
-        {c.disabledBeforeCode}
-        <code className="font-mono">DEMO_MODE=true</code>
-        {c.disabledAfterCode}
-      </Callout>
+      <div className="space-y-5 ps-animate-in">
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusPill tone="warning">{c.demoPill}</StatusPill>
+            <StatusPill tone="neutral">{c.syntheticPill}</StatusPill>
+          </div>
+          <h1 className="font-serif-heading text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
+            {c.title}
+          </h1>
+        </div>
+        <Callout tone="warning" title={c.disabledTitle}>
+          <div className="space-y-3">
+            <p>
+              {c.disabledBeforeCode}
+              <code className="font-mono">DEMO_MODE=true</code>
+              {c.disabledAfterCode}
+            </p>
+            <Link
+              href="/#security"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[var(--brand-cta)] hover:bg-[var(--brand-cta-hover)] px-4 py-2 text-sm font-semibold text-white transition-colors"
+            >
+              {lang === "hi"
+                ? "होम पेज पर इंटरैक्टिव सिक्योरिटी सिम्युलेटर देखें →"
+                : lang === "mr"
+                  ? "होम पेजवर इंटरअॅक्टिव्ह सिक्युरिटी सिम्युलेटर पहा →"
+                  : "Open interactive Security Simulator →"}
+            </Link>
+          </div>
+        </Callout>
+      </div>
     );
   }
 

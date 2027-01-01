@@ -90,12 +90,15 @@ export default function MonitorPage() {
   const cRef = useRef(c);
   cRef.current = c;
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (withRetry = false) => {
     try {
+      const fetcher = withRetry
+        ? (url: string) => fetchWithRetry(url)
+        : (url: string) => fetch(url);
       const [aResp, cResp, stResp] = await Promise.all([
-        fetchWithRetry("/api/monitor/alerts?limit=100"),
-        fetchWithRetry("/api/monitor/checkpoints"),
-        fetchWithRetry("/api/monitor/status"),
+        fetcher("/api/monitor/alerts?limit=100"),
+        fetcher("/api/monitor/checkpoints"),
+        fetcher("/api/monitor/status"),
       ]);
       if (!aResp.ok || !cResp.ok || !stResp.ok) {
         throw new Error("Monitor unavailable");
@@ -130,16 +133,20 @@ export default function MonitorPage() {
     }
   }, []);
 
-  // Auto-refresh every 3s; pause while detail modal is open or browser tab is hidden
+  // Auto-refresh every 3s while connected; pause on error, open modal, or hidden tab to avoid 502 floods
   useEffect(() => {
-    void refresh();
+    void refresh(false);
+  }, [refresh]);
+
+  useEffect(() => {
+    if (errorKind !== null) return;
     const id = setInterval(() => {
       if (selected !== null) return;
       if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
-      void refresh();
+      void refresh(false);
     }, 3000);
     return () => clearInterval(id);
-  }, [refresh, selected]);
+  }, [refresh, selected, errorKind]);
 
   async function runPollNow() {
     setPolling(true);
@@ -240,7 +247,12 @@ export default function MonitorPage() {
 
       {errorText ? (
         <Callout tone="warning" title={c.connIssueTitle}>
-          {errorText}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span>{errorText}</span>
+            <Button variant="secondary" onClick={() => void refresh(false)}>
+              {lang === "hi" ? "पुनः प्रयास करें" : lang === "mr" ? "पुन्हा प्रयत्न करा" : "Retry connection"}
+            </Button>
+          </div>
         </Callout>
       ) : null}
 
@@ -296,7 +308,7 @@ export default function MonitorPage() {
             <p className="text-xs uppercase tracking-wider font-semibold text-[var(--text-muted)]">{c.independentWitnesses}</p>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {witnessEntries.length === 0 ? (
-                <StatusPill tone="neutral">{c.notConfigured}</StatusPill>
+                <StatusPill tone="neutral">{errorKind && statusData === null ? c.monitorOffline : c.notConfigured}</StatusPill>
               ) : (
                 witnessEntries.map(([wid, wstatus]) => (
                   <StatusPill key={wid} tone={witnessTone(wstatus)}>

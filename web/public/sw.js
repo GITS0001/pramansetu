@@ -20,14 +20,15 @@ self.addEventListener("install", (event) => {
     caches
       .open(CACHE_NAME)
       .then(async (cache) => {
-        await cache.addAll(PRECACHE_URLS).catch(() => undefined);
+        // Cache each entry independently so a missing optional /trust.json (404) never aborts /verify precaching.
+        await Promise.allSettled(PRECACHE_URLS.map((u) => cache.add(u)));
         try {
           const verifyResp = await cache.match("/verify");
           if (verifyResp) {
             const html = await verifyResp.text();
             const staticAssets = extractNextStaticUrls(html);
             if (staticAssets.length > 0) {
-              await cache.addAll(staticAssets).catch(() => undefined);
+              await Promise.allSettled(staticAssets.map((u) => cache.add(u)));
             }
           }
         } catch {

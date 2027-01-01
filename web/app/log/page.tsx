@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { useLanguage } from "@/components/LanguageProvider";
 import { CloseIcon } from "@/components/ui/Icons";
 import { LOG_EXPLORER_I18N } from "@/lib/i18nCommon";
@@ -315,7 +316,8 @@ export default function LogExplorerPage() {
         {/* Pagination controls */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-sm">
           <p className="text-[var(--muted)]">
-            {c.pageWord} <strong>{safePage}</strong> {c.ofWord} <strong>{totalPages}</strong> ({filtered.length} {c.entriesWord})
+            {c.pageWord} <strong>{safePage}</strong> {c.ofWord} <strong>{totalPages}</strong> ({filtered.length}{" "}
+            {lang === "en" && filtered.length === 1 ? "entry" : c.entriesWord})
           </p>
           <div className="flex items-center gap-2">
             <button
@@ -338,77 +340,80 @@ export default function LogExplorerPage() {
         </div>
       </section>
 
-      {/* Inclusion proof detail drawer */}
-      {selected ? (
-        <div
-          className="fixed inset-0 z-50 flex justify-end bg-black/60"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setSelected(null);
-          }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={`${c.drawerAriaPrefix} ${selected.numberLabel}`}
-            className="w-full max-w-lg h-full overflow-y-auto border-l-4 border-l-[var(--accent)] bg-[var(--card)] p-6 space-y-5"
-          >
-            <div className="flex items-start justify-between gap-3 border-b border-[var(--line)] pb-4">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-sm font-bold text-[var(--accent-ink)]">
-                    {selected.numberLabel}
-                  </span>
-                  <StatusTag status={selected.status} />
-                </div>
-                <h2 className="font-serif-heading text-2xl font-bold text-[var(--ink)]">
-                  {selected.title}
-                </h2>
-                <p className="text-sm text-[var(--muted)]">
-                  {selected.office} · {selected.timestamp}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelected(null)}
-                aria-label={c.closeDrawerAria}
-                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-[2px] border border-[var(--line)] bg-[var(--subtle)] text-[var(--ink)] cursor-pointer"
+      {/* Inclusion proof detail drawer (portaled to body so sticky z-40 header never overlaps it) */}
+      {selected && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-50 flex justify-end bg-black/60"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) setSelected(null);
+              }}
+            >
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label={`${c.drawerAriaPrefix} ${selected.numberLabel}`}
+                className="w-full max-w-lg h-full overflow-y-auto border-l-4 border-l-[var(--accent)] bg-[var(--card)] p-6 space-y-5"
               >
-                <CloseIcon size={18} />
-              </button>
-            </div>
+                <div className="flex items-start justify-between gap-3 border-b border-[var(--line)] pb-4">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-sm font-bold text-[var(--accent-ink)]">
+                        {selected.numberLabel}
+                      </span>
+                      <StatusTag status={selected.status} />
+                    </div>
+                    <h2 className="font-serif-heading text-2xl font-bold text-[var(--ink)]">
+                      {selected.title}
+                    </h2>
+                    <p className="text-sm text-[var(--muted)]">
+                      {selected.office} · {selected.timestamp}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelected(null)}
+                    aria-label={c.closeDrawerAria}
+                    className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-[2px] border border-[var(--line)] bg-[var(--subtle)] text-[var(--ink)] cursor-pointer"
+                  >
+                    <CloseIcon size={18} />
+                  </button>
+                </div>
 
-            <p className="text-sm text-[var(--text-secondary)] leading-[1.6]">
-              {c.drawerDescriptionBefore}
-              <strong>{selected.numberLabel}</strong>
-              {c.drawerDescriptionMid}
-              <strong>#{head?.size ?? 18}</strong>
-              {c.drawerDescriptionAfter}
-            </p>
+                <p className="text-sm text-[var(--text-secondary)] leading-[1.6]">
+                  {c.drawerDescriptionBefore}
+                  <strong>{selected.numberLabel}</strong>
+                  {c.drawerDescriptionMid}
+                  <strong>#{head?.size ?? 18}</strong>
+                  {c.drawerDescriptionAfter}
+                </p>
 
-            {loadingProof ? (
-              <p className="text-sm font-mono text-[var(--muted)]">{c.loadingProof}</p>
-            ) : (
-              <ProofList
-                leafHash={selected.hash}
-                proof={drawerProof}
-                rootHash={
-                  head?.rootHash ??
-                  "9de329c91aa474ce7f92b83fa413ea9bdb767c535edb4fba5aca883329deedeb"
-                }
-              />
-            )}
+                {loadingProof ? (
+                  <p className="text-sm font-mono text-[var(--muted)]">{c.loadingProof}</p>
+                ) : (
+                  <ProofList
+                    leafHash={selected.hash}
+                    proof={drawerProof}
+                    rootHash={
+                      head?.rootHash ??
+                      "9de329c91aa474ce7f92b83fa413ea9bdb767c535edb4fba5aca883329deedeb"
+                    }
+                  />
+                )}
 
-            <div className="pt-2 flex flex-wrap gap-3">
-              <RegisterButton href="/verify" variant="primary">
-                {c.openFullVerifier}
-              </RegisterButton>
-              <RegisterButton variant="ghost" onClick={() => setSelected(null)}>
-                {c.closeDrawer}
-              </RegisterButton>
-            </div>
-          </div>
-        </div>
-      ) : null}
+                <div className="pt-2 flex flex-wrap gap-3">
+                  <RegisterButton href="/verify" variant="primary">
+                    {c.openFullVerifier}
+                  </RegisterButton>
+                  <RegisterButton variant="ghost" onClick={() => setSelected(null)}>
+                    {c.closeDrawer}
+                  </RegisterButton>
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import React, { useId, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useLanguage } from "@/components/LanguageProvider";
 import { CheckIcon, CopyIcon } from "@/components/ui/Icons";
 import { LOG_EXPLORER_I18N } from "@/lib/i18nCommon";
@@ -29,6 +30,7 @@ export function VerifyForm({
   allowLiveFallback = false,
   initialHash = "",
 }: VerifyFormProps) {
+  const pathname = usePathname();
   const { lang } = useLanguage();
   const f = LOG_EXPLORER_I18N[lang].verifyForm;
   const st = LOG_EXPLORER_I18N[lang].statusTags;
@@ -223,9 +225,13 @@ export function VerifyForm({
               </h3>
               <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-[1.6] prose-measure">
                 <strong>{f.notFoundWhatMeans}</strong> {f.notFoundBodyBefore}
-                <Link href="/verify" className="font-semibold underline text-[var(--ink)]">
-                  {f.notFoundLinkText}
-                </Link>
+                {pathname === "/verify" ? (
+                  <strong className="text-[var(--ink)]">{f.notFoundLinkText}</strong>
+                ) : (
+                  <Link href="/verify" className="font-semibold underline text-[var(--ink)]">
+                    {f.notFoundLinkText}
+                  </Link>
+                )}
                 {f.notFoundBodyAfter}
               </p>
             </div>

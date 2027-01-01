@@ -47,8 +47,8 @@ export const viewport: Viewport = {
   ],
 };
 
-// Runs synchronously before first paint to prevent dark-theme and language flash (FOUC).
-const THEME_AND_LANG_INIT = `(function(){try{var t=localStorage.getItem("pramansetu-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;var l=localStorage.getItem("pramansetu_lang");if(l==="en"||l==="hi"||l==="mr"){document.documentElement.lang=l;}}catch(e){}})();`;
+// Runs synchronously before first paint to match ThemeProvider (Light default unless Dark saved) and prevent FOUC.
+const THEME_AND_LANG_INIT = `(function(){try{var t=localStorage.getItem("pramansetu-theme");document.documentElement.dataset.theme=t==="dark"?"dark":"light";var l=localStorage.getItem("pramansetu_lang");if(l==="en"||l==="hi"||l==="mr"){document.documentElement.lang=l;}}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

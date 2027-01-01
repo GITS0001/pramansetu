@@ -60,6 +60,7 @@ export default function VerifyPage() {
   const [dragging, setDragging] = useState(false);
   const [trustBundle, setTrustBundle] = useState<TrustBundle | null>(null);
   const [effectiveHasBundle, setEffectiveHasBundle] = useState(false);
+  const [usingSampleBundle, setUsingSampleBundle] = useState(false);
   const [result, setResult] = useState<VerifyResult | null>(null);
   const [parsedPkg, setParsedPkg] = useState<Record<string, unknown> | null>(null);
   const [parseErrorKey, setParseErrorKey] = useState<"empty" | "tooLarge" | "fileTooLarge" | "parse" | null>(null);
@@ -100,6 +101,7 @@ export default function VerifyPage() {
       return;
     }
     const activeBundle = overrideBundle !== undefined ? overrideBundle : trustBundle;
+    setUsingSampleBundle(overrideBundle !== undefined && overrideBundle !== null);
     try {
       const pkg = trimmed.startsWith("PSP1:")
         ? decodePackage(trimmed)
@@ -185,6 +187,7 @@ export default function VerifyPage() {
     setParseErrorKey(null);
     setOnlineResult(null);
     setOnlineError(false);
+    setUsingSampleBundle(false);
   }
 
   async function handleCheckOnline() {
@@ -313,6 +316,21 @@ export default function VerifyPage() {
               </span>
             ) : null}
           </>
+        ) : usingSampleBundle ? (
+          <span>
+            <strong className="text-[var(--ink)]">
+              {lang === "hi"
+                ? "सिंथेटिक सैंपल कुंजी सूची सक्रिय:"
+                : lang === "mr"
+                  ? "सिंथेटिक नमुना किल्ली यादी सक्रिय:"
+                  : "Synthetic sample trusted list active:"}
+            </strong>{" "}
+            {lang === "hi"
+              ? "लोड किए गए सैंपल प्रूफ़ को बंडल की गई सिंथेटिक कुंजियों से जांचा जा रहा है।"
+              : lang === "mr"
+                ? "लोड केलेला नमुना पुरावा बंडल केलेल्या सिंथेटिक किल्ल्यांशी तपासला जात आहे."
+                : "verifying the loaded sample proof against the bundled synthetic fixture keys."}
+          </span>
         ) : (
           <span>
             <strong className="text-[var(--accent-ink)]">{v.noBundleStrong}</strong> {v.noBundleText}

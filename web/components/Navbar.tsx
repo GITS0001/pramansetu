@@ -150,14 +150,14 @@ export function Navbar() {
         style={{ transform: "scaleX(var(--p, 0))" }}
       />
 
-      <div className="max-w-[1200px] mx-auto px-2 sm:px-6 h-[70px] flex items-center justify-between gap-1 sm:gap-2">
+      <div className="max-w-[1200px] mx-auto px-2 sm:px-4 xl:px-6 h-[70px] flex items-center justify-between gap-1 xl:gap-2">
         <Link
           href="/"
-          className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 min-h-[44px] rounded-lg pr-1 text-[var(--ink)] no-underline"
+          className="flex items-center gap-1.5 xl:gap-2.5 shrink-0 min-h-[44px] rounded-lg pr-1 text-[var(--ink)] no-underline"
         >
-          <BridgeMarkIcon size={30} className="sm:w-8 sm:h-8 shrink-0" />
+          <BridgeMarkIcon size={30} className="xl:w-8 xl:h-8 shrink-0" />
           <div className="leading-tight">
-            <span className="block text-[17px] sm:text-[20px] font-bold tracking-[-.04em] text-[var(--ink)] whitespace-nowrap">
+            <span className="block text-[17px] xl:text-[20px] font-bold tracking-[-.04em] text-[var(--ink)] whitespace-nowrap">
               Praman<span className="text-[var(--brand)]">Setu</span>
             </span>
             <span className="hidden 2xl:block text-xs text-[var(--muted)] whitespace-nowrap">
@@ -167,7 +167,7 @@ export function Navbar() {
         </Link>
 
         {/* Desktop navigation */}
-        <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-1">
+        <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-0.5 xl:gap-1 min-w-0">
           {primaryPageLinks.map((item) => {
             const active =
               pathname === item.href && (item.href !== "/" || activeAnchor === "");
@@ -176,9 +176,9 @@ export function Navbar() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`relative min-h-[44px] px-2.5 xl:px-3 py-2 rounded-lg inline-flex items-center whitespace-nowrap text-sm font-medium transition-colors duration-150 ${
+                className={`relative min-h-[44px] px-1.5 xl:px-3 py-2 rounded-lg inline-flex items-center whitespace-nowrap text-[13px] xl:text-sm font-medium transition-colors duration-150 ${
                   active
-                    ? "text-[var(--brand)] font-semibold after:absolute after:inset-x-2.5 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-[#2563eb]"
+                    ? "text-[var(--brand)] font-semibold after:absolute after:inset-x-1.5 xl:after:inset-x-2.5 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-[#2563eb]"
                     : "text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--soft)]"
                 }`}
               >
@@ -190,9 +190,9 @@ export function Navbar() {
           <Link
             href="/#security"
             onClick={(e) => handleAnchorClick(e, "security")}
-            className={`relative min-h-[44px] px-2.5 xl:px-3 py-2 rounded-lg inline-flex items-center whitespace-nowrap text-sm font-medium transition-colors duration-150 ${
+            className={`relative min-h-[44px] px-1.5 xl:px-3 py-2 rounded-lg inline-flex items-center whitespace-nowrap text-[13px] xl:text-sm font-medium transition-colors duration-150 ${
               isLanding && activeAnchor === "security"
-                ? "text-[var(--brand)] font-semibold after:absolute after:inset-x-2.5 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-[var(--saffron)]"
+                ? "text-[var(--brand)] font-semibold after:absolute after:inset-x-1.5 xl:after:inset-x-2.5 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-[var(--saffron)]"
                 : "text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--soft)]"
             }`}
           >
@@ -202,22 +202,22 @@ export function Navbar() {
           <Link
             href="/#faq"
             onClick={(e) => handleAnchorClick(e, "faq")}
-            className={`relative min-h-[44px] px-2.5 xl:px-3 py-2 rounded-lg inline-flex items-center whitespace-nowrap text-sm font-medium transition-colors duration-150 ${
+            className={`relative min-h-[44px] px-1.5 xl:px-3 py-2 rounded-lg inline-flex items-center whitespace-nowrap text-[13px] xl:text-sm font-medium transition-colors duration-150 ${
               isLanding && activeAnchor === "faq"
-                ? "text-[var(--brand)] font-semibold after:absolute after:inset-x-2.5 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-[var(--saffron)]"
+                ? "text-[var(--brand)] font-semibold after:absolute after:inset-x-1.5 xl:after:inset-x-2.5 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-[var(--saffron)]"
                 : "text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--soft)]"
             }`}
           >
             {t.navFaq}
           </Link>
 
-          <div ref={dropdownRef} className="relative pl-2 ml-1 border-l border-[var(--line)]">
+          <div ref={dropdownRef} className="relative pl-1.5 ml-0.5 xl:pl-2 xl:ml-1 border-l border-[var(--line)]">
             <button
               type="button"
               aria-expanded={workspacesOpen}
               aria-controls="desktop-workspaces-menu"
               onClick={() => setWorkspacesOpen((v) => !v)}
-              className={`min-h-[44px] px-2.5 xl:px-3 py-2 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold transition-colors duration-150 cursor-pointer ${
+              className={`min-h-[44px] px-1.5 xl:px-3 py-2 rounded-lg inline-flex items-center gap-1 xl:gap-1.5 whitespace-nowrap text-[13px] xl:text-sm font-semibold transition-colors duration-150 cursor-pointer ${
                 isOnWorkspace
                   ? "bg-[var(--wash)] text-[var(--brand)]"
                   : "text-[var(--ink)] hover:bg-[var(--soft)]"
@@ -264,13 +264,13 @@ export function Navbar() {
         </nav>
 
         {/* Right controls */}
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1 xl:gap-2 shrink-0">
           <Link
             href="/verify"
             aria-current={pathname === "/verify" ? "page" : undefined}
-            className="hidden lg:inline-flex h-10 px-4 rounded-full bg-[var(--brand-cta)] hover:bg-[var(--brand-cta-hover)] active:scale-[0.97] text-white text-sm font-semibold items-center gap-1.5 whitespace-nowrap shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_2px_6px_rgba(37,99,235,0.25)] transition-all duration-150"
+            className="hidden lg:inline-flex h-10 px-3 xl:px-4 rounded-full bg-[var(--brand-cta)] hover:bg-[var(--brand-cta-hover)] active:scale-[0.97] text-white text-[13px] xl:text-sm font-semibold items-center gap-1.5 whitespace-nowrap shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_2px_6px_rgba(37,99,235,0.25)] transition-all duration-150"
           >
-            <ShieldCheckIcon size={17} />
+            <ShieldCheckIcon size={16} />
             <span>{t.verifyCta}</span>
           </Link>
 

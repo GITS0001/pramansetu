@@ -66,7 +66,7 @@ export function classifyVerifyOutcome(
   }
   if (result.key_status === "suspect_window") {
     caveats.push(h.caveats.suspectWindow);
-  } else if (result.key_status === "unknown") {
+  } else if (result.key_status === "unknown" && hasTrustBundle && result.keys_verified) {
     caveats.push(h.caveats.unknownKey);
   }
   if (result.key_history_outdated) {
