@@ -21,23 +21,23 @@ const COPY: Record<
     rows: [
       [
         "Checking a record",
-        "Ask the issuing office, or compare visually",
-        "Check a signed proof directly on your own device",
+        "Visit the office or rely on visual inspection",
+        "Scan the QR code or upload your proof file right on your phone",
       ],
       [
         "Detecting changes",
         "Silent edits can go unnoticed",
-        "Any changed byte alters the salted fingerprint",
+        "Changing even one digit breaks the record seal immediately",
       ],
       [
         "Corrections",
-        "Replacements may leave no audit trail",
-        "Every correction appends a linked new version",
+        "Replacements can erase what came before",
+        "Corrected version is added while original history is preserved",
       ],
       [
         "Personal data",
-        "Copies may spread between systems",
-        "Public log holds commitments only, not documents",
+        "Copies can spread across servers",
+        "Public log stores unreadable sealed codes only — never personal documents",
       ],
     ],
   },

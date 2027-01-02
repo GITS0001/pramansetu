@@ -95,18 +95,52 @@ export interface VerifyResultHeroProps {
   hasTrustBundle: boolean;
   snapshotSize?: number;
   snapshotTime?: string;
+  issuerDept?: string;
+  entryKind?: string;
+  entryVersion?: number;
   lang: Lang;
 }
+
+const ENTRY_SUMMARY_LABELS: Record<
+  Lang,
+  { issuedBy: string; deptWord: string; issued: string; corrected: string; revoked: string }
+> = {
+  en: {
+    issuedBy: "Issued by",
+    deptWord: "Dept",
+    issued: "Original record",
+    corrected: "Corrected version (original history is preserved)",
+    revoked: "Cancelled (Revoked)",
+  },
+  hi: {
+    issuedBy: "जारीकर्ता:",
+    deptWord: "विभाग",
+    issued: "मूल रिकॉर्ड",
+    corrected: "सुधारित संस्करण (मूल इतिहास सुरक्षित है)",
+    revoked: "निरस्त (रद्द)",
+  },
+  mr: {
+    issuedBy: "जारीकर्ता:",
+    deptWord: "विभाग",
+    issued: "मूळ नोंद",
+    corrected: "दुरुस्त आवृत्ती (मूळ इतिहास जतन आहे)",
+    revoked: "रद्द केलेली नोंद",
+  },
+};
 
 export function VerifyResultHero({
   result,
   hasTrustBundle,
   snapshotSize,
   snapshotTime,
+  issuerDept,
+  entryKind,
+  entryVersion,
   lang,
 }: VerifyResultHeroProps) {
   const t = VERIFY_I18N[lang];
   const h = VERIFY_EXTRA_I18N[lang].hero;
+  const es = ENTRY_SUMMARY_LABELS[lang];
   const { state, reason, nextStep } = classifyVerifyOutcome(result, hasTrustBundle, lang);
 
   const styles =
@@ -130,6 +164,15 @@ export function VerifyResultHero({
         ? AlertTriangleIcon
         : XCircleIcon;
 
+  const versionSummary =
+    entryKind === "revoke"
+      ? es.revoked
+      : entryKind === "correct" || (typeof entryVersion === "number" && entryVersion > 1)
+        ? `${es.corrected}${typeof entryVersion === "number" ? ` (v${entryVersion})` : ""}`
+        : typeof entryVersion === "number"
+          ? `${es.issued} (v${entryVersion})`
+          : null;
+
   return (
     <div
       role={state === "failed" ? "alert" : "status"}
@@ -145,6 +188,18 @@ export function VerifyResultHero({
             <h2 className="font-serif-heading text-xl sm:text-2xl font-bold text-current leading-snug">
               {headline}
             </h2>
+            {issuerDept || versionSummary ? (
+              <p className="text-sm sm:text-base font-semibold">
+                {issuerDept ? (
+                  <>
+                    {es.issuedBy}{" "}
+                    <span className="capitalize">{issuerDept}</span> {es.deptWord}
+                  </>
+                ) : null}
+                {issuerDept && versionSummary ? " · " : null}
+                {versionSummary}
+              </p>
+            ) : null}
             <p className="text-sm sm:text-base font-medium">
               {typeof snapshotSize === "number" ? `${h.snapshotPrefix}${snapshotSize}` : h.snapshotUnavailable}
               {snapshotTime ? ` · ${snapshotTime}` : ""}

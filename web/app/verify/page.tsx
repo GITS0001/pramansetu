@@ -476,8 +476,15 @@ export default function VerifyPage() {
             hasTrustBundle={effectiveHasBundle}
             snapshotSize={snapshotSize}
             snapshotTime={snapshotTime}
+            issuerDept={typeof entryObj?.dept === "string" ? entryObj.dept : undefined}
+            entryKind={typeof entryObj?.kind === "string" ? entryObj.kind : undefined}
+            entryVersion={typeof entryObj?.version === "number" ? entryObj.version : undefined}
             lang={lang}
           />
+
+          <p className="print-only text-sm font-medium text-[var(--ink)] pt-2 border-t border-[var(--line)]">
+            {t.printDeviceLine}
+          </p>
 
           <div className="no-print flex flex-wrap items-center gap-3">
             <Button variant="secondary" onClick={handleReset}>
@@ -494,146 +501,6 @@ export default function VerifyPage() {
               <span>{t.printResultButton}</span>
             </Button>
           </div>
-
-          <Card className="space-y-4">
-            <h3 className="font-serif-heading text-xl font-bold text-[var(--ink)]">
-              {v.whatCheckedTitle}
-            </h3>
-
-            <ul className="divide-y divide-[var(--line)]">
-              {checkEntries.map(([key, label]) => {
-                const ok = result.checks[key] === true;
-                return (
-                  <li key={key} className="py-3 flex items-center justify-between gap-3 text-sm sm:text-base">
-                    <span className="flex items-center gap-2.5 min-w-0 text-[var(--ink)]">
-                      {ok ? (
-                        <CheckCircleIcon size={20} className="text-[var(--verified)]" />
-                      ) : (
-                        <XCircleIcon size={20} className="text-[var(--status-danger-text)]" />
-                      )}
-                      <span>
-                        {label}
-                        {key === "commitment" ? (
-                          <span className="no-print">
-                            <InfoPopover
-                              term={v.commitmentTerm}
-                              explanation={v.commitmentExp}
-                              technicalTerm={v.commitmentTech}
-                            />
-                          </span>
-                        ) : null}
-                        {key === "inclusion_proof" ? (
-                          <span className="no-print">
-                            <InfoPopover
-                              term={v.inclusionTerm}
-                              explanation={v.inclusionExp}
-                              technicalTerm={v.inclusionTech}
-                            />
-                          </span>
-                        ) : null}
-                      </span>
-                    </span>
-                    <StatusPill tone={ok ? "success" : "danger"}>{ok ? v.passed : v.failed}</StatusPill>
-                  </li>
-                );
-              })}
-            </ul>
-
-            <div className="rounded-[2px] border border-[var(--line)] bg-[var(--subtle)] p-4 space-y-1.5 text-sm">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-semibold text-[var(--ink)]">{t.keyStatusLabel}</span>
-                <StatusPill
-                  tone={
-                    result.key_status === "active_at_log_index" && !result.key_history_outdated
-                      ? "success"
-                      : result.key_status === "revoked_before_entry" || result.key_status === "not_yet_enrolled"
-                        ? "danger"
-                        : "warning"
-                  }
-                >
-                  {result.key_status === "active_at_log_index"
-                    ? v.keyPillActive
-                    : result.key_status === "suspect_window"
-                      ? v.keyPillReview
-                      : result.key_status === "unknown"
-                        ? v.keyPillNotChecked
-                        : v.keyPillRejected}
-                </StatusPill>
-              </div>
-              <p className="text-[var(--text-secondary)]">{t.keyStatusMeanings[result.key_status]}</p>
-              {result.key_history_outdated ? (
-                <p className="font-medium text-[var(--amber-text)]">{t.keyHistoryOutdated}</p>
-              ) : null}
-            </div>
-
-            <div className="rounded-[2px] border border-[var(--line)] bg-[var(--subtle)] p-4 space-y-1 text-sm">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-semibold text-[var(--ink)]">
-                  {v.witnessTitle}
-                  <span className="no-print">
-                    <InfoPopover
-                      term={v.witnessTerm}
-                      explanation={v.witnessExp}
-                      technicalTerm={v.witnessTech}
-                    />
-                  </span>
-                </span>
-                <StatusPill
-                  tone={
-                    result.witness_quorum_detail
-                      ? result.checks.witness_quorum
-                        ? "success"
-                        : "neutral"
-                      : "neutral"
-                  }
-                >
-                  {result.witness_quorum_detail
-                    ? v.witnessAgreed(result.witness_quorum_detail.valid, result.witness_quorum_detail.threshold)
-                    : v.witnessNotIncluded}
-                </StatusPill>
-              </div>
-              <p className="text-[var(--muted)]">
-                {result.witness_quorum_detail ? v.witnessCheckedDesc : v.witnessOptionalDesc}
-              </p>
-            </div>
-
-            <p className="print-only text-sm font-medium text-[var(--ink)] pt-2 border-t border-[var(--line)]">
-              {t.printDeviceLine}
-            </p>
-
-            <div className="no-print">
-              <Disclosure label={v.techShow} hideLabel={v.techHide}>
-                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-xs sm:text-sm">
-                  <div>
-                    <dt className="font-semibold text-[var(--ink)]">{v.techRef}</dt>
-                    <dd className="font-mono break-all text-[var(--text-secondary)]">{String(entryObj?.ref ?? "—")}</dd>
-                  </div>
-                  <div>
-                    <dt className="font-semibold text-[var(--ink)]">{v.techDeptKey}</dt>
-                    <dd className="font-mono break-all text-[var(--text-secondary)]">
-                      {String(entryObj?.dept ?? "—")} / {String(entryObj?.key_id ?? "—")}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="font-semibold text-[var(--ink)]">{v.techCommitment}</dt>
-                    <dd className="font-mono break-all text-[var(--text-secondary)]">{String(entryObj?.commitment ?? "—")}</dd>
-                  </div>
-                  <div>
-                    <dt className="font-semibold text-[var(--ink)]">{v.techRoot}</dt>
-                    <dd className="font-mono break-all text-[var(--text-secondary)]">{String(cpObj?.root ?? "—")}</dd>
-                  </div>
-                  <div>
-                    <dt className="font-semibold text-[var(--ink)]">{v.techProofLen}</dt>
-                    <dd className="font-mono text-[var(--text-secondary)]">{v.techHashNodes(proofArr.length)}</dd>
-                  </div>
-                  <div>
-                    <dt className="font-semibold text-[var(--ink)]">{v.techKeyStatus}</dt>
-                    <dd className="font-mono text-[var(--text-secondary)]">{result.key_status}</dd>
-                  </div>
-                </dl>
-              </Disclosure>
-            </div>
-          </Card>
 
           <Card className="no-print space-y-3 bg-[var(--subtle)]">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -690,6 +557,142 @@ export default function VerifyPage() {
               </div>
             ) : null}
           </Card>
+
+          <div className="no-print">
+            <Disclosure label={v.techShow} hideLabel={v.techHide}>
+              <div className="space-y-4">
+                <h3 className="font-serif-heading text-lg font-bold text-[var(--ink)]">
+                  {v.whatCheckedTitle}
+                </h3>
+
+                <ul className="divide-y divide-[var(--line)]">
+                  {checkEntries.map(([key, label]) => {
+                    const ok = result.checks[key] === true;
+                    return (
+                      <li key={key} className="py-3 flex items-center justify-between gap-3 text-sm sm:text-base">
+                        <span className="flex items-center gap-2.5 min-w-0 text-[var(--ink)]">
+                          {ok ? (
+                            <CheckCircleIcon size={20} className="text-[var(--verified)]" />
+                          ) : (
+                            <XCircleIcon size={20} className="text-[var(--status-danger-text)]" />
+                          )}
+                          <span>
+                            {label}
+                            {key === "commitment" ? (
+                              <span className="no-print">
+                                <InfoPopover
+                                  term={v.commitmentTerm}
+                                  explanation={v.commitmentExp}
+                                  technicalTerm={v.commitmentTech}
+                                />
+                              </span>
+                            ) : null}
+                            {key === "inclusion_proof" ? (
+                              <span className="no-print">
+                                <InfoPopover
+                                  term={v.inclusionTerm}
+                                  explanation={v.inclusionExp}
+                                  technicalTerm={v.inclusionTech}
+                                />
+                              </span>
+                            ) : null}
+                          </span>
+                        </span>
+                        <StatusPill tone={ok ? "success" : "danger"}>{ok ? v.passed : v.failed}</StatusPill>
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                <div className="rounded-[2px] border border-[var(--line)] bg-[var(--subtle)] p-4 space-y-1.5 text-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold text-[var(--ink)]">{t.keyStatusLabel}</span>
+                    <StatusPill
+                      tone={
+                        result.key_status === "active_at_log_index" && !result.key_history_outdated
+                          ? "success"
+                          : result.key_status === "revoked_before_entry" || result.key_status === "not_yet_enrolled"
+                            ? "danger"
+                            : "warning"
+                      }
+                    >
+                      {result.key_status === "active_at_log_index"
+                        ? v.keyPillActive
+                        : result.key_status === "suspect_window"
+                          ? v.keyPillReview
+                          : result.key_status === "unknown"
+                            ? v.keyPillNotChecked
+                            : v.keyPillRejected}
+                    </StatusPill>
+                  </div>
+                  <p className="text-[var(--text-secondary)]">{t.keyStatusMeanings[result.key_status]}</p>
+                  {result.key_history_outdated ? (
+                    <p className="font-medium text-[var(--amber-text)]">{t.keyHistoryOutdated}</p>
+                  ) : null}
+                </div>
+
+                <div className="rounded-[2px] border border-[var(--line)] bg-[var(--subtle)] p-4 space-y-1 text-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold text-[var(--ink)]">
+                      {v.witnessTitle}
+                      <span className="no-print">
+                        <InfoPopover
+                          term={v.witnessTerm}
+                          explanation={v.witnessExp}
+                          technicalTerm={v.witnessTech}
+                        />
+                      </span>
+                    </span>
+                    <StatusPill
+                      tone={
+                        result.witness_quorum_detail
+                          ? result.checks.witness_quorum
+                            ? "success"
+                            : "neutral"
+                          : "neutral"
+                      }
+                    >
+                      {result.witness_quorum_detail
+                        ? v.witnessAgreed(result.witness_quorum_detail.valid, result.witness_quorum_detail.threshold)
+                        : v.witnessNotIncluded}
+                    </StatusPill>
+                  </div>
+                  <p className="text-[var(--muted)]">
+                    {result.witness_quorum_detail ? v.witnessCheckedDesc : v.witnessOptionalDesc}
+                  </p>
+                </div>
+
+                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-xs sm:text-sm pt-2 border-t border-[var(--line)]">
+                  <div>
+                    <dt className="font-semibold text-[var(--ink)]">{v.techRef}</dt>
+                    <dd className="font-mono break-all text-[var(--text-secondary)]">{String(entryObj?.ref ?? "—")}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold text-[var(--ink)]">{v.techDeptKey}</dt>
+                    <dd className="font-mono break-all text-[var(--text-secondary)]">
+                      {String(entryObj?.dept ?? "—")} / {String(entryObj?.key_id ?? "—")}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold text-[var(--ink)]">{v.techCommitment}</dt>
+                    <dd className="font-mono break-all text-[var(--text-secondary)]">{String(entryObj?.commitment ?? "—")}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold text-[var(--ink)]">{v.techRoot}</dt>
+                    <dd className="font-mono break-all text-[var(--text-secondary)]">{String(cpObj?.root ?? "—")}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold text-[var(--ink)]">{v.techProofLen}</dt>
+                    <dd className="font-mono text-[var(--text-secondary)]">{v.techHashNodes(proofArr.length)}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold text-[var(--ink)]">{v.techKeyStatus}</dt>
+                    <dd className="font-mono text-[var(--text-secondary)]">{result.key_status}</dd>
+                  </div>
+                </dl>
+              </div>
+            </Disclosure>
+          </div>
         </section>
       ) : null}
 

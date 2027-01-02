@@ -50,10 +50,10 @@ const RESULT_LABELS: Record<PhoneEntry["result"], string> = {
 };
 
 const CHECKS = [
-  "Record fingerprint match",
-  "Issuer signature",
-  "Merkle inclusion proof",
-  "Signed log snapshot",
+  "Document content matches",
+  "Verified department seal",
+  "Confirmed in public log",
+  "Public timestamp & seal",
 ] as const;
 
 /**
@@ -71,14 +71,14 @@ const MOBILE_OUTER_COPY: Record<
   }
 > = {
   en: {
-    eyebrow: "Mobile app preview",
+    eyebrow: "Phone check preview",
     title: "Public proof. In your pocket.",
-    desc: "Scan a QR code, inspect each cryptographic check, revisit recent verifications, or test offline mode with a cached log snapshot — all right inside the phone preview.",
-    cta: "Open full verifier →",
+    desc: "Scan a QR code, see a plain-English result right away, review recent checks, or try offline mode — right inside this interactive phone preview.",
+    cta: "Check a record now →",
     tabs: {
       scan: "Scanner",
       success: "Verified",
-      failure: "Mismatch",
+      failure: "Altered",
       offline: "Offline",
       history: "History",
       home: "Home",

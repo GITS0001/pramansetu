@@ -220,7 +220,7 @@ test.describe("Pramansetu browser smoke & accessibility tests", () => {
         await navigator.serviceWorker.ready;
       }
     });
-    await expect(page.getByText("Proves this record was included in the log")).toBeVisible();
+    await expect(page.getByText("A valid check confirms this record was logged in the public record log")).toBeVisible();
     await expect(page.getByText(/Local trusted list loaded/i)).toBeVisible();
 
     // Keyboard navigation reaches skip link
@@ -229,7 +229,7 @@ test.describe("Pramansetu browser smoke & accessibility tests", () => {
 
     // (a) Valid package + matching fixture bundle -> GREEN ("verified")
     await page.getByLabel(/Proof text/i).fill(JSON.stringify(FIXTURE_PKG));
-    await page.getByRole("button", { name: "Check record" }).click();
+    await page.getByRole("button", { name: "Check record now" }).click();
     await assertVerifyState(page, "verified", "(a) valid package + matching trust bundle");
     await expect(
       page.getByText("This record is in the log and has not changed since"),
@@ -239,7 +239,7 @@ test.describe("Pramansetu browser smoke & accessibility tests", () => {
     const tamperedRecord = structuredClone(FIXTURE_PKG) as { record: Record<string, unknown> };
     tamperedRecord.record.holder = "Tampered Holder";
     await page.getByLabel(/Proof text/i).fill(JSON.stringify(tamperedRecord));
-    await page.getByRole("button", { name: "Check record" }).click();
+    await page.getByRole("button", { name: "Check record now" }).click();
     await assertVerifyState(page, "failed", "(d1) tampered record");
     await expect(page.getByText(/record fingerprint does not match/i)).toBeVisible();
 
@@ -247,7 +247,7 @@ test.describe("Pramansetu browser smoke & accessibility tests", () => {
     const tamperedSalt = structuredClone(FIXTURE_PKG) as { salt: string };
     tamperedSalt.salt = "ff" + tamperedSalt.salt.slice(2);
     await page.getByLabel(/Proof text/i).fill(JSON.stringify(tamperedSalt));
-    await page.getByRole("button", { name: "Check record" }).click();
+    await page.getByRole("button", { name: "Check record now" }).click();
     await assertVerifyState(page, "failed", "(d2) tampered salt");
     await expect(page.getByText(/record fingerprint does not match/i)).toBeVisible();
 
@@ -255,7 +255,7 @@ test.describe("Pramansetu browser smoke & accessibility tests", () => {
     const tamperedProof = structuredClone(FIXTURE_PKG) as { proof: string[] };
     tamperedProof.proof[0] = "00" + tamperedProof.proof[0].slice(2);
     await page.getByLabel(/Proof text/i).fill(JSON.stringify(tamperedProof));
-    await page.getByRole("button", { name: "Check record" }).click();
+    await page.getByRole("button", { name: "Check record now" }).click();
     await assertVerifyState(page, "failed", "(d3) tampered proof node");
     await expect(page.getByText(/proof that this record is in the log failed/i)).toBeVisible();
 
@@ -265,7 +265,7 @@ test.describe("Pramansetu browser smoke & accessibility tests", () => {
     await expect(page.getByText(/You are offline\./i)).toBeVisible();
     await expect(page.getByText(/Local trusted list loaded/i)).toBeVisible();
     await page.getByLabel(/Proof text/i).fill(JSON.stringify(FIXTURE_PKG));
-    await page.getByRole("button", { name: "Check record" }).click();
+    await page.getByRole("button", { name: "Check record now" }).click();
     await assertVerifyState(page, "verified", "(e) offline reload with cached fixture bundle");
     await context.setOffline(false);
   });
@@ -276,7 +276,7 @@ test.describe("Pramansetu browser smoke & accessibility tests", () => {
     await expect(page.getByText(/No local trusted list loaded/i)).toBeVisible();
 
     await page.getByLabel(/Proof text/i).fill(JSON.stringify(FIXTURE_PKG));
-    await page.getByRole("button", { name: "Check record" }).click();
+    await page.getByRole("button", { name: "Check record now" }).click();
     await assertVerifyState(page, "caveat", "(b) valid package + no bundle");
     await expect(page.getByText(/not checked against a trusted list/i)).toBeVisible();
   });
@@ -298,7 +298,7 @@ test.describe("Pramansetu browser smoke & accessibility tests", () => {
     );
     await page.goto("/verify", { waitUntil: "networkidle" });
     await page.getByLabel(/Proof text/i).fill(JSON.stringify(FIXTURE_PKG));
-    await page.getByRole("button", { name: "Check record" }).click();
+    await page.getByRole("button", { name: "Check record now" }).click();
     await assertVerifyState(page, "caveat", "(c) valid package + bundle without issuer key");
     await expect(page.getByText(/not checked against a trusted list/i)).toBeVisible();
   });
@@ -328,7 +328,7 @@ test.describe("Pramansetu browser smoke & accessibility tests", () => {
 
     await page.goto("/verify", { waitUntil: "networkidle" });
     await page.getByLabel(/Proof text/i).fill(JSON.stringify(FIXTURE_PKG));
-    await page.getByRole("button", { name: "Check record" }).click();
+    await page.getByRole("button", { name: "Check record now" }).click();
     await assertVerifyState(page, "verified", "print & copy privacy check");
 
     // Copy summary must contain no record contents or salt
@@ -344,11 +344,11 @@ test.describe("Pramansetu browser smoke & accessibility tests", () => {
     // Emulate print media: textarea and technical details must be hidden; result + honesty + device line visible
     await page.emulateMedia({ media: "print" });
     await expect(page.locator("#proof-input")).toBeHidden();
-    await expect(page.getByRole("button", { name: "Show technical details" })).toBeHidden();
+    await expect(page.getByRole("button", { name: /View Technical Proof/i })).toBeHidden();
     await expect(page.locator("[data-verify-state='verified']")).toBeVisible();
     await expect(page.getByText("Log snapshot #2")).toBeVisible();
     await expect(page.getByText("Checked with Pramansetu on the viewer's device.")).toBeVisible();
-    await expect(page.getByText(/Proves this record was included in the log/i)).toBeVisible();
+    await expect(page.getByText(/A valid check confirms this record was logged/i)).toBeVisible();
     await page.emulateMedia({ media: "screen" });
   });
 
@@ -500,7 +500,7 @@ test.describe("Pramansetu browser smoke & accessibility tests", () => {
     const noJsPage = await noJsContext.newPage();
     await noJsPage.goto("/", { waitUntil: "domcontentloaded" });
     await expect(
-      noJsPage.getByRole("heading", { name: /Check that a government record has not been changed/i }),
+      noJsPage.getByRole("heading", { name: /Was this government record really issued/i }),
     ).toBeVisible();
     const noJsHeadings = noJsPage.locator("main h1, main h2");
     const headingCount = await noJsHeadings.count();
