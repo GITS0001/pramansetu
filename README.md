@@ -18,6 +18,7 @@
 
 **Pramansetu** (*praman* = proof, *setu* = bridge) is a **hackathon prototype** on **synthetic data** that puts government records on a Certificate-Transparency-style public log — no blockchain. Only a salted SHA-256 fingerprint is published; anyone can verify a record offline in the browser using a `PSP1:` QR code or `.proof.json`.
 
+- **Live Frontend & Offline Verifier:** https://pramansetu-cyan.vercel.app *(hosts `/`, `/how-it-works`, `/log` sample snapshot, and `/verify` offline checker; full 6-service backend runs locally)*
 - **Status:** Working prototype (`v1.0-submission`) — see [docs/PROTOTYPE_STATUS.md](docs/PROTOTYPE_STATUS.md).
 - **Try in 60s:** Run `make test`, or open `/verify` to check a proof offline.
 - **Judges:** [Judging Guide](docs/JUDGING_GUIDE.md) · <!-- DEMO_VIDEO_URL -->Demo video: link added at submission<!-- /DEMO_VIDEO_URL --> · [Demo Script](docs/DEMO_SCRIPT.md)
