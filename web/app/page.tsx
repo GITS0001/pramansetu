@@ -15,11 +15,8 @@ import {
   Section,
   SectionHeading,
   SecuritySimulator,
-  SystemArchitectureDiagram,
 } from "@/components/landing";
 import { useLanguage } from "@/components/LanguageProvider";
-import { ShieldCheckIcon, WifiOffIcon } from "@/components/ui/Icons";
-import { LockIcon } from "@/components/ui/Illustrations";
 import { HOME_I18N, LANDING_I18N, type Lang } from "@/lib/i18n";
 import { DEMO_VIDEO_URL } from "@/lib/site";
 
@@ -45,156 +42,80 @@ const PAGE_COPY: Record<
     securityEyebrow: string;
     securityTitle: string;
     securityLead: string;
-    guaranteesEyebrow: string;
-    guaranteesTitle: string;
-    guaranteesLead: string;
-    guarantees: Array<{ title: string; spec: string; body: string; icon: "shield" | "lock" | "wifi" }>;
   }
 > = {
   en: {
     previewEyebrow: "Verification preview",
     previewTitle: "Don't just trust. Verify.",
     previewLead:
-      "Follow a sample document from its salted fingerprint to a signed snapshot. A valid check proves integrity and log inclusion — not factual truth.",
-    exploreLab: "Explore security lab →",
-    browseLog: "Browse public register",
+      "See how a record turns into a checkable fingerprint and signed snapshot. A valid check proves nothing changed since logging — not that the facts inside are true.",
+    exploreLab: "Try the tamper demo →",
+    browseLog: "Browse public log",
     benchLabel: "MEASURED BENCHMARKS",
     benchSub: "/ SYNTHETIC PROTOTYPE DATA",
-    bench1: "100,000 Merkle appends",
-    bench2: "Proof size at 100k entries",
-    bench3: "Browser verifier check",
+    bench1: "100,000 log entries added",
+    bench2: "Proof size at 100k records",
+    bench3: "Proof check time (Node)",
     bench4: "Clean runs, 0 false alerts",
     problemTitle: "Trust shouldn't be a guessing game.",
     problemLead:
-      "Traditional records ask citizens and auditors to trust a single database. Pramansetu adds an independent, append-only proof trail.",
-    readFullGuide: "Open interactive flowchart & glossary →",
-    featuresTitle: "Built to make trust verifiable.",
+      "Traditional records ask you to trust a single database. Pramansetu adds an independent trail anyone can check.",
+    readFullGuide: "See the interactive step-by-step guide →",
+    featuresTitle: "Everything you need to check a record.",
     featuresLead:
-      "Tools to check a record, trace its history, and inspect the evidence for yourself.",
-    securityEyebrow: "Security lab",
-    securityTitle: "See what happens when trust is broken.",
+      "Simple tools built for citizens, offices, and auditors — without needing to learn cryptography.",
+    securityEyebrow: "Tamper demo",
+    securityTitle: "See what happens when someone edits a record.",
     securityLead:
-      "Compare synthetic evidence side by side and see which check raises an alert — or launch the live backend attack lab.",
-    guaranteesEyebrow: "Technical design",
-    guaranteesTitle: "Open math. Clear boundaries.",
-    guaranteesLead:
-      "Built on standard public cryptography with zero blockchain overhead — designed so independent auditors can verify everything.",
-    guarantees: [
-      {
-        title: "Tamper-evident proofs",
-        spec: "RFC 9162 · Ed25519",
-        body: "Every record links into an append-only binary Merkle tree with signed checkpoints verified by independent witnesses (w1, w2).",
-        icon: "shield",
-      },
-      {
-        title: "Zero private data on log",
-        spec: "SHA-256 + 16-byte salt",
-        body: "Only salted cryptographic commitments are published. Citizen names, PDFs, and raw record fields never leave the issuing department.",
-        icon: "lock",
-      },
-      {
-        title: "Offline-first citizen check",
-        spec: "SW v21 · @noble/ed25519",
-        body: "After one online visit, citizens can scan QR codes or drop .proof.json files in airplane mode with zero network requests.",
-        icon: "wifi",
-      },
-    ],
+      "Compare a normal database with Pramansetu side by side and see how silent changes get caught.",
   },
   hi: {
     previewEyebrow: "सत्यापन प्रीव्यू",
     previewTitle: "केवल भरोसा न करें। सत्यापित करें।",
     previewLead:
-      "सैंपल दस्तावेज़ के सॉल्टेड फ़िंगरप्रिंट से हस्ताक्षरित स्नैपशॉट तक का सफ़र देखें। सफल जांच अखंडता और लॉग समावेशन सिद्ध करती है — तथ्य की सत्यता नहीं।",
-    exploreLab: "सिक्योरिटी लैब देखें →",
-    browseLog: "सार्वजनिक रजिस्टर देखें",
+      "देखें कैसे कोई रिकॉर्ड जांचने योग्य फ़िंगरप्रिंट और हस्ताक्षरित स्नैपशॉट बनता है। सफल जांच यह सिद्ध करती है कि लॉग के बाद बदलाव नहीं हुआ — यह नहीं कि अंदर लिखे तथ्य सच हैं।",
+    exploreLab: "छेड़छाड़ डेमो देखें →",
+    browseLog: "सार्वजनिक लॉग देखें",
     benchLabel: "मापे गए बेंचमार्क",
     benchSub: "/ सिंथेटिक प्रोटोटाइप डेटा",
-    bench1: "100,000 मर्कल प्रविष्टियाँ",
+    bench1: "100,000 लॉग प्रविष्टियाँ जोड़ी गईं",
     bench2: "1 लाख रिकॉर्ड पर प्रूफ़ आकार",
-    bench3: "ब्राउज़र वेरिफायर जांच",
+    bench3: "प्रूफ़ जांच समय (Node)",
     bench4: "क्लीन रन, 0 फ़ॉल्स अलर्ट",
     problemTitle: "भरोसा अंदाज़े पर नहीं होना चाहिए।",
     problemLead:
-      "पारंपरिक रिकॉर्ड नागरिकों से एक ही डेटाबेस पर भरोसा करने को कहते हैं। प्रमाणसेतु स्वतंत्र अपेंड-ओनली प्रमाण जोड़ता है।",
+      "पारंपरिक रिकॉर्ड एक ही डेटाबेस पर भरोसा करने को कहते हैं। प्रमाणसेतु एक स्वतंत्र प्रमाण जोड़ता है जिसे कोई भी जांच सकता है।",
     readFullGuide: "इंटरैक्टिव फ़्लोचार्ट और शब्दावली देखें →",
-    featuresTitle: "भरोसे को सत्यापित करने के लिए निर्मित।",
-    featuresLead: "रिकॉर्ड जांचने, इतिहास देखने और प्रमाण खुद परखने के लिए उपकरण।",
-    securityEyebrow: "सिक्योरिटी लैब",
-    securityTitle: "देखें क्या होता है जब छेड़छाड़ होती है।",
+    featuresTitle: "रिकॉर्ड जांचने के लिए ज़रूरी हर सुविधा।",
+    featuresLead: "नागरिकों, कार्यालयों और ऑडिटर्स के लिए सरल उपकरण — बिना क्रिप्टोग्राफी सीखे।",
+    securityEyebrow: "छेड़छाड़ डेमो",
+    securityTitle: "देखें जब कोई रिकॉर्ड बदलता है तो क्या होता है।",
     securityLead:
-      "सिंथेटिक साक्ष्य की तुलना करें और देखें कौन सी जांच अलर्ट उठाती है — या लाइव अटैक लैब चलाएँ।",
-    guaranteesEyebrow: "तकनीकी आधार",
-    guaranteesTitle: "खुला गणित। स्पष्ट सीमाएँ।",
-    guaranteesLead:
-      "बिना ब्लॉकचेन के मानक सार्वजनिक क्रिप्टोग्राफी पर निर्मित — ताकि स्वतंत्र ऑडिटर हर दावे को खुद जांच सकें।",
-    guarantees: [
-      {
-        title: "छेड़छाड़-पहचान प्रमाण",
-        spec: "RFC 9162 · Ed25519",
-        body: "हर रिकॉर्ड अपेंड-ओनली मर्कल ट्री में जुड़ता है और स्वतंत्र विटनेस (w1, w2) हस्ताक्षरित चेकपॉइंट की पुष्टि करते हैं।",
-        icon: "shield",
-      },
-      {
-        title: "लॉग पर कोई निजी डेटा नहीं",
-        spec: "SHA-256 + 16-byte salt",
-        body: "सार्वजनिक लॉग में केवल सॉल्टेड हैश जाते हैं। नाम, PDF या मूल रिकॉर्ड विवरण विभाग से बाहर नहीं जाते।",
-        icon: "lock",
-      },
-      {
-        title: "ऑफ़लाइन-प्रथम नागरिक जांच",
-        spec: "SW v21 · @noble/ed25519",
-        body: "एक बार खुलने के बाद नागरिक बिना इंटरनेट QR स्कैन या .proof.json फ़ाइल से लोकल जांच कर सकते हैं।",
-        icon: "wifi",
-      },
-    ],
+      "सामान्य डेटाबेस और प्रमाणसेतु की तुलना करें और देखें चुपचाप बदलाव कैसे पकड़े जाते हैं।",
   },
   mr: {
     previewEyebrow: "पडताळणी प्रीव्ह्यू",
     previewTitle: "फक्त विश्वास ठेवू नका. सत्यापित करा.",
     previewLead:
-      "नमुना कागदपत्राच्या सॉल्टेड फिंगरप्रिंटपासून स्वाक्षरी केलेल्या स्नॅपशॉटपर्यंतचा प्रवास पहा. वैध तपासणी अखंडता सिद्ध करते — तथ्याची सत्यता नाही.",
-    exploreLab: "सिक्युरिटी लॅब पहा →",
-    browseLog: "सार्वजनिक रजिस्टर पहा",
+      "नोंद तपासता येणाऱ्या फिंगरप्रिंटमध्ये आणि स्वाक्षरी केलेल्या स्नॅपशॉटमध्ये कशी बदलते ते पहा. वैध तपासणी म्हणजे लॉगनंतर बदल झाला नाही — आतील तथ्ये खरी आहेत असे नाही.",
+    exploreLab: "छेडछाड डेमो पहा →",
+    browseLog: "सार्वजनिक लॉग पहा",
     benchLabel: "मोजलेले बेंचमार्क",
     benchSub: "/ सिंथेटिक प्रोटोटाइप डेटा",
-    bench1: "100,000 मर्कल नोंदी",
+    bench1: "100,000 लॉग नोंदी जोडल्या",
     bench2: "1 लाख नोंदींवर पुरावा आकार",
-    bench3: "ब्राउझर वेरिफायर तपासणी",
+    bench3: "पुरावा तपासणी वेळ (Node)",
     bench4: "क्लीन रन, 0 चुकीचे अलर्ट",
     problemTitle: "विश्वास अंदाजावर नसावा.",
     problemLead:
-      "पारंपरिक नोंदी एकाच डेटाबेसवर विश्वास ठेवायला सांगतात. प्रमाणसेतू स्वतंत्र अपेंड-ओनली पुरावा साखळी जोडतो.",
+      "पारंपरिक नोंदी एकाच डेटाबेसवर विश्वास ठेवायला सांगतात. प्रमाणसेतू स्वतंत्र पुरावा जोडतो जो कोणीही तपासू शकतो.",
     readFullGuide: "इंटरअॅक्टिव्ह फ्लोचार्ट आणि शब्दकोश पहा →",
-    featuresTitle: "विश्वास सत्यापित करण्यासाठी तयार केलेले.",
-    featuresLead: "नोंद तपासण्यासाठी, इतिहास पाहण्यासाठी आणि पुरावा स्वतः पडताळण्यासाठी साधने.",
-    securityEyebrow: "सिक्युरिटी लॅब",
-    securityTitle: "छेडछाड झाल्यावर काय होते ते पहा.",
+    featuresTitle: "नोंद तपासण्यासाठी लागणारी प्रत्येक गोष्ट.",
+    featuresLead: "नागरिक, कार्यालये आणि ऑडिटर्ससाठी सोपी साधने — क्रिप्टोग्राफी शिकण्याशिवाय.",
+    securityEyebrow: "छेडछाड डेमो",
+    securityTitle: "नोंद बदलल्यावर काय होते ते पहा.",
     securityLead:
-      "सिंथेटिक पुराव्यांची तुलना करा आणि कोणती तपासणी अलर्ट देते ते पहा — किंवा लाइव्ह अटॅक लॅब चालवा.",
-    guaranteesEyebrow: "तांत्रिक आधार",
-    guaranteesTitle: "खुले गणित. स्पष्ट मर्यादा.",
-    guaranteesLead:
-      "ब्लॉकचेनशिवाय मानक सार्वजनिक क्रिप्टोग्राफीवर आधारित — जेणेकरून स्वतंत्र ऑडिटर सर्व काही स्वतः पडताळू शकतील.",
-    guarantees: [
-      {
-        title: "छेडछाड-ओळखणारे पुरावे",
-        spec: "RFC 9162 · Ed25519",
-        body: "प्रत्येक नोंद अपेंड-ओनली मर्कल ट्रीमध्ये जोडली जाते व स्वतंत्र विटनेस (w1, w2) चेकपॉइंट्स पडताळतात.",
-        icon: "shield",
-      },
-      {
-        title: "लॉगवर वैयक्तिक डेटा नाही",
-        spec: "SHA-256 + 16-byte salt",
-        body: "सार्वजनिक लॉगवर फक्त सॉल्टेड हॅश जातात. नावे, PDF किंवा मूळ नोंदी विभागाबाहेर जात नाहीत.",
-        icon: "lock",
-      },
-      {
-        title: "ऑफलाइन-प्रथम तपासणी",
-        spec: "SW v21 · @noble/ed25519",
-        body: "एकदा उघडल्यानंतर नागरिक इंटरनेटशिवाय QR स्कॅन किंवा .proof.json फाइलने लोकल पडताळणी करू शकतात.",
-        icon: "wifi",
-      },
-    ],
+      "सामान्य डेटाबेस आणि प्रमाणसेतूची तुलना करा आणि गुपचूप बदल कसे पकडले जातात ते पहा.",
   },
 };
 
@@ -315,32 +236,19 @@ export default function LandingPage() {
             centered
           />
           <ComparisonTable />
-        </Reveal>
-      </Section>
-
-      {/* 5. System Architecture Diagram (clean, non-repetitive) */}
-      <Section id="how-it-works" variant="white" ariaLabelledby="how-it-works-heading">
-        <Reveal className="space-y-7">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionHeading
-              id="how-it-works-heading"
-              eyebrow={t.howItWorksCta}
-              title={t.howItWorksTitle}
-              lead={t.howItWorksSubtitle}
-            />
+          <div className="flex justify-center pt-1">
             <Link
               href="/how-it-works"
-              className="min-h-[44px] px-4 py-2 rounded-xl border border-[var(--line)] bg-[var(--page)] hover:bg-[var(--soft)] text-sm font-semibold text-[var(--brand)] inline-flex items-center transition-colors"
+              className="min-h-[44px] px-4 py-2 rounded-xl border border-[var(--line)] bg-[var(--panel)] hover:bg-[var(--soft)] text-sm font-semibold text-[var(--brand)] inline-flex items-center transition-colors"
             >
               {p.readFullGuide}
             </Link>
           </div>
-          <SystemArchitectureDiagram diagram={landing.diagram} />
         </Reveal>
       </Section>
 
-      {/* 6. Interactive 4x2 Features Grid */}
-      <Section id="features" variant="pale" ariaLabelledby="features-heading">
+      {/* 5. Plain-language 3x2 Features Grid */}
+      <Section id="features" variant="white" ariaLabelledby="features-heading">
         <Reveal className="space-y-10">
           <SectionHeading
             id="features-heading"
@@ -353,8 +261,8 @@ export default function LandingPage() {
         </Reveal>
       </Section>
 
-      {/* 7. Interactive Security Lab Simulator */}
-      <Section id="security" variant="white" ariaLabelledby="security-heading">
+      {/* 6. Interactive Security Lab Simulator */}
+      <Section id="security" variant="pale" ariaLabelledby="security-heading">
         <Reveal className="space-y-8">
           <SectionHeading
             id="security-heading"
@@ -367,55 +275,15 @@ export default function LandingPage() {
         </Reveal>
       </Section>
 
-      {/* 8. Interactive Mobile App Phone UI Preview */}
-      <Section id="mobile" variant="pale" ariaLabel="Mobile app preview">
+      {/* 7. Interactive Mobile App Phone UI Preview */}
+      <Section id="mobile" variant="white" ariaLabel="Mobile app preview">
         <Reveal>
           <MobileAppPreview />
         </Reveal>
       </Section>
 
-      {/* 9. Technical Guarantees & Clear Boundaries */}
-      <Section id="guarantees" variant="pale" ariaLabelledby="guarantees-heading">
-        <Reveal className="space-y-8">
-          <SectionHeading
-            id="guarantees-heading"
-            eyebrow={p.guaranteesEyebrow}
-            title={p.guaranteesTitle}
-            lead={p.guaranteesLead}
-            centered
-          />
-          <div className="grid gap-5 md:grid-cols-3">
-            {p.guarantees.map((g) => {
-              const Icon =
-                g.icon === "shield"
-                  ? ShieldCheckIcon
-                  : g.icon === "lock"
-                    ? LockIcon
-                    : WifiOffIcon;
-              return (
-                <article
-                  key={g.title}
-                  className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-6 space-y-3 shadow-[var(--shadow-card)] hover:border-[var(--saffron-border)] transition-colors"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="grid size-10 place-items-center rounded-xl border border-[var(--saffron-border)] bg-[var(--saffron-soft)] text-[var(--saffron)]">
-                      <Icon size={20} />
-                    </span>
-                    <span className="font-mono text-xs font-semibold text-[var(--brand)] bg-[var(--wash)] px-2.5 py-1 rounded-md">
-                      {g.spec}
-                    </span>
-                  </div>
-                  <h3 className="text-lg font-bold text-[var(--ink)]">{g.title}</h3>
-                  <p className="text-sm sm:text-[15px] leading-6 text-[var(--muted)]">{g.body}</p>
-                </article>
-              );
-            })}
-          </div>
-        </Reveal>
-      </Section>
-
-      {/* 10. FAQ */}
-      <Section id="faq" variant="white" ariaLabelledby="faq-heading">
+      {/* 8. FAQ */}
+      <Section id="faq" variant="pale" ariaLabelledby="faq-heading">
         <Reveal className="space-y-8">
           <SectionHeading
             id="faq-heading"
@@ -430,7 +298,7 @@ export default function LandingPage() {
         </Reveal>
       </Section>
 
-      {/* 10. Closing CTA */}
+      {/* Closing CTA */}
       <FinalCta />
 
       <BackToTop />
