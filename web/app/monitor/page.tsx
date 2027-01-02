@@ -1,6 +1,10 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  BACKEND_UNAVAILABLE_TOOLTIP,
+  BackendUnavailableBanner,
+} from "@/components/BackendUnavailableBanner";
 import { useLanguage } from "@/components/LanguageProvider";
 import {
   Button,
@@ -83,6 +87,7 @@ export default function MonitorPage() {
   const [ackBusy, setAckBusy] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
   const [errorKind, setErrorKind] = useState<"conn" | "poll" | null>(null);
+  const backendDown = errorKind === "conn";
   const [announcement, setAnnouncement] = useState("");
 
   const seenAlertIdsRef = useRef<Set<number>>(new Set());
@@ -236,6 +241,8 @@ export default function MonitorPage() {
         <Button
           variant="primary"
           size="lg"
+          disabled={backendDown}
+          title={backendDown ? BACKEND_UNAVAILABLE_TOOLTIP : undefined}
           loading={polling}
           loadingText={c.pollingBtn}
           onClick={() => void runPollNow()}
@@ -245,7 +252,8 @@ export default function MonitorPage() {
         </Button>
       </div>
 
-      {errorText ? (
+      {backendDown ? <BackendUnavailableBanner /> : null}
+      {errorText && !backendDown ? (
         <Callout tone="warning" title={c.connIssueTitle}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span>{errorText}</span>
@@ -407,6 +415,8 @@ export default function MonitorPage() {
                     {a.status === "open" ? (
                       <Button
                         variant="primary"
+                        disabled={backendDown}
+                        title={backendDown ? BACKEND_UNAVAILABLE_TOOLTIP : undefined}
                         loading={ackBusy}
                         onClick={() => void ackAlert(a)}
                       >
@@ -469,6 +479,8 @@ export default function MonitorPage() {
               {selected.status === "open" ? (
                 <Button
                   variant="primary"
+                  disabled={backendDown}
+                  title={backendDown ? BACKEND_UNAVAILABLE_TOOLTIP : undefined}
                   loading={ackBusy}
                   onClick={() => void ackAlert(selected)}
                 >

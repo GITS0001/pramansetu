@@ -50,6 +50,16 @@ flowchart LR
 - **Web app & offline verifier:** Next.js 15 UI, Service Worker (`pramansetu-verify-v21`), offline TS verifier, QR scan/upload/paste, light/dark themes, EN/HI/MR *(HI/MR are drafts)*.
 - **Attack simulator:** `DEMO_MODE=true` side-by-side comparison on `/attack`.
 
+### Frontend-only vs. full stack routes
+
+| Route | Purpose | Frontend-only (Vercel) | Full local stack |
+| --- | --- | --- | --- |
+| `/` | Landing page, verification preview, preset simulator | Works | Works |
+| `/how-it-works` | Interactive flowchart & plain-language glossary | Works | Works |
+| `/log` | Public register explorer & proof drawer | Sample snapshot (`8` of `18`, labeled `Sample`) | Live log (`Recorded`) |
+| `/verify` | Offline QR / `.proof.json` verifier | Works 100% client-side | Works 100% client-side |
+| `/department`, `/monitor`, `/attack`, `/tree` | Issuing, monitoring, attack demo, live Merkle tree | Banner shown; write actions disabled | Full live functionality |
+
 ## Screenshots
 
 | Home (Light) | Home (Dark) | How It Works |

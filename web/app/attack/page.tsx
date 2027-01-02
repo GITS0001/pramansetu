@@ -2,6 +2,10 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import {
+  BACKEND_UNAVAILABLE_TOOLTIP,
+  BackendUnavailableBanner,
+} from "@/components/BackendUnavailableBanner";
 import { useLanguage } from "@/components/LanguageProvider";
 import {
   AlertTriangleIcon,
@@ -65,6 +69,7 @@ export default function AttackModePage() {
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [errorKind, setErrorKind] = useState<"catalog" | "attack" | "reset" | null>(null);
+  const backendDown = errorKind === "catalog";
 
   useEffect(() => {
     fetch("/api/attacks/catalog")
@@ -255,12 +260,19 @@ export default function AttackModePage() {
           >
             {presenterMode ? c.presenterExit : c.presenterEnter}
           </Button>
-          <Button variant="danger" disabled={busy} onClick={() => setResetConfirmOpen(true)}>
+          <Button
+            variant="danger"
+            disabled={busy || backendDown}
+            title={backendDown ? BACKEND_UNAVAILABLE_TOOLTIP : undefined}
+            onClick={() => setResetConfirmOpen(true)}
+          >
             <RefreshIcon size={16} />
             <span>{c.resetDemo}</span>
           </Button>
         </div>
       </div>
+
+      {backendDown ? <BackendUnavailableBanner /> : null}
 
       {/* 5-step stepper */}
       <Stepper steps={c.steps} currentIndex={step} />
@@ -298,7 +310,7 @@ export default function AttackModePage() {
         </div>
       </Card>
 
-      {errorText ? <Callout tone="danger">{errorText}</Callout> : null}
+      {errorText && !backendDown ? <Callout tone="danger">{errorText}</Callout> : null}
 
       {/* Attack scenario cards */}
       {loadingCatalog ? (
@@ -312,7 +324,8 @@ export default function AttackModePage() {
               <button
                 key={item.id}
                 type="button"
-                disabled={busy}
+                disabled={busy || backendDown}
+                title={backendDown ? BACKEND_UNAVAILABLE_TOOLTIP : undefined}
                 onClick={() => void runAttack(item)}
                 className={`text-left rounded-[14px] border p-5 transition-all duration-150 cursor-pointer disabled:opacity-55 flex flex-col justify-between gap-3.5 shadow-[var(--shadow-card)] ${
                   isActive

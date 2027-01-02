@@ -70,6 +70,14 @@ Use plain civic wording in primary UI; place technical terms inside a `Disclosur
 - **Never** use the words *"authentic"*, *"genuine"*, or *"true"*, and never imply that a record's contents are factually accurate.
 - **Errors:** Always human-readable, specific, with a clear next action — never show stack traces or raw JSON.
 
+### Frontend-only routes vs. local stack routes
+
+- **`/`** — Public landing page, preset verification preview, and preset security simulator (`Attack lab (needs the local demo stack)`).
+- **`/how-it-works`** — Plain-language guide with interactive Normal vs. Tamper flowchart and glossary.
+- **`/log`** — Public register explorer; shows **`8` of `18` sample entries** labeled **`Sample`** when no backend is reachable, or live entries labeled **`Recorded`** (never `"Verified"` until a proof is checked in the browser).
+- **`/verify`** — 100% client-side offline QR / `.proof.json` verifier (with 3 one-click sample buttons).
+- **`/department`, `/monitor`, `/attack`, `/tree`** — Require the local Python/Docker backend. When unreachable, pages display the backend-unavailable banner and disable write/action buttons with an explanatory tooltip.
+
 ---
 
 ## 4. Accessibility Checklist (WCAG 2.2 AA)

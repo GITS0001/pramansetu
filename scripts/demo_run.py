@@ -1,4 +1,4 @@
-"""Scripted full demo against a running PramanSetu stack (log, departments, monitor, attacks)."""
+"""Scripted full demo against a running Pramansetu stack (log, departments, monitor, attacks)."""
 
 from __future__ import annotations
 

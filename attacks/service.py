@@ -578,7 +578,7 @@ class AttackService:
         }
 
     def compare_baseline(self, dept: str, ref: str) -> dict[str, Any]:
-        """Compare what a naive system says vs what PramanSetu says for a record."""
+        """Compare what a naive system says vs what Pramansetu says for a record."""
         dept_resp = self.dept_client.get(f"/departments/{dept}/records/{ref}")
         naive_view: dict[str, Any]
         if dept_resp.status_code == 200:
@@ -587,7 +587,7 @@ class AttackService:
         else:
             naive_view = {"status": "not_found", "http_status": dept_resp.status_code}
 
-        # PramanSetu view: check commitment in DB vs logged commitment + monitor alerts
+        # Pramansetu view: check commitment in DB vs logged commitment + monitor alerts
         with self.dept_sf() as d_sess:
             d_row = d_sess.execute(
                 select(DepartmentRecordRow)

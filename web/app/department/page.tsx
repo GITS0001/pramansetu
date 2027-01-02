@@ -2,6 +2,10 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import QRCode from "qrcode";
+import {
+  BACKEND_UNAVAILABLE_TOOLTIP,
+  BackendUnavailableBanner,
+} from "@/components/BackendUnavailableBanner";
 import { useLanguage } from "@/components/LanguageProvider";
 import {
   AlertNoticeIllustration,
@@ -118,6 +122,7 @@ export default function DepartmentPage() {
   const [qrFullscreen, setQrFullscreen] = useState(false);
   const [qrInfo, setQrInfo] = useState<{ payload: string; size_bytes: number; fits_in_qr: boolean } | null>(null);
   const [errorState, setErrorState] = useState<{ kind: "reach" | "issue" | "correct" | "revoke" } | null>(null);
+  const backendDown = errorState?.kind === "reach";
   const [busy, setBusy] = useState(false);
 
   const [historyRef, setHistoryRef] = useState<string | null>(null);
@@ -334,7 +339,8 @@ export default function DepartmentPage() {
         />
       </div>
 
-      {errorText ? (
+      {backendDown ? <BackendUnavailableBanner /> : null}
+      {errorText && !backendDown ? (
         <Callout tone="warning" title={c.errTitle}>
           <div className="flex items-start gap-3">
             <AlertNoticeIllustration size={30} />
@@ -401,7 +407,15 @@ export default function DepartmentPage() {
             })}
 
             <div className="pt-1">
-              <Button type="submit" variant="primary" size="lg" loading={busy} loadingText={c.issuingBtn}>
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                disabled={backendDown}
+                title={backendDown ? BACKEND_UNAVAILABLE_TOOLTIP : undefined}
+                loading={busy}
+                loadingText={c.issuingBtn}
+              >
                 {c.issueBtn}
               </Button>
             </div>

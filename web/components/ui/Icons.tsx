@@ -19,7 +19,7 @@ const baseProps = (size = 18, className = "") => ({
   "aria-hidden": true as const,
 });
 
-/** PramanSetu logo mark: civic navy seal with white bridge ("setu"), ledger line, and saffron rising arch accent. */
+/** Pramansetu logo mark: civic navy seal with white bridge ("setu"), ledger line, and saffron rising arch accent. */
 export function BridgeMarkIcon({ size = 32, className = "" }: IconProps) {
   return (
     <svg

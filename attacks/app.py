@@ -71,7 +71,7 @@ def create_attacks_app(
         yield
         svc.close()
 
-    app = FastAPI(title="PramanSetu Demo Attack Simulator", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="Pramansetu Demo Attack Simulator", version="0.1.0", lifespan=lifespan)
     app.state.service = svc
 
     def require_demo(authorization: str | None = Header(default=None)) -> None:

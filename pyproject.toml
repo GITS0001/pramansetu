@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "pramansetu-core"
 version = "0.1.0"
-description = "Shared cryptographic, Merkle, and verification core for PramanSetu."
+description = "Shared cryptographic, Merkle, and verification core for Pramansetu."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

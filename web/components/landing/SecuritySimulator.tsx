@@ -45,18 +45,18 @@ const SIM_COPY: Record<
 > = {
   en: {
     header: "Security simulator",
-    badge: "DEMO MODE · SYNTHETIC",
-    liveLink: "Run on live backend →",
+    badge: "PRESET EXAMPLE · NOT A LIVE RUN",
+    liveLink: "Attack lab (needs the local demo stack) →",
     stepHint: "1. Pick a scenario  →  2. Click Simulate attack",
     originalLabel: "Original state",
     manipulatedLabel: "Manipulated state",
     placeholder: "Click 'Simulate attack' to compare",
     readySuffix: "Ready to simulate",
-    readyNote: "This preview uses preset synthetic examples and does not alter any real records.",
+    readyNote: "Plays a preset example, not a live run. Makes no backend calls and does not alter any real records.",
     evidencePrefix: "Evidence:",
     simulateBtn: "Simulate attack",
     resetBtn: "Reset preview",
-    openLabBtn: "Open live attack lab →",
+    openLabBtn: "Attack lab (needs the local demo stack) →",
     scenarios: [
       {
         id: "tamper",
@@ -128,18 +128,18 @@ const SIM_COPY: Record<
   },
   hi: {
     header: "सिक्योरिटी सिम्युलेटर",
-    badge: "डेमो मोड · सिंथेटिक",
-    liveLink: "लाइव बैकएंड पर चलाएँ →",
+    badge: "पूर्व-निर्धारित उदाहरण · लाइव रन नहीं",
+    liveLink: "अटैक लैब (लोकल डेमो स्टैक आवश्यक) →",
     stepHint: "1. परिदृश्य चुनें  →  2. अटैक सिम्युलेट करें",
     originalLabel: "मूल स्थिति",
     manipulatedLabel: "छेड़छाड़ के बाद स्थिति",
     placeholder: "तुलना देखने के लिए 'अटैक सिम्युलेट करें' दबाएँ",
     readySuffix: "सिम्युलेट के लिए तैयार",
-    readyNote: "यह प्रीव्यू सिंथेटिक उदाहरण दिखाता है और किसी वास्तविक रिकॉर्ड को नहीं बदलता।",
+    readyNote: "यह पूर्व-निर्धारित उदाहरण दिखाता है, लाइव रन नहीं। यह किसी बैकएंड को कॉल नहीं करता और कोई वास्तविक रिकॉर्ड नहीं बदलता।",
     evidencePrefix: "साक्ष्य:",
     simulateBtn: "अटैक सिम्युलेट करें",
     resetBtn: "रीसेट करें",
-    openLabBtn: "लाइव अटैक लैब खोलें →",
+    openLabBtn: "अटैक लैब (लोकल डेमो स्टैक आवश्यक) →",
     scenarios: [
       {
         id: "tamper",
@@ -211,18 +211,18 @@ const SIM_COPY: Record<
   },
   mr: {
     header: "सिक्युरिटी सिम्युलेटर",
-    badge: "डेमो मोड · सिंथेटिक",
-    liveLink: "लाइव्ह बॅकएंडवर चालवा →",
+    badge: "पूर्व-निश्चित उदाहरण · लाइव्ह रन नाही",
+    liveLink: "अटॅक लॅब (लोकल डेमो स्टॅक आवश्यक) →",
     stepHint: "1. परिस्थिती निवडा  →  2. अटॅक सिम्युलेट करा",
     originalLabel: "मूळ स्थिती",
     manipulatedLabel: "छेडछाडीनंतरची स्थिती",
     placeholder: "तुलना पाहण्यासाठी 'अटॅक सिम्युलेट करा' दाबा",
     readySuffix: "सिम्युलेटसाठी तयार",
-    readyNote: "हे प्रीव्ह्यू सिंथेटिक उदाहरणे दाखवते व कोणत्याही खऱ्या नोंदी बदलत नाही.",
+    readyNote: "हे पूर्व-निश्चित उदाहरण दाखवते, लाइव्ह रन नाही. हे कोणत्याही बॅकएंडला कॉल करत नाही आणि कोणत्याही खऱ्या नोंदी बदलत नाही.",
     evidencePrefix: "पुरावा:",
     simulateBtn: "अटॅक सिम्युलेट करा",
     resetBtn: "रीसेट करा",
-    openLabBtn: "लाइव्ह अटॅक लॅब उघडा →",
+    openLabBtn: "अटॅक लॅब (लोकल डेमो स्टॅक आवश्यक) →",
     scenarios: [
       {
         id: "tamper",

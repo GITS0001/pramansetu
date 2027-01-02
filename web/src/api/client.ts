@@ -23,7 +23,7 @@ export interface RegisterEntry {
   kind: string;
   timestamp: string;
   hash: string;
-  status: "verified";
+  status: "verified" | "sample" | "neutral";
   proof: string[];
 }
 
@@ -62,7 +62,7 @@ export const SAMPLE_REGISTER_ENTRIES: RegisterEntry[] = [
     kind: "issue",
     timestamp: "2026-12-21 10:14 UTC",
     hash: "a80bf5a9f19c949bd2d0f47f7b3cae3a9285b08dec5426297f8915c7cb959d91",
-    status: "verified",
+    status: "sample",
     proof: [
       "843e95a627d703e5f4ea19c8b112f04d66510a912cd9e340b712ca9d0017fe12",
       "46f94c0d8c0f1c82e8c4412c95e8b7a6c2d390fa8b47120e13ab9c7f81d26e44",
@@ -79,7 +79,7 @@ export const SAMPLE_REGISTER_ENTRIES: RegisterEntry[] = [
     kind: "issue",
     timestamp: "2026-12-21 09:52 UTC",
     hash: "7f41c82e09d4431ab527e91c603f8a4b21d9e07c5548b312a7e904d61fc3b820",
-    status: "verified",
+    status: "sample",
     proof: [
       "19b7d034e8a2451c76f9201bd83c5e7409a2b6d8314c7e90f51238ad67bc4901",
       "46f94c0d8c0f1c82e8c4412c95e8b7a6c2d390fa8b47120e13ab9c7f81d26e44",
@@ -96,7 +96,7 @@ export const SAMPLE_REGISTER_ENTRIES: RegisterEntry[] = [
     kind: "issue",
     timestamp: "2026-12-21 09:30 UTC",
     hash: "3c92e714b60a8d5f1e23c9470b58a6d1f7e2049c83a615b7d0942e8f13c6a549",
-    status: "verified",
+    status: "sample",
     proof: [
       "61e80c42a7f91d3b5082e4c9a17b3f65d09e2847c1a56b309f84d27e15c3a862",
       "734dcc55f9d4801a26c3b97e51d408f2a9c63b187e405d92f1a8c36b407e9513",
@@ -113,7 +113,7 @@ export const SAMPLE_REGISTER_ENTRIES: RegisterEntry[] = [
     kind: "correct",
     timestamp: "2026-12-21 08:47 UTC",
     hash: "e4170a9c58b32d6f0719e4a8c35b1d92f6a0847e2c159b38d4076f1a9e2c5b84",
-    status: "verified",
+    status: "sample",
     proof: [
       "3c92e714b60a8d5f1e23c9470b58a6d1f7e2049c83a615b7d0942e8f13c6a549",
       "734dcc55f9d4801a26c3b97e51d408f2a9c63b187e405d92f1a8c36b407e9513",
@@ -130,7 +130,7 @@ export const SAMPLE_REGISTER_ENTRIES: RegisterEntry[] = [
     kind: "issue",
     timestamp: "2026-12-21 08:19 UTC",
     hash: "5b208f7e14c93a6d8205b7e1f4c93a62d8071e5b49c23a86f1d705e9c42b8a37",
-    status: "verified",
+    status: "sample",
     proof: [
       "90d14a6c72e83b5f1904d7c2a6e81b35f7c0294e81a63d57b2094f8e1c36a750",
       "28a51f9c63d70b4e8192f6c3a5d70e48b9c1263f70e54a82d19b6c37f04e8a25",
@@ -147,7 +147,7 @@ export const SAMPLE_REGISTER_ENTRIES: RegisterEntry[] = [
     kind: "issue",
     timestamp: "2026-12-21 07:55 UTC",
     hash: "90d14a6c72e83b5f1904d7c2a6e81b35f7c0294e81a63d57b2094f8e1c36a750",
-    status: "verified",
+    status: "sample",
     proof: [
       "5b208f7e14c93a6d8205b7e1f4c93a62d8071e5b49c23a86f1d705e9c42b8a37",
       "28a51f9c63d70b4e8192f6c3a5d70e48b9c1263f70e54a82d19b6c37f04e8a25",
@@ -164,7 +164,7 @@ export const SAMPLE_REGISTER_ENTRIES: RegisterEntry[] = [
     kind: "issue",
     timestamp: "2026-12-21 07:18 UTC",
     hash: "c1847e29a50d3b6f8124c9e7a05d3b68f1924e7c05a83b16d9402f7e1a5c3b98",
-    status: "verified",
+    status: "sample",
     proof: [
       "d4920b7e15c83a6f9204d8e1b5c73a60f9128e4b06c73a95d1804f6e2c39a751",
       "5b208f7e14c93a6d8205b7e1f4c93a62d8071e5b49c23a86f1d705e9c42b8a37",
@@ -181,7 +181,7 @@ export const SAMPLE_REGISTER_ENTRIES: RegisterEntry[] = [
     kind: "issue",
     timestamp: "2026-12-21 06:42 UTC",
     hash: "d4920b7e15c83a6f9204d8e1b5c73a60f9128e4b06c73a95d1804f6e2c39a751",
-    status: "verified",
+    status: "sample",
     proof: [
       "c1847e29a50d3b6f8124c9e7a05d3b68f1924e7c05a83b16d9402f7e1a5c3b98",
       "5b208f7e14c93a6d8205b7e1f4c93a62d8071e5b49c23a86f1d705e9c42b8a37",
@@ -338,7 +338,7 @@ export async function verifyHash(
               kind: hit.kind,
               timestamp: hit.log_time,
               hash: cleaned.length >= 16 ? cleaned : `${hit.commitment_prefix}…`,
-              status: "verified",
+              status: "sample",
               proof: liveProof,
             },
             logHead: liveHead,
@@ -368,7 +368,10 @@ export async function loadRegisterExplorerData(): Promise<{
   entries: RegisterEntry[];
 }> {
   try {
-    const resp = await fetch("/api/log/overview");
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2500);
+    const resp = await fetch("/api/log/overview", { signal: controller.signal });
+    clearTimeout(timer);
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const data = (await resp.json()) as {
       checkpoint?: { log: string; size: number; root: string; time: string };
@@ -405,7 +408,8 @@ export async function loadRegisterExplorerData(): Promise<{
           kind: e.kind,
           timestamp: e.log_time,
           hash: `${e.commitment_prefix}${e.leaf_hash_prefix}`,
-          status: "verified" as const,
+          // Do not claim "verified" until the proof is actually checked in the browser
+          status: "neutral" as const,
           proof: [],
         };
       });

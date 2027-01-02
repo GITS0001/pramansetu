@@ -5,7 +5,7 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { AlertTriangleIcon, CheckCircleIcon } from "@/components/ui/Icons";
 import { LOG_EXPLORER_I18N } from "@/lib/i18nCommon";
 
-export type RegisterStatus = "verified" | "not-found" | "neutral";
+export type RegisterStatus = "verified" | "not-found" | "neutral" | "sample";
 
 export interface StatusTagProps {
   status: RegisterStatus;
@@ -39,6 +39,16 @@ export function StatusTag({ status, label, className = "" }: StatusTagProps) {
       >
         <AlertTriangleIcon size={13} />
         <span>{label ?? st.notFound}</span>
+      </span>
+    );
+  }
+
+  if (status === "sample") {
+    return (
+      <span
+        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[2px] border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] text-[var(--status-warning-text)] text-xs font-bold tracking-wide ${className}`.trim()}
+      >
+        <span>{label ?? "Sample"}</span>
       </span>
     );
   }

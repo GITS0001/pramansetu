@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+import { BackendUnavailableBanner } from "@/components/BackendUnavailableBanner";
 import { useLanguage } from "@/components/LanguageProvider";
 import { CloseIcon } from "@/components/ui/Icons";
 import { LOG_EXPLORER_I18N } from "@/lib/i18nCommon";
@@ -22,6 +23,7 @@ export default function LogExplorerPage() {
   const c = LOG_EXPLORER_I18N[lang];
   const [head, setHead] = useState<LogHead | null>(null);
   const [entries, setEntries] = useState<RegisterEntry[]>(SAMPLE_REGISTER_ENTRIES);
+  const [backendChecked, setBackendChecked] = useState(false);
   const [query, setQuery] = useState("");
   const [deptFilter, setDeptFilter] = useState<"all" | "revenue" | "land" | "rti">("all");
   const [page, setPage] = useState(1);
@@ -36,6 +38,7 @@ export default function LogExplorerPage() {
     void loadRegisterExplorerData().then(({ head: nextHead, entries: nextEntries }) => {
       setHead(nextHead);
       setEntries(nextEntries);
+      setBackendChecked(true);
     });
   }, []);
 
@@ -109,6 +112,9 @@ export default function LogExplorerPage() {
         </RegisterButton>
       </header>
 
+      {/* Backend-down honesty banner once probe completes */}
+      {backendChecked && head?.source !== "live" ? <BackendUnavailableBanner /> : null}
+
       {/* Current Log Head card */}
       <section
         aria-label={c.logHeadAria}
@@ -174,7 +180,9 @@ export default function LogExplorerPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <h2 id="entries-heading" className="text-2xl font-bold text-[var(--ink)] mr-2">
-              {c.loggedEntriesPrefix} ({filtered.length})
+              {head?.source === "live"
+                ? `${c.loggedEntriesPrefix} (${filtered.length})`
+                : `Showing ${filtered.length} of ${head?.size ?? 18} sample entries`}
             </h2>
             <div role="group" aria-label={c.filterDeptAria} className="inline-flex flex-wrap gap-1.5">
               {(
